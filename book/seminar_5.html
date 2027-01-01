@@ -1,0 +1,601 @@
+<!DOCTYPE HTML>
+<html lang="ru" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Семинар 5. Классы, копирование и строки - C++ Notes</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex-615fbb2e.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-9a798e87.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">C++ Notes</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="семинар-5-классы-копирование-и-строки"><a class="header" href="#семинар-5-классы-копирование-и-строки">Семинар 5. Классы, копирование и строки</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-05/main.html">Слайды лекции 5</a> · <a href="https://github.com/cpp-practice/moderncpp-course-2627-public">Репозиторий курса</a> · 13.10.2026</p>
+<p><a href="#post-и-postslist">Post и PostsList</a> · <a href="#что-копирует-компилятор">Копирование</a> · <a href="#copy-and-swap">Copy-and-swap</a> · <a href="#правила-трёх-пяти-и-нуля">Правила трёх, пяти и нуля</a> · <a href="#когда-вызовется-деструктор">Время жизни</a> · <a href="#1-stringview">StringView</a> · <a href="#2-lazystring">LazyString</a></p>
+<h2 id="post-и-postslist"><a class="header" href="#post-и-postslist">Post и PostsList</a></h2>
+<p>Допустим, у нас есть лента постов. Вспомним, как мы работали со <a href="./seminar_3.html#3-revert-и-cleanup">связным списком</a>. В <code>src/task_0/network_old_api.hpp</code> семинара есть примерно такие функции.</p>
+<pre><code class="language-cpp">struct Post;
+
+Post* create_post(const char* user, const char* text, Post* head);
+void set_text(Post* post, const char* new_text);
+Post* remove_by_content(Post* head, const char* content);
+void destroy_posts(const Post* head);
+</code></pre>
+<p>Что означает <code>Post*</code> в <code>set_text</code>? Вот этот конкретный пост, в котором исправляем опечатку. А в <code>remove_by_content</code>? Начало <strong>всей ленты</strong>. Если удалить первый пост, голова списка поменяется.</p>
+<pre><code class="language-cpp">head = remove_by_content(head, "черновик");
+</code></pre>
+<p>Что будет, если забыть <code>head =</code>? Функция удалит первый узел и вернёт адрес второго. Мы проигнорируем результат и останемся с указателем на освобождённую память.</p>
+<p>Разделим две роли. <code>Post</code> знает автора и текст. <code>PostsList</code> знает, как добраться до постов, как добавить новый и кого выкинуть. У объекта, для которого вызвали нестатический метод, есть свой адрес внутри этого метода, <code>this</code>.</p>
+<pre><code class="language-cpp">post.set_text("исправлено");       // внутри метода this == &amp;post
+feed.remove_by_content("черновик");
+</code></pre>
+<p>Попробуем вариант, в котором связи вообще не видны из <code>Post</code>. Тогда вопрос «а при копировании одного поста скопируется вся остальная лента?» решается уже при выборе полей.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;list&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Post {
+    std::string user_;
+    std::string text_;
+
+public:
+    Post(std::string user, std::string text)
+        : user_(std::move(user)), text_(std::move(text)) {}
+
+    const std::string&amp; text() const { return text_; }
+    void set_text(std::string s) { text_ = std::move(s); }
+};
+
+class PostsList {
+    std::list&lt;Post&gt; posts_;
+
+public:
+    void add(const Post&amp; p) { posts_.push_front(p); }
+    void remove_by_content(const std::string&amp; s) {
+        posts_.remove_if([&amp;s](const Post&amp; p) { return p.text() == s; });
+    }
+    bool empty() const { return posts_.empty(); }
+};
+
+int main() {
+    Post draft("Ann", "draft");
+    PostsList feed;
+    feed.add(draft);
+    draft.set_text("ready");
+    feed.remove_by_content("draft");
+    assert(feed.empty());
+    assert(draft.text() == "ready");
+}
+</code></pre>
+<p>В квадратных скобках у лямбды захватили <code>s</code> по ссылке. <code>remove_if</code> по очереди передаёт в неё посты и стирает те, для которых получилось <code>true</code>. Если писать список руками, можно аналогично спрятать <code>struct Node { Post value; Node* next; };</code> внутри <code>PostsList</code>.</p>
+<p>А где в этом коде мы написали, что изменение <code>draft</code> никак не должно отразиться на ленте? Нигде. Давайте выясним, почему это сработало.</p>
+<h2 id="что-копирует-компилятор"><a class="header" href="#что-копирует-компилятор">Что копирует компилятор?</a></h2>
+<pre><code class="language-cpp">Post a("Ann", "draft");
+Post b = a;                    // конструктор копирования
+Post c("Bob", "hello");
+c = a;                         // оператор присваивания
+</code></pre>
+<p>В первой строке с <code>=</code> объекта <code>b</code> ещё нет. Надо создать его из <code>a</code>. К последней строке <code>c</code> уже успел обзавестись и автором, и текстом. Что станет с <code>"hello"</code> после присваивания?</p>
+<p>Если все поля — строки, нам хватит того, что делает компилятор. Для нашего класса поведение можно представить так.</p>
+<pre><code class="language-cpp">Post::Post(const Post&amp; other)
+    : user_(other.user_), text_(other.text_) {}
+
+Post&amp; Post::operator=(const Post&amp; other) {
+    user_ = other.user_;
+    text_ = other.text_;
+    return *this;
+}
+</code></pre>
+<p>У каждого поля вызвалась соответствующая операция <code>std::string</code>. Она же позаботилась о старом содержимом. При разрушении <code>Post</code> сначала выполняется тело деструктора, потом уничтожаются поля в обратном порядке, <code>text_</code> и <code>user_</code>.</p>
+<h3 id="а-если-внутри-char"><a class="header" href="#а-если-внутри-char">А если внутри char*?</a></h3>
+<p>В старом коде строки копировали через <code>new char[std::strlen(text) + 1]</code>. Оставим пока только одно поле.</p>
+<pre><code class="language-cpp">struct BadText {
+    char* data;
+    ~BadText() { delete[] data; }
+};
+
+BadText a{new char[4]{'c', 'p', 'p', '\0'}};
+BadText b = a;    // скопировали адрес
+</code></pre>
+<pre><code class="language-text">a.data ──┐
+         ├──▶ [ c | p | p | \0 ]
+b.data ──┘
+</code></pre>
+<p>У нас два объекта, два вызова <code>delete[]</code> и <strong>один массив</strong>. Пока оба объекта живы, запись через <code>b.data[0]</code> видна через <code>a.data[0]</code>. Потом <code>b</code> освобождает массив. В деструкторе <code>a</code> получаем повторное освобождение, это UB.</p>
+<p>Теперь представим, что изначально у <code>b</code> был другой буфер. При <code>b = a</code> мы дополнительно потеряем единственный адрес старого буфера. Получили утечку ещё до первого деструктора.</p>
+<p><code>= default</code> здесь воспроизведёт ту же проблему. По типу <code>char*</code> компилятор не может угадать, договорились мы копировать данные, делить их или только смотреть на них.</p>
+<h2 id="copy-and-swap"><a class="header" href="#copy-and-swap">Copy-and-swap</a></h2>
+<p>Хочется сначала сделать полную копию строки. А когда она готова, за пару операций заменить старый буфер новым. Для начала напишем обёртку над единственной строкой из поста.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cstring&gt;
+#include &lt;utility&gt;
+
+class Text {
+    char* data_;
+
+    static char* clone(const char* src) {
+        const auto n = std::strlen(src) + 1;
+        auto* p = new char[n];
+        std::memcpy(p, src, n);
+        return p;
+    }
+
+public:
+    explicit Text(const char* s) : data_(clone(s)) {}
+    Text(const Text&amp; rhs) : data_(clone(rhs.data_)) {}
+    ~Text() { delete[] data_; }
+
+    friend void swap(Text&amp; a, Text&amp; b) noexcept {
+        using std::swap;
+        swap(a.data_, b.data_);
+    }
+
+    Text&amp; operator=(Text other) {
+        swap(*this, other);
+        return *this;
+    }
+
+    const char* data() const { return data_; }
+};
+
+int main() {
+    Text a("cpp"), b("hello");
+    b = a;
+    assert(a.data() != b.data());
+    assert(std::strcmp(b.data(), "cpp") == 0);
+    const Text&amp; same = b;
+    b = same;
+    assert(std::strcmp(b.data(), "cpp") == 0);
+}
+</code></pre>
+<p>Что произошло на строке <code>b = a</code>?</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Момент</th><th><code>a</code></th><th><code>b</code></th><th><code>other</code></th></tr>
+</thead>
+<tbody>
+<tr><td>До вызова</td><td>A «cpp»</td><td>B «hello»</td><td>ещё нет</td></tr>
+<tr><td>Скопировали аргумент по значению</td><td>A «cpp»</td><td>B «hello»</td><td>C «cpp»</td></tr>
+<tr><td>Поменяли указатели</td><td>A «cpp»</td><td>C «cpp»</td><td>B «hello»</td></tr>
+<tr><td>Завершили выражение</td><td>A «cpp»</td><td>C «cpp»</td><td>уничтожен, B освобождён</td></tr>
+</tbody>
+</table>
+</div>
+<p>А если на этапе копирования <code>new[]</code> бросил <code>std::bad_alloc</code>? В тело <code>operator=</code> мы даже не зашли, в <code>b</code> осталось <code>"hello"</code>. После создания копии остаются обмен указателей и освобождение старой строки, обе операции здесь не бросают. Это <strong>строгая гарантия исключений</strong> для присваивания. По той же схеме работает <code>b = b</code>, хотя и с лишней копией.</p>
+<p>Почему параметр по значению возможен у <code>operator=</code>, а запись <code>Text(Text other)</code> из наброска на слайде не скомпилируется? Чтобы создать параметр <code>other</code> для такого конструктора из <code>Text</code>, опять понадобилось бы копирование <code>Text</code>. Язык <a href="https://eel.is/c++draft/class.copy.ctor">запрещает такую форму конструктора</a>. Для копирования берём <code>const Text&amp;</code>.</p>
+<h3 id="а-зачем-писать-свой-swap"><a class="header" href="#а-зачем-писать-свой-swap">А зачем писать свой swap?</a></h3>
+<p>Грубая схема общего <a href="https://en.cppreference.com/w/cpp/algorithm/swap.html"><code>std::swap</code></a> начиная с C++11 выглядит так.</p>
+<pre><code class="language-cpp">T tmp = std::move(a);
+a = std::move(b);
+b = std::move(tmp);
+</code></pre>
+<p><code>std::move</code> разрешает выбрать перемещение. Если подходящей операции перемещения нет, может подойти копирование. Сравнить можно в Godbolt <a href="https://godbolt.org/z/z1h3WY4PM">до C++11</a> и <a href="https://godbolt.org/z/fWTToTaoT">после</a>.</p>
+<p>Что случится, если внутри нашего <code>operator=</code> позвать общий <code>std::swap(*this, other)</code>? Внутри общего обмена опять есть присваивание <code>Text</code>. Попали в рекурсию. Наш <code>swap(Text&amp;, Text&amp;)</code> меняет только два указателя. Для класса с отдельными полями длины и указателя пришлось бы поменять <strong>оба</strong>, иначе длина останется от чужого текста.</p>
+<p>Почему функция <code>friend</code> нашлась без <code>std::</code>, разобрано в начале <a href="./lection_6.html#friend-и-поиск-по-аргументам">лекции 6</a>.</p>
+<h2 id="правила-трёх-пяти-и-нуля"><a class="header" href="#правила-трёх-пяти-и-нуля">Правила трёх, пяти и нуля</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Правило</th><th>Что проверить</th></tr>
+</thead>
+<tbody>
+<tr><td>Трёх</td><td>Если понадобились свой деструктор, копирующий конструктор или копирующее присваивание, продумать все три</td></tr>
+<tr><td>Пяти</td><td>Ещё решить, как будут работать конструктор перемещения и перемещающее присваивание</td></tr>
+<tr><td>Нуля</td><td>Поручить владение полям, у которых нужные операции уже есть</td></tr>
+</tbody>
+</table>
+</div>
+<p>Например, для уникального владельца можно прямо запретить копирование через <code>= delete</code>. Объявление своего деструктора, даже <code>~T() = default;</code>, мешает компилятору неявно объявить операции перемещения. И ещё ловушка. У <code>char*</code> «переместить» означает скопировать адрес. Если поставить <code>= default</code> у перемещения владельца сырого указателя, обнуления источника само по себе не произойдёт.</p>
+<p>В первом варианте <code>Post</code> мы сразу воспользовались <a href="https://en.cppreference.com/w/cpp/language/rule_of_three.html">правилом нуля</a>. В учебном варианте можно положить два <code>Text</code> внутрь <code>Post</code>. Тогда даже если копирование второго поля бросит исключение, первое уже созданное поле будет уничтожено автоматически.</p>
+<h2 id="когда-вызовется-деструктор"><a class="header" href="#когда-вызовется-деструктор">Когда вызовется деструктор?</a></h2>
+<p><a href="https://godbolt.org/z/3PonG8neK">Заготовка из семинара</a>. Добавим имена, чтобы по выводу можно было восстановить порядок.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct S {
+    const char* name;
+    explicit S(const char* s) : name(s) { std::cout &lt;&lt; '+' &lt;&lt; name &lt;&lt; ' '; }
+    ~S() { std::cout &lt;&lt; '-' &lt;&lt; name &lt;&lt; ' '; }
+};
+
+S global("G");
+
+int main() {
+    S* ptr;
+    {
+        S local("L");
+        ptr = new S("H");
+    }
+    std::cout &lt;&lt; "| ";
+    delete ptr;
+}
+</code></pre>
+<pre><code class="language-text">+G +L +H -L | -H -G
+</code></pre>
+<p>Почему <code>-L</code> появилось раньше <code>-H</code>, хотя <code>H</code> создали позже? Фигурная скобка закончила жизнь локальной переменной <code>local</code>. Объект, созданный через <code>new</code>, дожил до <code>delete</code>. Даже если бы сам <code>ptr</code> был локальным внутри блока, уничтожение сырого указателя ничего бы не сделало с <code>H</code>. У глобального объекта в этом примере деструктор сработал при нормальном завершении программы.</p>
+<h2 id="дорешка-5"><a class="header" href="#дорешка-5">Дорешка 5</a></h2>
+<p>Три раза напишем очень похожую строчку <code>auto b = a;</code> и получим три разных ответа на вопрос «если я что-нибудь поменяю, кто ещё это увидит?».</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Тип</th><th>Что произошло при копировании</th><th>Что видно после изменения</th></tr>
+</thead>
+<tbody>
+<tr><td><code>StringView</code></td><td>Скопировали начало и длину</td><td>Изменение исходных символов видно в обоих видах. Сдвиг начала одного вида на второй не влияет</td></tr>
+<tr><td><code>SharedBuffer</code></td><td>Добавили владельца общего буфера</td><td>Запись в буфер через одного владельца видна другому</td></tr>
+<tr><td><code>LazyString</code></td><td>Добавили владельца общего буфера</td><td>При записи строка отделяется, у второй остаётся старый текст</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="1-stringview"><a class="header" href="#1-stringview">1. StringView</a></h3>
+<pre><code class="language-cpp">char raw[] = {'f', 'o', 'o', '\0', 'b', 'a', 'r'};
+StringView a(raw);       // размер 3
+StringView b(raw, 7);    // размер 7
+StringView c = b;
+c.removePrefix(4);
+raw[4] = 'B';
+</code></pre>
+<pre><code class="language-text">индекс     0   1   2    3   4   5   6
+raw       [f] [o] [o] [\0] [B] [a] [r]
+a          └───────┘
+b          └────────────────────────┘
+c                           └───────┘
+</code></pre>
+<p>У <code>c</code> сейчас <code>size() == 3</code>, <code>data() == raw + 4</code> и <code>c[0] == 'B'</code>. Изменился ли размер <code>b</code>? Нет, его длину никто не трогал. А вот <code>b[4]</code> тоже даст <code>'B'</code>.</p>
+<p>Для конструктора от C-строки один раз вызываем <code>std::strlen</code>. Для <code>std::string</code> берём <code>data()</code> и <code>size()</code>, для пары указателя и длины уже всё дали. У <code>c</code> за последней буквой вообще нет завершающего нуля. Печатать <code>std::cout &lt;&lt; c.data()</code> опасно. Можно написать <code>std::cout.write(c.data(), c.size())</code>.</p>
+<p>Что хранить внутри? Достаточно <code>const char*</code> и <code>std::size_t</code>. <code>operator[]</code> возвращает <code>const char&amp;</code>. При присваивании от другой строки достаточно обновить эти два поля.</p>
+<pre><code class="language-cpp">std::string owner = "hello";
+StringView view = owner;
+owner[0] = 'H';                 // view[0] == 'H'
+view = std::string("oops");     // после этой строки временный объект уничтожен
+// std::cout &lt;&lt; view[0];         // висячая ссылка на данные
+</code></pre>
+<p>Есть и менее очевидный вариант. Если в <code>operator=(std::string s)</code> сохранить <code>s.data()</code>, указатель повиснет даже при <code>view = owner</code>. Ведь <code>s</code> — отдельная копия. Принимаем <code>const std::string&amp;</code> и следим за временем жизни оригинала. Ещё владелец может остаться живым, но при росте переехать в другой буфер.</p>
+<h4 id="где-у-substr-конец"><a class="header" href="#где-у-substr-конец">Где у substr конец?</a></h4>
+<p>В этой задаче <code>substr(i, j)</code> задаёт полуинтервал <strong>[i, j)</strong>. У стандартного <a href="https://en.cppreference.com/w/cpp/string/basic_string_view/substr.html"><code>std::string_view::substr</code></a> второй аргумент задаёт количество символов.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Запрос к <code>"foobar"</code></th><th>Результат в задаче</th><th>Куда смотрит <code>data()</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>substr(3, 4)</code></td><td><code>"b"</code></td><td><code>base + 3</code></td></tr>
+<tr><td><code>substr(2)</code></td><td><code>"obar"</code></td><td><code>base + 2</code></td></tr>
+<tr><td><code>substr(2, 100)</code></td><td><code>"obar"</code></td><td><code>base + 2</code></td></tr>
+<tr><td><code>substr(4, 2)</code></td><td>пусто</td><td><code>base + 4</code></td></tr>
+<tr><td><code>substr(npos)</code></td><td>пусто</td><td><code>base + 6</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Для сравнения, стандартный <code>std::string_view("foobar").substr(3, 4)</code> даст <code>"bar"</code>. Просили четыре символа, осталось три.</p>
+<pre><code class="language-cpp">StringView StringView::substr(std::size_t i, std::size_t j) const {
+    i = std::min(i, size());
+    j = std::clamp(j, i, size());
+    return StringView(data() + i, j - i);
+}
+</code></pre>
+<p>Для <code>std::min</code> и <code>std::clamp</code> нужен <code>&lt;algorithm&gt;</code>. Сначала ограничили левую границу, потом правую. Если сразу вычесть <code>2 - 4</code> в <code>size_t</code>, получится огромное положительное число. Если сначала прибавить <code>npos</code> к указателю, выйдем за пределы массива ещё до проверки.</p>
+<h4 id="что-именно-ищет-findfirstof"><a class="header" href="#что-именно-ищет-findfirstof">Что именно ищет findFirstOf?</a></h4>
+<p>Возьмём <code>StringView s = "foo bar";</code>.</p>
+<pre><code class="language-cpp">s.find("or");                // npos, подряд 'o' и 'r' нет
+s.findFirstOf("or");         // 1, встретилась 'o'
+s.findFirstOf("or", 3);      // 6, встретилась 'r'
+s.findFirstNotOf("fo");      // 3, пробел
+s.find("");                  // 0
+s.findFirstOf("");           // npos
+s.findFirstNotOf("", 2);     // 2
+</code></pre>
+<p>Пустая <strong>подстрока</strong> нашлась в самом начале. Из пустого <strong>набора</strong> символов нам не подойдёт ни один. <code>npos</code> удобно задать как <code>static constexpr std::size_t npos = static_cast&lt;std::size_t&gt;(-1);</code>.</p>
+<p>Перед поиском подстроки проверяем, что она помещается. Только потом вычисляем <code>size() - needle.size()</code>. Последнюю возможную позицию тоже надо проверить. Для <code>startsWith</code> берём первый участок нужного размера, для <code>endsWith</code> последний. Все методы должны работать и на нашем <code>raw</code>, включая <code>b.find('\0') == 3</code>.</p>
+<h3 id="2-lazystring"><a class="header" href="#2-lazystring">2. LazyString</a></h3>
+<h4 id="sharedbuffer"><a class="header" href="#sharedbuffer">SharedBuffer</a></h4>
+<p>Хочется скопировать строку из миллиона символов, чтобы потом, возможно, только посмотреть на её длину. Давайте пока вообще не будем копировать символы.</p>
+<pre><code class="language-cpp">SharedBuffer a{10};
+{
+    SharedBuffer b = a;
+    const SharedBuffer&amp; ref = a;
+    b.getData()[3] = 'x';
+    assert(ref.getData()[3] == 'x');
+    assert(ref.useCount() == 2);
+}
+assert(a.useCount() == 1);
+</code></pre>
+<p>Сколько раз прибавили единицу? Один. <code>ref</code> — другое имя <code>a</code>. Для сравнения, <code>const SharedBuffer ref = a;</code> создаёт ещё одного владельца.</p>
+<pre><code class="language-text">a ──┐
+    ├─▶ [ owners = 2 | size = 10 | data ] ──▶ [0 0 0 x 0 0 0 0 0 0]
+b ──┘
+</code></pre>
+<p>Если положить счётчик непосредственно в каждый <code>SharedBuffer</code>, при уничтожении <code>b</code> как найти <code>a</code> и поправить его счётчик? Поэтому значение <code>owners</code> общее, <code>useCount()</code> читает его за O(1).</p>
+<p>В <code>test_shared_buffer.cpp</code> проверяют в том числе конструктор по умолчанию, <code>explicit SharedBuffer(std::size_t)</code> и начальные нули в массиве. У <code>new char[n]{}</code> есть нужная инициализация. Сам <code>SharedBuffer</code> не навязывает терминатор.</p>
+<p>При <code>a = b</code> сначала получаем долю в новом блоке, затем отпускаем старый. При нуле владельцев уничтожаем массив и сам блок. Что если <code>a</code> и <code>b</code> — один объект и его счётчик равен единице? Если начать с освобождения, при попытке прибавить единицу полезем в уже удалённый блок. Здесь снова пригодится <a href="#copy-and-swap">присваивание через обмен</a>.</p>
+<h4 id="когда-копировать-данные"><a class="header" href="#когда-копировать-данные">Когда копировать данные?</a></h4>
+<p>У <code>LazyString</code> поверх буфера появляется договорённость про завершающий <code>'\0'</code>. Если на <code>"cpp"</code> выделили ровно четыре байта, <code>getSize()</code> строки вернёт три. Пустая строка тоже должна позволить прочитать <code>cStr()[0] == '\0'</code>. Конструктор от <code>const char*</code> здесь неявный, чтобы работало <code>LazyString a = "cpp";</code>.</p>
+<pre><code class="language-cpp">LazyString a = "cat";
+LazyString b = a;
+const char* shared = a.cStr();
+char ch = b[0];            // 'c', общий блок остался
+b[0] = 'b';                // теперь a == "cat", b == "bat"
+const char* own = b.cStr();
+b[1] = 'i';                // b == "bit"
+assert(a.cStr() == shared);
+assert(b.cStr() == own);
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>После действия</th><th>Буфер <code>a</code></th><th>Буфер <code>b</code></th><th style="text-align: right"><code>a.useCount()</code></th><th style="text-align: right"><code>b.useCount()</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>b = a</code></td><td>A</td><td>A</td><td style="text-align: right">2</td><td style="text-align: right">2</td></tr>
+<tr><td><code>ch = b[0]</code></td><td>A</td><td>A</td><td style="text-align: right">2</td><td style="text-align: right">2</td></tr>
+<tr><td><code>b[0] = 'b'</code></td><td>A</td><td>B</td><td style="text-align: right">1</td><td style="text-align: right">1</td></tr>
+<tr><td><code>b[1] = 'i'</code></td><td>A</td><td>B</td><td style="text-align: right">1</td><td style="text-align: right">1</td></tr>
+</tbody>
+</table>
+</div>
+<p>Это <strong>copy-on-write</strong>. Метод <code>at(i)</code> возвращает копию символа и бросает <a href="https://en.cppreference.com/w/cpp/error/out_of_range.html"><code>std::out_of_range</code></a> при <code>i &gt;= getSize()</code>. Терминатор в длину не входит. Для <code>operator==</code> одинаковые адреса позволяют быстро ответить «да», но и два разных буфера могут содержать одинаковый текст.</p>
+<p>Отдельно проверим <code>s += s.cStr()</code> для <code>"Ab"</code>. Хотим получить <code>"AbAb"</code>. Правая часть смотрит в старый буфер. Удобно подготовить новый блок, записать туда обе половины и терминатор и только потом заменить старый. Внешний <code>operator+</code> можно свести к <code>+=</code>.</p>
+<pre><code class="language-cpp">LazyString operator+(LazyString lhs, const LazyString&amp; rhs) {
+    lhs += rhs;
+    return lhs;
+}
+</code></pre>
+<p>Почему внешний? Хотим, чтобы с обеих сторон могла стоять C-строка, например <code>"hello " + name</code> и <code>name + "!"</code>, где <code>name</code> имеет тип <code>LazyString</code>.</p>
+<h4 id="почему-нельзя-вернуть-char"><a class="header" href="#почему-нельзя-вернуть-char">Почему нельзя вернуть char&amp;?</a></h4>
+<p>Сравним две строки кода.</p>
+<pre><code class="language-cpp">char x = s[2];
+s[2] = 'a';
+</code></pre>
+<p>В обоих случаях <code>s</code> может быть неконстантной. Пока выполняется <code>operator[]</code>, мы ещё не знаем, что дальше сделают с результатом. Вернём <code>char&amp;</code> в общий буфер — вторая строчка поменяет и соседнюю строку. Отделим буфер прямо в <code>operator[]</code> — зря скопируем его в первой строчке.</p>
+<p>Вернём объект-посредник, <code>CharWrapper</code>. Ему достаточно помнить строку и индекс. Будем считать, что <code>write</code> отделяет общий буфер перед записью.</p>
+<pre><code class="language-cpp">struct CharWrapper {
+    LazyString&amp; s;
+    std::size_t i;
+
+    operator char() const { return s.at(i); }
+
+    CharWrapper&amp; operator=(char ch) {
+        s.write(i, ch);
+        return *this;
+    }
+    CharWrapper&amp; operator=(const CharWrapper&amp; rhs) {
+        return *this = static_cast&lt;char&gt;(rhs);
+    }
+    CharWrapper&amp; operator++() {
+        return *this = static_cast&lt;char&gt;(s.at(i) + 1);
+    }
+    char operator++(int) {
+        char old = s.at(i);
+        ++*this;
+        return old;
+    }
+};
+</code></pre>
+<p>Проверим на <code>"Hello world"</code>. <code>char a = ++s[1]</code> вернёт <code>'f'</code>. <code>char b = s[2]++</code> вернёт <code>'l'</code>, в строке уже будет <code>'m'</code>. В <code>++ ++s[3]</code> дважды увеличим один символ и получим <code>'n'</code>. Итого <code>"Hfmno world"</code>. Копия, сделанная до первого изменения, всё ещё содержит <code>"Hello world"</code>.</p>
+<p>Последняя тонкость. <code>auto x = s[1];</code> сохраняет саму обёртку. Чтобы запомнить букву на этот момент, пишем <code>char x = s[1];</code>. Зачем для постфикса добавили <code>int</code> и как компилятор находит <code>operator char()</code>, разберём на <a href="./lection_6.html">следующей лекции</a>.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="seminar_4.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="lection_6.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="seminar_4.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="lection_6.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

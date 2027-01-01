@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "ayu";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-56b3a0f2.js";
+            window.path_to_searchindex_js = "searchindex-615fbb2e.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d6e0f6af.js"></script>
+        <script src="toc-9a798e87.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -1084,7 +1084,7 @@ int main() {
 }
 </code></pre>
 <p>При восьмибитном байте на little-endian увидим <code>4 0 0 0</code>, на big-endian — <code>0 0 0 4</code>. Привели к <code>int</code>, чтобы увидеть числа, иначе поток попытался бы напечатать символы.</p>
-<p>А если у нас в структуре сначала лежит <code>int</code> на 4 байта, потом <code>char</code> на 1 байт, почему <code>sizeof</code> часто даёт 8? Представим массив таких структур. Если бы размер был 5, то следующий <code>int</code> начинался бы со смещением 5. При выравнивании <code>int</code> по 4 байтам это не подходит, поэтому в конце первой структуры остаются 3 байта <strong>padding</strong>. Подробнее в <a href="#лекция-6-classes-2">шестой лекции</a>.</p>
+<p>А если у нас в структуре сначала лежит <code>int</code> на 4 байта, потом <code>char</code> на 1 байт, почему <code>sizeof</code> часто даёт 8? Представим массив таких структур. Если бы размер был 5, то следующий <code>int</code> начинался бы со смещением 5. При выравнивании <code>int</code> по 4 байтам это не подходит, поэтому в конце первой структуры остаются 3 байта <strong>padding</strong>. Подробнее в <a href="#лекция-6-classes-ii">шестой лекции</a>.</p>
 <h3 id="литералы"><a class="header" href="#литералы">Литералы</a></h3>
 <p><strong>Литерал</strong> — как мы записываем в исходнике конкретное значение определённого типа. Иногда достаточно добавить одну букву, и тип уже другой.</p>
 <div class="table-wrapper">
@@ -2235,7 +2235,7 @@ Bar    [value 4][foo 4][timestamp 8]           16
 Baz    [value 4][pad 4][foo       8][time 8]  24
 Node   [value 4][pad 4][timestamp 8][next 8]  24
 </code></pre>
-<p>Заменили <code>Foo</code> на указатель, а получили структуру на восемь байт больше. Четыре из них ушли на разницу размеров, ещё четыре — на <a href="#лекция-6-classes-2">padding</a>. Память под объект, на который будет указывать <code>foo</code>, в <code>sizeof(Baz)</code> вообще не входит.</p>
+<p>Заменили <code>Foo</code> на указатель, а получили структуру на восемь байт больше. Четыре из них ушли на разницу размеров, ещё четыре — на <a href="#лекция-6-classes-ii">padding</a>. Память под объект, на который будет указывать <code>foo</code>, в <code>sizeof(Baz)</code> вообще не входит.</p>
 <h2 id="дорешка-3"><a class="header" href="#дорешка-3">Дорешка 3</a></h2>
 <p>Четыре задачи по 0,75 балла. В конце записи (<strong>3:24:31</strong>) уточнили, что в этот раз всё ещё дописываем <code>Makefile</code>. Цели <code>smoke_task_1</code>, …, <code>smoke_task_4</code>. Про <a href="#makefile-что-пересоберётся">зависимости объектников</a> вспоминали с <strong>2:05:35</strong>. CMake появится на следующем семинаре.</p>
 <h3 id="1-concat"><a class="header" href="#1-concat">1. concat</a></h3>
@@ -3103,7 +3103,7 @@ FooBuf      [     first     |     ll[0]     |     ll[1]     ]
 </code></pre>
 <p>Пусть у нас есть <code>Foo f{42, 24, 66};</code>. При такой раскладке полей после <code>auto buf = std::bit_cast&lt;FooBuf&gt;(f);</code> получим <code>buf.ll[0] == 24</code> и <code>buf.ll[1] == 66</code>. Что будет, если заменить <code>first</code> на ещё один <code>long long</code>? В его значение попадут четыре байта из промежутка между полями. В C++20 такое преобразование приводит к неопределённому поведению.</p>
 <p>Поэтому для первых восьми байтов здесь взяли массив <code>unsigned char</code> (в исходном примере был <code>char</code>). Байты паддинга нельзя считать нулями. Если нужно просто сохранить представление объекта и потом восстановить его, можно скопировать все байты в массив и обратно по <a href="https://eel.is/c++draft/basic.types.general">правилам для trivially copyable типов</a>.</p>
-<p>По той же причине два объекта с одинаковыми значениями всех полей могут отличаться при сравнении через <code>memcmp</code>. Если хочется понять, откуда взялся зазор, смотрим <a href="#лекция-6-classes-2">лекцию 6</a>.</p>
+<p>По той же причине два объекта с одинаковыми значениями всех полей могут отличаться при сравнении через <code>memcmp</code>. Если хочется понять, откуда взялся зазор, смотрим <a href="#лекция-6-classes-ii">лекцию 6</a>.</p>
 <h2 id="дорешка-4"><a class="header" href="#дорешка-4">Дорешка 4</a></h2>
 <p>Четыре задачи по 0,75 балла. В конце записи с <strong>3:23:48</strong> задачи оставили на самостоятельную работу. Разберём, что именно проверяют примеры.</p>
 <h3 id="1-compose"><a class="header" href="#1-compose">1. Compose</a></h3>
@@ -3207,39 +3207,628 @@ g++ test.o sum.o -o smoke_check_sum
 <p>В <code>sum.o</code> будет определённый символ (<code>T</code>), в <code>test.o</code> — пока неопределённый (<code>U</code>). Важно, чтобы имена совпали. Без <code>extern "C"</code> на Linux можно получить <code>T sum</code> с одной стороны и <code>U _Z3sumii</code> с другой. Все файлы по отдельности скомпилировались, а на этапе линковки нужного символа не нашлось.</p>
 <p>При переносе в <code>Makefile</code> остаётся вспомнить <a href="#makefile-что-пересоберётся">зависимости</a>. <code>smoke_check_sum</code> зависит от двух объектников. Каждый объектник зависит от своего исходника и общего <code>sum.h</code>. Файл на C компилируем через <code>gcc</code>, файл на C++ через <code>g++</code>, линковку делаем через <code>g++</code>. Запуск уже есть в команде проверки.</p>
 <div style="break-before: page; page-break-before: always;"></div>
-<h1 id="лекция-6-classes-2"><a class="header" href="#лекция-6-classes-2">Лекция 6. Classes-2</a></h1>
-<h2 id="aligment-padding"><a class="header" href="#aligment-padding">Aligment, Padding</a></h2>
-<h3 id="мотивация-4"><a class="header" href="#мотивация-4">Мотивация</a></h3>
-<p>У нас есть объявления классов, есть созданные объекты, а так же у нас есть указатель, который указывает на участок памяти, обычно он кратен какому-то числу. Оно положительно и равно степени двойки при этим минимальное равно 1.</p>
-<ul>
-<li>Для того что бы узнать данное число ака <strong>aligment</strong> можно использовать</li>
-</ul>
-<pre><code class="language-cpp">    std::cout &lt;&lt; alignof(int) &lt;&lt; std::endl; // 4
+<h1 id="семинар-5-классы-копирование-и-строки"><a class="header" href="#семинар-5-классы-копирование-и-строки">Семинар 5. Классы, копирование и строки</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-05/main.html">Слайды лекции 5</a> · <a href="https://github.com/cpp-practice/moderncpp-course-2627-public">Репозиторий курса</a> · 13.10.2026</p>
+<p><a href="#post-и-postslist">Post и PostsList</a> · <a href="#что-копирует-компилятор">Копирование</a> · <a href="#copy-and-swap">Copy-and-swap</a> · <a href="#правила-трёх-пяти-и-нуля">Правила трёх, пяти и нуля</a> · <a href="#когда-вызовется-деструктор">Время жизни</a> · <a href="#1-stringview">StringView</a> · <a href="#2-lazystring">LazyString</a></p>
+<h2 id="post-и-postslist"><a class="header" href="#post-и-postslist">Post и PostsList</a></h2>
+<p>Допустим, у нас есть лента постов. Вспомним, как мы работали со <a href="#3-revert-и-cleanup">связным списком</a>. В <code>src/task_0/network_old_api.hpp</code> семинара есть примерно такие функции.</p>
+<pre><code class="language-cpp">struct Post;
 
-    // Библиотечная обёртка над alignof в виде type trait
-    // для унификации шаблонного метапрограммирования
-    td::cout &lt;&lt; std::aligment_of&lt;int&gt;::value &lt;&lt; std::endl; 
+Post* create_post(const char* user, const char* text, Post* head);
+void set_text(Post* post, const char* new_text);
+Post* remove_by_content(Post* head, const char* content);
+void destroy_posts(const Post* head);
 </code></pre>
-<ul>
-<li>Какая мотивация введения aligment:
-у нас во первых есть  различные архитектуры, например ARM там может произойти аппаратное исключение (Aligment Fault), можно прочитать <a href="https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/Armv8-A%20memory%20model%20guide.pdf?revision=58b1dd0a-3800-4218-b21a-f95a0332034c">доку</a> по этому поводу
-,а во-вторых у нас может такое что объект может расположиться на двух кэш-линиях, а это потеря производительности.</li>
-</ul>
-<h3 id="пример"><a class="header" href="#пример">Пример</a></h3>
-<pre><code class="language-cpp">#include &lt;iostream&gt;
+<p>Что означает <code>Post*</code> в <code>set_text</code>? Вот этот конкретный пост, в котором исправляем опечатку. А в <code>remove_by_content</code>? Начало <strong>всей ленты</strong>. Если удалить первый пост, голова списка поменяется.</p>
+<pre><code class="language-cpp">head = remove_by_content(head, "черновик");
+</code></pre>
+<p>Что будет, если забыть <code>head =</code>? Функция удалит первый узел и вернёт адрес второго. Мы проигнорируем результат и останемся с указателем на освобождённую память.</p>
+<p>Разделим две роли. <code>Post</code> знает автора и текст. <code>PostsList</code> знает, как добраться до постов, как добавить новый и кого выкинуть. У объекта, для которого вызвали нестатический метод, есть свой адрес внутри этого метода, <code>this</code>.</p>
+<pre><code class="language-cpp">post.set_text("исправлено");       // внутри метода this == &amp;post
+feed.remove_by_content("черновик");
+</code></pre>
+<p>Попробуем вариант, в котором связи вообще не видны из <code>Post</code>. Тогда вопрос «а при копировании одного поста скопируется вся остальная лента?» решается уже при выборе полей.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;list&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
 
-struct T{
-    char a; // тут у нас есть padding = 3 между а и b
-    int32_t b;
+class Post {
+    std::string user_;
+    std::string text_;
+
+public:
+    Post(std::string user, std::string text)
+        : user_(std::move(user)), text_(std::move(text)) {}
+
+    const std::string&amp; text() const { return text_; }
+    void set_text(std::string s) { text_ = std::move(s); }
 };
 
-int main(){
-    std::cout &lt;&lt; sizeof(T) &lt;&lt; " " &lt;&lt; alignof(T) &lt;&lt; std::endl; // 8 4
+class PostsList {
+    std::list&lt;Post&gt; posts_;
+
+public:
+    void add(const Post&amp; p) { posts_.push_front(p); }
+    void remove_by_content(const std::string&amp; s) {
+        posts_.remove_if([&amp;s](const Post&amp; p) { return p.text() == s; });
+    }
+    bool empty() const { return posts_.empty(); }
+};
+
+int main() {
+    Post draft("Ann", "draft");
+    PostsList feed;
+    feed.add(draft);
+    draft.set_text("ready");
+    feed.remove_by_content("draft");
+    assert(feed.empty());
+    assert(draft.text() == "ready");
 }
 </code></pre>
-<p>В данном случае alignof(T) == 4 потому берется самое строгое и большое, а это <strong>int32_t</strong>.</p>
-<p>Можно использовать флаг <code>clang++ -Xclang -fdump-record-layouts</code></p>
-<pre><code class="language-cpp">*** Dumping AST Record Layout
+<p>В квадратных скобках у лямбды захватили <code>s</code> по ссылке. <code>remove_if</code> по очереди передаёт в неё посты и стирает те, для которых получилось <code>true</code>. Если писать список руками, можно аналогично спрятать <code>struct Node { Post value; Node* next; };</code> внутри <code>PostsList</code>.</p>
+<p>А где в этом коде мы написали, что изменение <code>draft</code> никак не должно отразиться на ленте? Нигде. Давайте выясним, почему это сработало.</p>
+<h2 id="что-копирует-компилятор"><a class="header" href="#что-копирует-компилятор">Что копирует компилятор?</a></h2>
+<pre><code class="language-cpp">Post a("Ann", "draft");
+Post b = a;                    // конструктор копирования
+Post c("Bob", "hello");
+c = a;                         // оператор присваивания
+</code></pre>
+<p>В первой строке с <code>=</code> объекта <code>b</code> ещё нет. Надо создать его из <code>a</code>. К последней строке <code>c</code> уже успел обзавестись и автором, и текстом. Что станет с <code>"hello"</code> после присваивания?</p>
+<p>Если все поля — строки, нам хватит того, что делает компилятор. Для нашего класса поведение можно представить так.</p>
+<pre><code class="language-cpp">Post::Post(const Post&amp; other)
+    : user_(other.user_), text_(other.text_) {}
+
+Post&amp; Post::operator=(const Post&amp; other) {
+    user_ = other.user_;
+    text_ = other.text_;
+    return *this;
+}
+</code></pre>
+<p>У каждого поля вызвалась соответствующая операция <code>std::string</code>. Она же позаботилась о старом содержимом. При разрушении <code>Post</code> сначала выполняется тело деструктора, потом уничтожаются поля в обратном порядке, <code>text_</code> и <code>user_</code>.</p>
+<h3 id="а-если-внутри-char"><a class="header" href="#а-если-внутри-char">А если внутри char*?</a></h3>
+<p>В старом коде строки копировали через <code>new char[std::strlen(text) + 1]</code>. Оставим пока только одно поле.</p>
+<pre><code class="language-cpp">struct BadText {
+    char* data;
+    ~BadText() { delete[] data; }
+};
+
+BadText a{new char[4]{'c', 'p', 'p', '\0'}};
+BadText b = a;    // скопировали адрес
+</code></pre>
+<pre><code class="language-text">a.data ──┐
+         ├──▶ [ c | p | p | \0 ]
+b.data ──┘
+</code></pre>
+<p>У нас два объекта, два вызова <code>delete[]</code> и <strong>один массив</strong>. Пока оба объекта живы, запись через <code>b.data[0]</code> видна через <code>a.data[0]</code>. Потом <code>b</code> освобождает массив. В деструкторе <code>a</code> получаем повторное освобождение, это UB.</p>
+<p>Теперь представим, что изначально у <code>b</code> был другой буфер. При <code>b = a</code> мы дополнительно потеряем единственный адрес старого буфера. Получили утечку ещё до первого деструктора.</p>
+<p><code>= default</code> здесь воспроизведёт ту же проблему. По типу <code>char*</code> компилятор не может угадать, договорились мы копировать данные, делить их или только смотреть на них.</p>
+<h2 id="copy-and-swap"><a class="header" href="#copy-and-swap">Copy-and-swap</a></h2>
+<p>Хочется сначала сделать полную копию строки. А когда она готова, за пару операций заменить старый буфер новым. Для начала напишем обёртку над единственной строкой из поста.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cstring&gt;
+#include &lt;utility&gt;
+
+class Text {
+    char* data_;
+
+    static char* clone(const char* src) {
+        const auto n = std::strlen(src) + 1;
+        auto* p = new char[n];
+        std::memcpy(p, src, n);
+        return p;
+    }
+
+public:
+    explicit Text(const char* s) : data_(clone(s)) {}
+    Text(const Text&amp; rhs) : data_(clone(rhs.data_)) {}
+    ~Text() { delete[] data_; }
+
+    friend void swap(Text&amp; a, Text&amp; b) noexcept {
+        using std::swap;
+        swap(a.data_, b.data_);
+    }
+
+    Text&amp; operator=(Text other) {
+        swap(*this, other);
+        return *this;
+    }
+
+    const char* data() const { return data_; }
+};
+
+int main() {
+    Text a("cpp"), b("hello");
+    b = a;
+    assert(a.data() != b.data());
+    assert(std::strcmp(b.data(), "cpp") == 0);
+    const Text&amp; same = b;
+    b = same;
+    assert(std::strcmp(b.data(), "cpp") == 0);
+}
+</code></pre>
+<p>Что произошло на строке <code>b = a</code>?</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Момент</th><th><code>a</code></th><th><code>b</code></th><th><code>other</code></th></tr>
+</thead>
+<tbody>
+<tr><td>До вызова</td><td>A «cpp»</td><td>B «hello»</td><td>ещё нет</td></tr>
+<tr><td>Скопировали аргумент по значению</td><td>A «cpp»</td><td>B «hello»</td><td>C «cpp»</td></tr>
+<tr><td>Поменяли указатели</td><td>A «cpp»</td><td>C «cpp»</td><td>B «hello»</td></tr>
+<tr><td>Завершили выражение</td><td>A «cpp»</td><td>C «cpp»</td><td>уничтожен, B освобождён</td></tr>
+</tbody>
+</table>
+</div>
+<p>А если на этапе копирования <code>new[]</code> бросил <code>std::bad_alloc</code>? В тело <code>operator=</code> мы даже не зашли, в <code>b</code> осталось <code>"hello"</code>. После создания копии остаются обмен указателей и освобождение старой строки, обе операции здесь не бросают. Это <strong>строгая гарантия исключений</strong> для присваивания. По той же схеме работает <code>b = b</code>, хотя и с лишней копией.</p>
+<p>Почему параметр по значению возможен у <code>operator=</code>, а запись <code>Text(Text other)</code> из наброска на слайде не скомпилируется? Чтобы создать параметр <code>other</code> для такого конструктора из <code>Text</code>, опять понадобилось бы копирование <code>Text</code>. Язык <a href="https://eel.is/c++draft/class.copy.ctor">запрещает такую форму конструктора</a>. Для копирования берём <code>const Text&amp;</code>.</p>
+<h3 id="а-зачем-писать-свой-swap"><a class="header" href="#а-зачем-писать-свой-swap">А зачем писать свой swap?</a></h3>
+<p>Грубая схема общего <a href="https://en.cppreference.com/w/cpp/algorithm/swap.html"><code>std::swap</code></a> начиная с C++11 выглядит так.</p>
+<pre><code class="language-cpp">T tmp = std::move(a);
+a = std::move(b);
+b = std::move(tmp);
+</code></pre>
+<p><code>std::move</code> разрешает выбрать перемещение. Если подходящей операции перемещения нет, может подойти копирование. Сравнить можно в Godbolt <a href="https://godbolt.org/z/z1h3WY4PM">до C++11</a> и <a href="https://godbolt.org/z/fWTToTaoT">после</a>.</p>
+<p>Что случится, если внутри нашего <code>operator=</code> позвать общий <code>std::swap(*this, other)</code>? Внутри общего обмена опять есть присваивание <code>Text</code>. Попали в рекурсию. Наш <code>swap(Text&amp;, Text&amp;)</code> меняет только два указателя. Для класса с отдельными полями длины и указателя пришлось бы поменять <strong>оба</strong>, иначе длина останется от чужого текста.</p>
+<p>Почему функция <code>friend</code> нашлась без <code>std::</code>, разобрано в начале <a href="#friend-и-поиск-по-аргументам">лекции 6</a>.</p>
+<h2 id="правила-трёх-пяти-и-нуля"><a class="header" href="#правила-трёх-пяти-и-нуля">Правила трёх, пяти и нуля</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Правило</th><th>Что проверить</th></tr>
+</thead>
+<tbody>
+<tr><td>Трёх</td><td>Если понадобились свой деструктор, копирующий конструктор или копирующее присваивание, продумать все три</td></tr>
+<tr><td>Пяти</td><td>Ещё решить, как будут работать конструктор перемещения и перемещающее присваивание</td></tr>
+<tr><td>Нуля</td><td>Поручить владение полям, у которых нужные операции уже есть</td></tr>
+</tbody>
+</table>
+</div>
+<p>Например, для уникального владельца можно прямо запретить копирование через <code>= delete</code>. Объявление своего деструктора, даже <code>~T() = default;</code>, мешает компилятору неявно объявить операции перемещения. И ещё ловушка. У <code>char*</code> «переместить» означает скопировать адрес. Если поставить <code>= default</code> у перемещения владельца сырого указателя, обнуления источника само по себе не произойдёт.</p>
+<p>В первом варианте <code>Post</code> мы сразу воспользовались <a href="https://en.cppreference.com/w/cpp/language/rule_of_three.html">правилом нуля</a>. В учебном варианте можно положить два <code>Text</code> внутрь <code>Post</code>. Тогда даже если копирование второго поля бросит исключение, первое уже созданное поле будет уничтожено автоматически.</p>
+<h2 id="когда-вызовется-деструктор"><a class="header" href="#когда-вызовется-деструктор">Когда вызовется деструктор?</a></h2>
+<p><a href="https://godbolt.org/z/3PonG8neK">Заготовка из семинара</a>. Добавим имена, чтобы по выводу можно было восстановить порядок.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct S {
+    const char* name;
+    explicit S(const char* s) : name(s) { std::cout &lt;&lt; '+' &lt;&lt; name &lt;&lt; ' '; }
+    ~S() { std::cout &lt;&lt; '-' &lt;&lt; name &lt;&lt; ' '; }
+};
+
+S global("G");
+
+int main() {
+    S* ptr;
+    {
+        S local("L");
+        ptr = new S("H");
+    }
+    std::cout &lt;&lt; "| ";
+    delete ptr;
+}
+</code></pre>
+<pre><code class="language-text">+G +L +H -L | -H -G
+</code></pre>
+<p>Почему <code>-L</code> появилось раньше <code>-H</code>, хотя <code>H</code> создали позже? Фигурная скобка закончила жизнь локальной переменной <code>local</code>. Объект, созданный через <code>new</code>, дожил до <code>delete</code>. Даже если бы сам <code>ptr</code> был локальным внутри блока, уничтожение сырого указателя ничего бы не сделало с <code>H</code>. У глобального объекта в этом примере деструктор сработал при нормальном завершении программы.</p>
+<h2 id="дорешка-5"><a class="header" href="#дорешка-5">Дорешка 5</a></h2>
+<p>Три раза напишем очень похожую строчку <code>auto b = a;</code> и получим три разных ответа на вопрос «если я что-нибудь поменяю, кто ещё это увидит?».</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Тип</th><th>Что произошло при копировании</th><th>Что видно после изменения</th></tr>
+</thead>
+<tbody>
+<tr><td><code>StringView</code></td><td>Скопировали начало и длину</td><td>Изменение исходных символов видно в обоих видах. Сдвиг начала одного вида на второй не влияет</td></tr>
+<tr><td><code>SharedBuffer</code></td><td>Добавили владельца общего буфера</td><td>Запись в буфер через одного владельца видна другому</td></tr>
+<tr><td><code>LazyString</code></td><td>Добавили владельца общего буфера</td><td>При записи строка отделяется, у второй остаётся старый текст</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="1-stringview"><a class="header" href="#1-stringview">1. StringView</a></h3>
+<pre><code class="language-cpp">char raw[] = {'f', 'o', 'o', '\0', 'b', 'a', 'r'};
+StringView a(raw);       // размер 3
+StringView b(raw, 7);    // размер 7
+StringView c = b;
+c.removePrefix(4);
+raw[4] = 'B';
+</code></pre>
+<pre><code class="language-text">индекс     0   1   2    3   4   5   6
+raw       [f] [o] [o] [\0] [B] [a] [r]
+a          └───────┘
+b          └────────────────────────┘
+c                           └───────┘
+</code></pre>
+<p>У <code>c</code> сейчас <code>size() == 3</code>, <code>data() == raw + 4</code> и <code>c[0] == 'B'</code>. Изменился ли размер <code>b</code>? Нет, его длину никто не трогал. А вот <code>b[4]</code> тоже даст <code>'B'</code>.</p>
+<p>Для конструктора от C-строки один раз вызываем <code>std::strlen</code>. Для <code>std::string</code> берём <code>data()</code> и <code>size()</code>, для пары указателя и длины уже всё дали. У <code>c</code> за последней буквой вообще нет завершающего нуля. Печатать <code>std::cout &lt;&lt; c.data()</code> опасно. Можно написать <code>std::cout.write(c.data(), c.size())</code>.</p>
+<p>Что хранить внутри? Достаточно <code>const char*</code> и <code>std::size_t</code>. <code>operator[]</code> возвращает <code>const char&amp;</code>. При присваивании от другой строки достаточно обновить эти два поля.</p>
+<pre><code class="language-cpp">std::string owner = "hello";
+StringView view = owner;
+owner[0] = 'H';                 // view[0] == 'H'
+view = std::string("oops");     // после этой строки временный объект уничтожен
+// std::cout &lt;&lt; view[0];         // висячая ссылка на данные
+</code></pre>
+<p>Есть и менее очевидный вариант. Если в <code>operator=(std::string s)</code> сохранить <code>s.data()</code>, указатель повиснет даже при <code>view = owner</code>. Ведь <code>s</code> — отдельная копия. Принимаем <code>const std::string&amp;</code> и следим за временем жизни оригинала. Ещё владелец может остаться живым, но при росте переехать в другой буфер.</p>
+<h4 id="где-у-substr-конец"><a class="header" href="#где-у-substr-конец">Где у substr конец?</a></h4>
+<p>В этой задаче <code>substr(i, j)</code> задаёт полуинтервал <strong>[i, j)</strong>. У стандартного <a href="https://en.cppreference.com/w/cpp/string/basic_string_view/substr.html"><code>std::string_view::substr</code></a> второй аргумент задаёт количество символов.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Запрос к <code>"foobar"</code></th><th>Результат в задаче</th><th>Куда смотрит <code>data()</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>substr(3, 4)</code></td><td><code>"b"</code></td><td><code>base + 3</code></td></tr>
+<tr><td><code>substr(2)</code></td><td><code>"obar"</code></td><td><code>base + 2</code></td></tr>
+<tr><td><code>substr(2, 100)</code></td><td><code>"obar"</code></td><td><code>base + 2</code></td></tr>
+<tr><td><code>substr(4, 2)</code></td><td>пусто</td><td><code>base + 4</code></td></tr>
+<tr><td><code>substr(npos)</code></td><td>пусто</td><td><code>base + 6</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Для сравнения, стандартный <code>std::string_view("foobar").substr(3, 4)</code> даст <code>"bar"</code>. Просили четыре символа, осталось три.</p>
+<pre><code class="language-cpp">StringView StringView::substr(std::size_t i, std::size_t j) const {
+    i = std::min(i, size());
+    j = std::clamp(j, i, size());
+    return StringView(data() + i, j - i);
+}
+</code></pre>
+<p>Для <code>std::min</code> и <code>std::clamp</code> нужен <code>&lt;algorithm&gt;</code>. Сначала ограничили левую границу, потом правую. Если сразу вычесть <code>2 - 4</code> в <code>size_t</code>, получится огромное положительное число. Если сначала прибавить <code>npos</code> к указателю, выйдем за пределы массива ещё до проверки.</p>
+<h4 id="что-именно-ищет-findfirstof"><a class="header" href="#что-именно-ищет-findfirstof">Что именно ищет findFirstOf?</a></h4>
+<p>Возьмём <code>StringView s = "foo bar";</code>.</p>
+<pre><code class="language-cpp">s.find("or");                // npos, подряд 'o' и 'r' нет
+s.findFirstOf("or");         // 1, встретилась 'o'
+s.findFirstOf("or", 3);      // 6, встретилась 'r'
+s.findFirstNotOf("fo");      // 3, пробел
+s.find("");                  // 0
+s.findFirstOf("");           // npos
+s.findFirstNotOf("", 2);     // 2
+</code></pre>
+<p>Пустая <strong>подстрока</strong> нашлась в самом начале. Из пустого <strong>набора</strong> символов нам не подойдёт ни один. <code>npos</code> удобно задать как <code>static constexpr std::size_t npos = static_cast&lt;std::size_t&gt;(-1);</code>.</p>
+<p>Перед поиском подстроки проверяем, что она помещается. Только потом вычисляем <code>size() - needle.size()</code>. Последнюю возможную позицию тоже надо проверить. Для <code>startsWith</code> берём первый участок нужного размера, для <code>endsWith</code> последний. Все методы должны работать и на нашем <code>raw</code>, включая <code>b.find('\0') == 3</code>.</p>
+<h3 id="2-lazystring"><a class="header" href="#2-lazystring">2. LazyString</a></h3>
+<h4 id="sharedbuffer"><a class="header" href="#sharedbuffer">SharedBuffer</a></h4>
+<p>Хочется скопировать строку из миллиона символов, чтобы потом, возможно, только посмотреть на её длину. Давайте пока вообще не будем копировать символы.</p>
+<pre><code class="language-cpp">SharedBuffer a{10};
+{
+    SharedBuffer b = a;
+    const SharedBuffer&amp; ref = a;
+    b.getData()[3] = 'x';
+    assert(ref.getData()[3] == 'x');
+    assert(ref.useCount() == 2);
+}
+assert(a.useCount() == 1);
+</code></pre>
+<p>Сколько раз прибавили единицу? Один. <code>ref</code> — другое имя <code>a</code>. Для сравнения, <code>const SharedBuffer ref = a;</code> создаёт ещё одного владельца.</p>
+<pre><code class="language-text">a ──┐
+    ├─▶ [ owners = 2 | size = 10 | data ] ──▶ [0 0 0 x 0 0 0 0 0 0]
+b ──┘
+</code></pre>
+<p>Если положить счётчик непосредственно в каждый <code>SharedBuffer</code>, при уничтожении <code>b</code> как найти <code>a</code> и поправить его счётчик? Поэтому значение <code>owners</code> общее, <code>useCount()</code> читает его за O(1).</p>
+<p>В <code>test_shared_buffer.cpp</code> проверяют в том числе конструктор по умолчанию, <code>explicit SharedBuffer(std::size_t)</code> и начальные нули в массиве. У <code>new char[n]{}</code> есть нужная инициализация. Сам <code>SharedBuffer</code> не навязывает терминатор.</p>
+<p>При <code>a = b</code> сначала получаем долю в новом блоке, затем отпускаем старый. При нуле владельцев уничтожаем массив и сам блок. Что если <code>a</code> и <code>b</code> — один объект и его счётчик равен единице? Если начать с освобождения, при попытке прибавить единицу полезем в уже удалённый блок. Здесь снова пригодится <a href="#copy-and-swap">присваивание через обмен</a>.</p>
+<h4 id="когда-копировать-данные"><a class="header" href="#когда-копировать-данные">Когда копировать данные?</a></h4>
+<p>У <code>LazyString</code> поверх буфера появляется договорённость про завершающий <code>'\0'</code>. Если на <code>"cpp"</code> выделили ровно четыре байта, <code>getSize()</code> строки вернёт три. Пустая строка тоже должна позволить прочитать <code>cStr()[0] == '\0'</code>. Конструктор от <code>const char*</code> здесь неявный, чтобы работало <code>LazyString a = "cpp";</code>.</p>
+<pre><code class="language-cpp">LazyString a = "cat";
+LazyString b = a;
+const char* shared = a.cStr();
+char ch = b[0];            // 'c', общий блок остался
+b[0] = 'b';                // теперь a == "cat", b == "bat"
+const char* own = b.cStr();
+b[1] = 'i';                // b == "bit"
+assert(a.cStr() == shared);
+assert(b.cStr() == own);
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>После действия</th><th>Буфер <code>a</code></th><th>Буфер <code>b</code></th><th style="text-align: right"><code>a.useCount()</code></th><th style="text-align: right"><code>b.useCount()</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>b = a</code></td><td>A</td><td>A</td><td style="text-align: right">2</td><td style="text-align: right">2</td></tr>
+<tr><td><code>ch = b[0]</code></td><td>A</td><td>A</td><td style="text-align: right">2</td><td style="text-align: right">2</td></tr>
+<tr><td><code>b[0] = 'b'</code></td><td>A</td><td>B</td><td style="text-align: right">1</td><td style="text-align: right">1</td></tr>
+<tr><td><code>b[1] = 'i'</code></td><td>A</td><td>B</td><td style="text-align: right">1</td><td style="text-align: right">1</td></tr>
+</tbody>
+</table>
+</div>
+<p>Это <strong>copy-on-write</strong>. Метод <code>at(i)</code> возвращает копию символа и бросает <a href="https://en.cppreference.com/w/cpp/error/out_of_range.html"><code>std::out_of_range</code></a> при <code>i &gt;= getSize()</code>. Терминатор в длину не входит. Для <code>operator==</code> одинаковые адреса позволяют быстро ответить «да», но и два разных буфера могут содержать одинаковый текст.</p>
+<p>Отдельно проверим <code>s += s.cStr()</code> для <code>"Ab"</code>. Хотим получить <code>"AbAb"</code>. Правая часть смотрит в старый буфер. Удобно подготовить новый блок, записать туда обе половины и терминатор и только потом заменить старый. Внешний <code>operator+</code> можно свести к <code>+=</code>.</p>
+<pre><code class="language-cpp">LazyString operator+(LazyString lhs, const LazyString&amp; rhs) {
+    lhs += rhs;
+    return lhs;
+}
+</code></pre>
+<p>Почему внешний? Хотим, чтобы с обеих сторон могла стоять C-строка, например <code>"hello " + name</code> и <code>name + "!"</code>, где <code>name</code> имеет тип <code>LazyString</code>.</p>
+<h4 id="почему-нельзя-вернуть-char"><a class="header" href="#почему-нельзя-вернуть-char">Почему нельзя вернуть char&amp;?</a></h4>
+<p>Сравним две строки кода.</p>
+<pre><code class="language-cpp">char x = s[2];
+s[2] = 'a';
+</code></pre>
+<p>В обоих случаях <code>s</code> может быть неконстантной. Пока выполняется <code>operator[]</code>, мы ещё не знаем, что дальше сделают с результатом. Вернём <code>char&amp;</code> в общий буфер — вторая строчка поменяет и соседнюю строку. Отделим буфер прямо в <code>operator[]</code> — зря скопируем его в первой строчке.</p>
+<p>Вернём объект-посредник, <code>CharWrapper</code>. Ему достаточно помнить строку и индекс. Будем считать, что <code>write</code> отделяет общий буфер перед записью.</p>
+<pre><code class="language-cpp">struct CharWrapper {
+    LazyString&amp; s;
+    std::size_t i;
+
+    operator char() const { return s.at(i); }
+
+    CharWrapper&amp; operator=(char ch) {
+        s.write(i, ch);
+        return *this;
+    }
+    CharWrapper&amp; operator=(const CharWrapper&amp; rhs) {
+        return *this = static_cast&lt;char&gt;(rhs);
+    }
+    CharWrapper&amp; operator++() {
+        return *this = static_cast&lt;char&gt;(s.at(i) + 1);
+    }
+    char operator++(int) {
+        char old = s.at(i);
+        ++*this;
+        return old;
+    }
+};
+</code></pre>
+<p>Проверим на <code>"Hello world"</code>. <code>char a = ++s[1]</code> вернёт <code>'f'</code>. <code>char b = s[2]++</code> вернёт <code>'l'</code>, в строке уже будет <code>'m'</code>. В <code>++ ++s[3]</code> дважды увеличим один символ и получим <code>'n'</code>. Итого <code>"Hfmno world"</code>. Копия, сделанная до первого изменения, всё ещё содержит <code>"Hello world"</code>.</p>
+<p>Последняя тонкость. <code>auto x = s[1];</code> сохраняет саму обёртку. Чтобы запомнить букву на этот момент, пишем <code>char x = s[1];</code>. Зачем для постфикса добавили <code>int</code> и как компилятор находит <code>operator char()</code>, разберём на <a href="#лекция-6-classes-ii">следующей лекции</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="лекция-6-classes-ii"><a class="header" href="#лекция-6-classes-ii">Лекция 6. Classes II</a></h1>
+<p><a id="лекция-6-classes-2"></a></p>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-06/main.html">Слайды</a> · <a href="#семинар-6-контейнеры-и-полиморфизм">Семинар 6</a> · 20.10.2026</p>
+<p><a href="#перегрузка-операторов">Операторы</a> · <a href="#alignment-и-padding">Выравнивание</a> · <a href="#почему-у-device-два-размера">POD и ABI</a> · <a href="#placement-new">Placement new</a> · <a href="#наследование">Наследование</a> · <a href="#виртуальные-методы">Виртуальные методы</a> · <a href="#зачем-виртуальный-деструктор">Деструктор</a></p>
+<h2 id="как-запретить-лишнее-преобразование"><a class="header" href="#как-запретить-лишнее-преобразование">Как запретить лишнее преобразование?</a></h2>
+<p>Начало записи (<strong>10:25</strong>) — продолжение <a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-05/main.html">лекции 5, слайды 42–75</a>. На <a href="#2-lazystring">семинаре 5</a> нужно было разрешить <code>LazyString s = "hello"</code> и запретить <code>SharedBuffer b = 10</code>. И там и там один аргумент. Как компилятору объяснить разницу?</p>
+<pre><code class="language-cpp">struct Buffer {
+    explicit Buffer(int size) : size_(size) {}
+    int size_;
+};
+
+void print_size(const Buffer&amp; b);
+
+void example() {
+    Buffer a(10);            // OK
+    Buffer b{10};            // OK
+    // Buffer c = 10;        // ошибка
+    // Buffer d = {10};      // ошибка
+    // print_size(10);       // ошибка
+    print_size(Buffer{10});  // OK
+}
+</code></pre>
+<p>Без <code>explicit</code> в <code>print_size(10)</code> создался бы временный <code>Buffer</code>, к нему привязалась бы ссылка. Чуть интереснее <code>print_size('a')</code>. Здесь хватило бы одного стандартного преобразования из <code>char</code> в <code>int</code> и вызова конструктора. Получили буфер размера, равного коду буквы. Точно этого хотели?</p>
+<p>При прямой инициализации <code>Buffer b{10}</code> явный конструктор подходит. В <code>Buffer d = {10}</code> выбор конструктора тоже происходит, но если лучшим оказался явный, такая инициализация запрещена.</p>
+<h3 id="скобки-можно-заменить"><a class="header" href="#скобки-можно-заменить">Скобки можно заменить?</a></h3>
+<p>Эксперимент с вектором из записи (<strong>14:36</strong>).</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; a(10);
+    std::vector&lt;int&gt; b{10};
+    std::vector&lt;int&gt; c(3, 7);
+    std::vector&lt;int&gt; d{3, 7};
+    assert(a.size() == 10 &amp;&amp; a[0] == 0);
+    assert(b.size() == 1 &amp;&amp; b[0] == 10);
+    assert((c == std::vector&lt;int&gt;{7, 7, 7}));
+    assert((d == std::vector&lt;int&gt;{3, 7}));
+}
+</code></pre>
+<p>В <code>c</code> конструктор получил количество и значение. В <code>d</code> конструктор от <code>std::initializer_list&lt;int&gt;</code> получил два элемента. При <a href="https://eel.is/c++draft/over.match.list">инициализации списком</a> такие конструкторы рассматривают в первую очередь. И у <code>b</code> первый элемент равен десяти, хотя у <code>a</code> элемента с индексом 10 вообще нет.</p>
+<h2 id="friend-и-поиск-по-аргументам"><a class="header" href="#friend-и-поиск-по-аргументам">friend и поиск по аргументам</a></h2>
+<p>Пусть поле закрытое, но одной внешней функции всё-таки можно его читать и менять (<strong>18:05</strong>).</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+namespace model {
+class X {
+    int i_ = 1;
+
+    friend void setI(X&amp; x, int i) { x.i_ = i; }
+    friend int getI(const X&amp; x) { return x.i_; }
+    friend int answer() { return 42; }
+};
+}
+
+int main() {
+    model::X x;
+    setI(x, 3);
+    assert(getI(x) == 3);
+    // x.getI();          // такого метода нет
+    // model::getI(x);    // нет отдельного объявления в пространстве имён
+    // answer();          // как узнать, что надо искать в model?
+}
+</code></pre>
+<p>Почему <code>getI</code> нашлась, а <code>answer</code> нет? Обе функции определены внутри <code>X</code>, обе <strong>свободные</strong>, у них нет <code>this</code>. В вызове <code>getI(x)</code> есть аргумент типа <code>model::X</code>. К обычному поиску добавляется <a href="https://eel.is/c++draft/basic.lookup.argdep">argument-dependent lookup, ADL</a>. Так можно найти и друга, объявленного только внутри связанного класса. У <code>answer()</code> нет аргументов, по которым можно выйти на <code>X</code>.</p>
+<p>Если дать отдельное объявление <code>namespace model { int answer(); }</code>, можно будет вызвать <code>model::answer()</code>. И наоборот, <code>friend</code> можно только объявить в классе, а определить снаружи.</p>
+<p>Чтобы дать доступ целому классу, в определение <code>X</code> добавляем <code>friend class Y;</code>. Тогда методы <code>Y</code> имеют доступ к закрытым членам <code>X</code>. Кто кому выдал доступ, важно. <code>X</code> автоматически доступа к <code>Y</code> не получает. Если <code>Y</code> дружит с <code>Z</code>, это тоже ничего не говорит о доступе <code>Z</code> к <code>X</code> (<strong>26:02</strong>).</p>
+<h2 id="перегрузка-операторов"><a class="header" href="#перегрузка-операторов">Перегрузка операторов</a></h2>
+<p>У нас есть счётчик. Хотим писать <code>++x</code>, <code>x++</code> и <code>x + 2</code>. Для начала перепишем привычные выражения через вызовы функций.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Выражение</th><th>Если метод</th><th>Если свободная функция</th></tr>
+</thead>
+<tbody>
+<tr><td><code>++x</code></td><td><code>x.operator++()</code></td><td><code>operator++(x)</code></td></tr>
+<tr><td><code>x++</code></td><td><code>x.operator++(0)</code></td><td><code>operator++(x, 0)</code></td></tr>
+<tr><td><code>x + y</code></td><td><code>x.operator+(y)</code></td><td><code>operator+(x, y)</code></td></tr>
+<tr><td><code>x = y</code></td><td><code>x.operator=(y)</code></td><td>нельзя</td></tr>
+<tr><td><code>x[i]</code></td><td><code>x.operator[](i)</code></td><td>нельзя</td></tr>
+</tbody>
+</table>
+</div>
+<p>Ввести свой <code>**</code>, поменять приоритет <code>+</code> или научить два <code>int</code> по-другому складываться нельзя. Среди неперегружаемых операторов есть <code>.</code>, <code>.*</code>, <code>::</code> и <code>?:</code>. <a href="https://en.cppreference.com/w/cpp/language/operators.html">Список и ограничения</a>.</p>
+<h3 id="зачем-у-постфикса-int"><a class="header" href="#зачем-у-постфикса-int">Зачем у постфикса int?</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct Counter {
+    int n = 0;
+
+    Counter&amp; operator++() {
+        ++n;
+        return *this;
+    }
+
+    Counter operator++(int) {
+        Counter old = *this;
+        ++*this;
+        return old;
+    }
+};
+
+int main() {
+    Counter x;
+    Counter a = x++;
+    Counter&amp; b = ++x;
+    assert(a.n == 0 &amp;&amp; b.n == 2);
+    ++ ++x;
+    assert(b.n == 4);
+}
+</code></pre>
+<p>Если для обеих операций написать <code>operator++()</code>, по одному только возвращаемому типу мы их <a href="#перегрузка">не различим</a>. Поэтому в постфиксной форме есть фиктивный аргумент <code>int</code>. При записи <code>x++</code> компилятор подставляет ноль (<strong>31:01</strong>).</p>
+<p>Что если вернуть <code>Counter&amp;</code> из постфикса? <code>old</code> умрёт при выходе, ссылка повиснет. Вернём <code>*this</code> — увидим уже новое значение. Нам как раз и нужна копия старого. А у префикса удобно вернуть сам объект по ссылке. Тогда в <code>++ ++x</code> оба раза меняем <code>x</code>.</p>
+<p>Для присваивания тоже обычно возвращают <code>*this</code> по ссылке. Как при этом не потерять старый ресурс, уже разобрали в <a href="#copy-and-swap">copy-and-swap</a>.</p>
+<h3 id="две-версии-квадратных-скобок"><a class="header" href="#две-версии-квадратных-скобок">Две версии квадратных скобок</a></h3>
+<pre><code class="language-cpp">struct Row {
+    int a[10]{};
+    int&amp; operator[](std::size_t i) { return a[i]; }
+    const int&amp; operator[](std::size_t i) const { return a[i]; }
+};
+
+Row row;
+row[2] = 7;
+const Row&amp; cr = row;
+// cr[2] = 1;      // ошибка
+</code></pre>
+<p>Первый <code>const</code> в последней перегрузке относится к результату. Последний <code>const</code> позволяет вызвать метод на константном объекте. Пример с матрицей из обсуждения (<strong>36:05</strong>) тоже можно записать по-разному. <code>m[i][j]</code> — два вызова, первый возвращает строку или объект, который ведёт себя как строка. Перегруженный <code>m[i, j]</code> с двумя аргументами появился в <a href="https://en.cppreference.com/w/cpp/language/operator_member_access.html">C++23</a>.</p>
+<h3 id="как-связать-несколько-выводов-в-цепочку"><a class="header" href="#как-связать-несколько-выводов-в-цепочку">Как связать несколько выводов в цепочку?</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;sstream&gt;
+
+struct Complex { int i, j; };
+
+std::ostream&amp; operator&lt;&lt;(std::ostream&amp; out, const Complex&amp; c) {
+    return out &lt;&lt; c.i &lt;&lt; ' ' &lt;&lt; c.j;
+}
+
+std::istream&amp; operator&gt;&gt;(std::istream&amp; in, Complex&amp; c) {
+    return in &gt;&gt; c.i &gt;&gt; c.j;
+}
+
+Complex operator+(Complex c, int x) {
+    c.i += x;
+    return c;
+}
+Complex operator+(int x, Complex c) { return c + x; }
+
+int main() {
+    std::istringstream input("1 2");
+    Complex c{};
+    input &gt;&gt; c;
+    std::ostringstream output;
+    output &lt;&lt; c &lt;&lt; " / " &lt;&lt; 3 + c;
+    assert(output.str() == "1 2 / 4 2");
+}
+</code></pre>
+<p><code>output &lt;&lt; c &lt;&lt; " / "</code> разбирается как <code>(output &lt;&lt; c) &lt;&lt; " / "</code>. После первого вызова нужен всё тот же поток. Если внутри вывести в <code>std::cout</code>, на экране числа появятся, а в <code>output.str()</code> их не будет. Такой баг удобно ловить тестом со строковым потоком.</p>
+<p>Почему оператор свободный? Слева у нас объект стандартной библиотеки. В <code>3 + c</code> слева вообще <code>int</code>. Сложение в обратном порядке свели к уже написанной функции. Для закрытых полей можно дать доступ через <code>friend</code>.</p>
+<h3 id="а-сколько-сравнений-надо-написать"><a class="header" href="#а-сколько-сравнений-надо-написать">А сколько сравнений надо написать?</a></h3>
+<p>Хотим, чтобы точки сортировались сначала по <code>x</code>, а при равенстве по <code>y</code>. До C++20 удобно сравнить <code>std::tie(a.x, a.y) &lt; std::tie(b.x, b.y)</code>. С C++20 есть трёхстороннее сравнение, оно же spaceship (<strong>44:03</strong>).</p>
+<pre><code class="language-cpp">#include &lt;compare&gt;
+
+struct Point {
+    int x, y;
+    auto operator&lt;=&gt;(const Point&amp;) const = default;
+};
+
+static_assert(Point{1, 100} &lt; Point{2, 0});
+static_assert(Point{1, 2} != Point{1, 3});
+static_assert((Point{2, 3} &lt;=&gt; Point{2, 3}) == 0);
+</code></pre>
+<p>При <code>= default</code> сравниваем поля в порядке объявления до первого различия. При сравнении с нулём результат <code>&lt;=&gt;</code> отвечает на вопросы «меньше», «равно» и «больше». Сами знаки <code>&lt;</code>, <code>&gt;=</code> и т. д. компилятор может переписать через <code>&lt;=&gt;</code>. Для <code>!=</code> пригодится <code>==</code>.</p>
+<p>Тонкость из записи (<strong>49:01</strong>). У <a href="https://eel.is/c++draft/class.compare.default">defaulted <code>&lt;=&gt;</code></a> без своего <code>==</code> появляется и <code>operator==</code>. Если тело <code>&lt;=&gt;</code> написали руками, автоматического <code>==</code> по этому правилу уже нет. Одного обычного <code>operator&lt;</code> тоже недостаточно, чтобы появилась операция <code>&gt;</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Результат</th><th>Пример</th></tr>
+</thead>
+<tbody>
+<tr><td><code>std::strong_ordering</code></td><td>Обычное сравнение двух <code>int</code></td></tr>
+<tr><td><code>std::weak_ordering</code></td><td>Сортировка слов без учёта регистра. <code>"Ab"</code> и <code>"ab"</code> попали в одну группу, написание разное</td></tr>
+<tr><td><code>std::partial_ordering</code></td><td>У <code>double</code> с NaN возможен ещё и результат <code>unordered</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="хочу-if-c-а-получил-c--0"><a class="header" href="#хочу-if-c-а-получил-c--0">Хочу if (c), а получил c == 0</a></h3>
+<p>Возьмём отдельно класс без операторов сравнения и без конструктора от числа.</p>
+<pre><code class="language-cpp">struct Complex {
+    int i, j;
+    explicit operator bool() const {
+        return i != 0 || j != 0;
+    }
+};
+
+void process(bool);
+
+void check(Complex c) {
+    if (c) { /* хотя бы одна координата отлична от нуля */ }
+    // if (c == 0) {}         // ошибка
+    // process(c);            // ошибка
+    process(static_cast&lt;bool&gt;(c));
+}
+</code></pre>
+<p>У функции преобразования тип результата написан после <code>operator</code>. Если убрать <code>explicit</code>, при <code>c == 0</code> компилятор сможет получить <code>bool</code>, повысить его до <code>int</code> и сравнить два числа. С <code>explicit</code> этот путь закрыт. В условии <code>if</code> есть специальное контекстное преобразование к <code>bool</code>, для него явная функция подходит (<strong>52:03</strong>).</p>
+<p><a id="aligment-padding"></a></p>
+<h2 id="alignment-и-padding"><a class="header" href="#alignment-и-padding">Alignment и padding</a></h2>
+<h3 id="мотивация-4"><a class="header" href="#мотивация-4">Мотивация</a></h3>
+<p>Вернёмся к адресам (<strong>54:35</strong>). Если распечатать адреса нескольких <code>int</code>, почему на привычной машине мы почти наверняка не увидим в конце <code>1</code>, <code>2</code> или <code>3</code>?</p>
+<p>Для объекта есть <a href="https://eel.is/c++draft/basic.align">требование к выравниванию</a>, ака <strong>alignment</strong>. Это положительная степень двойки, минимальное значение 1. При выравнивании 4 для начала объекта подходят адреса 100, 104, 108 и т. д.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+int main() {
+    std::cout &lt;&lt; alignof(int) &lt;&lt; '\n';                   // 4
+    std::cout &lt;&lt; std::alignment_of&lt;int&gt;::value &lt;&lt; '\n';  // 4
+}
+</code></pre>
+<p>Вторая запись — библиотечная обёртка, type trait. Ещё короче можно написать <code>std::alignment_of_v&lt;int&gt;</code>.</p>
+<p>Зачем вообще вводить такое ограничение? Пусть четыре байта лежат по адресам 101–104. Если мы читаем выровненными четвёрками, понадобятся куски 100–103 и 104–107. Реальный процессор устроен сложнее. На одних архитектурах некоторые невыровненные обращения могут вызвать аппаратное исключение (Alignment Fault, <a href="https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/Armv8-A%20memory%20model%20guide.pdf?revision=58b1dd0a-3800-4218-b21a-f95a0332034c">документация ARM</a>). На других обращение может стать дороже, например если данные пересекают границу кэш-линии.</p>
+<p>Даже если процессор справился бы, попытка создать объект C++ в неподходяще выровненной памяти даёт UB.</p>
+<p><a id="пример"></a></p>
+<h3 id="куда-пропали-три-байта"><a class="header" href="#куда-пропали-три-байта">Куда пропали три байта?</a></h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+struct T {
+    char a;
+    std::int32_t b;
+};
+
+int main() {
+    std::cout &lt;&lt; sizeof(T) &lt;&lt; ' ' &lt;&lt; alignof(T) &lt;&lt; ' '
+              &lt;&lt; offsetof(T, b) &lt;&lt; '\n';   // 8 4 4
+}
+</code></pre>
+<p>Считаем для машины, на которой размер и выравнивание <code>std::int32_t</code> равны четырём. Если <code>T</code> начинается с адреса 100, сразу после <code>a</code> свободен 101. Поставить туда <code>b</code> нельзя. Ближайший подходящий адрес 104.</p>
+<pre><code class="language-text">смещение    0    1    2    3    4    5    6    7
+           [a] [   padding   ] [       b        ]
+адрес      100                 104                108 → следующий T
+</code></pre>
+<p>Самое строгое требование здесь у <code>b</code>, поэтому <code>alignof(T) == 4</code>. Три пропущенных байта называются <strong>padding</strong>.</p>
+<p>А если поменять поля местами? <code>b</code> займёт 0–3, <code>a</code> окажется на смещении 4. Почему размер всё равно восемь? Поставим рядом два объекта в <code>T arr[2]</code>. Если шаг будет пять байт, поле <code>b</code> второго объекта окажется по адресу 105. Поэтому три байта останутся в конце первого объекта. Это хвостовой padding.</p>
+<p>Перестановка помогает, например, для <code>char, int, char</code>. На той же машине получается 12 байт. У <code>int, char, char</code> получится восемь. Посчитать ещё несколько примеров можно в <a href="#3-getsize">задаче GetSize</a>.</p>
+<h3 id="почему-у-device-два-размера"><a class="header" href="#почему-у-device-два-размера">Почему у Device два размера?</a></h3>
+<p>Посмотрим, что видит Clang (<strong>1:04:04</strong>). Чтобы компилятору точно понадобилась раскладка класса, создадим объект.</p>
+<pre><code class="language-cpp">struct Device {
+    virtual void run() {}
+    int id_;
+    bool isOn_;
+};
+Device device;
+</code></pre>
+<pre><code class="language-sh">clang++ -std=c++20 -Xclang -fdump-record-layouts -c device.cpp
+</code></pre>
+<pre><code class="language-text">*** Dumping AST Record Layout
          0 | struct Device
          0 |   (Device vtable pointer)
          8 |   int id_
@@ -3247,17 +3836,1310 @@ int main(){
            | [sizeof=16, dsize=13, align=8,
            |  nvsize=13, nvalign=8]
 </code></pre>
+<p>Восьмибайтовый указатель в начале появился из-за виртуального метода, <a href="#как-устроен-вызов">к нему вернёмся</a>. Дальше четыре байта под <code>id_</code>, один под <code>isOn_</code>. Получили 13. До следующего адреса, кратного восьми, осталось три байта.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Поле в дампе</th><th>Что узнали</th></tr>
+</thead>
+<tbody>
+<tr><td><code>sizeof=16</code></td><td>Столько места занимает полный объект с хвостовым padding. Это и есть шаг в массиве</td></tr>
+<tr><td><code>dsize=13</code></td><td>Размер данных по правилам ABI. Здесь хвостовые три байта исключены</td></tr>
+<tr><td><code>align=8</code></td><td>Выравнивание полного объекта</td></tr>
+<tr><td><code>nvsize</code> и <code>nvalign</code></td><td>Размер и выравнивание без виртуальных баз. В этом примере их нет</td></tr>
+</tbody>
+</table>
+</div>
+<p><a href="https://itanium-cxx-abi.github.io/cxx-abi/abi.html#data-layout">Itanium C++ ABI</a> описывает, как разные части программы договариваются о представлении объектов на уровне бинарного кода. У языка есть <code>sizeof</code> и <code>alignof</code>. Отдельного оператора C++ для <code>dsize</code> нет.</p>
+<h4 id="pod-и-хвостовой-padding"><a class="header" href="#pod-и-хвостовой-padding">POD и хвостовой padding</a></h4>
+<p><a href="https://godbolt.org/z/qbazMWjzc">Эксперимент из лекции в Godbolt</a>, <strong>1:07:05</strong>. У двух базовых классов одинаковые типы полей. К каждой базе добавляем один <code>char</code>.</p>
+<pre><code class="language-cpp">struct S { int b; char c; };
+class  D { int b; char c; };
+
+struct FromS : S { char d; };
+struct FromD : D { char d; };
+
+FromS fs;
+FromD fd;
+</code></pre>
+<p>Если сохранить этот код в <code>pod.cpp</code>, можно сравнить результаты даже без запуска программы на второй машине.</p>
+<pre><code class="language-sh">clang++ -std=c++20 -target x86_64-unknown-linux-gnu -Xclang -fdump-record-layouts -fsyntax-only pod.cpp
+clang++ -std=c++20 -target arm64-apple-macos -Xclang -fdump-record-layouts -fsyntax-only pod.cpp
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Целевая платформа в Clang</th><th>База</th><th style="text-align: right"><code>sizeof</code> базы</th><th style="text-align: right"><code>dsize</code> базы</th><th style="text-align: right">Смещение <code>d</code></th><th style="text-align: right"><code>sizeof</code> наследника</th></tr>
+</thead>
+<tbody>
+<tr><td>x86-64 Linux</td><td><code>S</code></td><td style="text-align: right">8</td><td style="text-align: right">8</td><td style="text-align: right">8</td><td style="text-align: right">12</td></tr>
+<tr><td>x86-64 Linux</td><td><code>D</code></td><td style="text-align: right">8</td><td style="text-align: right">5</td><td style="text-align: right">5</td><td style="text-align: right">8</td></tr>
+<tr><td>arm64 macOS</td><td><code>S</code></td><td style="text-align: right">8</td><td style="text-align: right">8</td><td style="text-align: right">8</td><td style="text-align: right">12</td></tr>
+<tr><td>arm64 macOS</td><td><code>D</code></td><td style="text-align: right">8</td><td style="text-align: right">8</td><td style="text-align: right">8</td><td style="text-align: right">12</td></tr>
+</tbody>
+</table>
+</div>
+<p>Почему во второй строке наследник поместился в те же восемь байт? Поле <code>d</code> заняло первый байт хвостового padding базы. В первом случае ABI считает всю восьмёрку занятой.</p>
+<p>Тут и возникает термин <strong>POD</strong> (Plain Old Data). В правилах раскладки Itanium ABI есть историческая категория <em>POD for the purpose of layout</em>. Для таких баз хвостовые байты оставляют за базой. Иначе при копировании всех <code>sizeof(S)</code> байтов поверх базовой части можно было бы затереть данные наследника. В примере <code>class D</code> отличается закрытым доступом к полям по умолчанию. Если поменять только ключевое слово и сохранить доступ через <code>public:</code>, фокус пропадёт.</p>
+<p>А можно по <code>std::is_trivially_copyable_v&lt;D&gt;</code> предсказать вторую строчку? Нет. В современном C++ у <code>S</code> и <code>D</code> из примера этот признак истинен. Для разных вопросов есть отдельные свойства.</p>
 <ul>
-<li><code>sizeof</code> - размер структуры</li>
-<li><code>dsize</code> - размер структуры без последнего падинга, исключение POD - структуры</li>
-<li><code>align</code> - aligment структры</li>
+<li><code>std::is_trivially_copyable_v&lt;T&gt;</code> — применимы ли <a href="https://eel.is/c++draft/basic.types">гарантии копирования представления</a> между подходящими объектами одного типа. Базовые подобъекты из этой гарантии исключены.</li>
+<li><code>std::is_standard_layout_v&lt;T&gt;</code> — выполняются ли ограничения на расположение членов, нужные, например, для переносимого использования <code>offsetof</code>.</li>
+<li><code>std::is_trivial_v&lt;T&gt;</code> — проверка тривиальности в C++20. Для побайтовой копии обычно интересует первое свойство.</li>
 </ul>
-<blockquote>
-<p><a href="https://itanium-cxx-abi.github.io/cxx-abi/abi.html">Itanium ABI</a> - интерфейс библиотеки на уровне бинарного когда</p>
-</blockquote>
-<p>POD (Plain Old Data) vs non-POD: <a href="https://godbolt.org/z/qbazMWjzc">godbolt</a></p>
-<p>Если вкратце про POD: это структуры, которые явно не объявляли свои конструкторы и виртуальные фунции, но данный терм уже устарел поэтому надо использовать <code>std::is_trivial</code> / <code>std::is_trivially_copyable</code>/ <code>std::is_standard_layout</code> для совместимости с С.
-Исключение потому что POD структуры можно копировать через <code>std::memcpy</code> и если бы в его padding лежало поле наследника мы бы его стерли.</p>
+<p>Старый <code>std::is_pod</code> устарел с C++20. Совпадение форматов двух компиляторов, порядок байтов и совместимость с конкретной C-структурой всё равно проверяем отдельно.</p>
+<h3 id="alignas"><a class="header" href="#alignas">alignas</a></h3>
+<p>Вопрос из аудитории (<strong>1:13:07</strong>). Если дать <code>char</code> выравнивание 8, займёт ли он все восемь байт?</p>
+<pre><code class="language-cpp">struct alignas(8) A { char a; int b; };
+struct B { alignas(8) char a; int b; };
+struct C { char a; alignas(8) int b; };
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Тип</th><th style="text-align: right">Смещение <code>a</code></th><th style="text-align: right">Смещение <code>b</code></th><th style="text-align: right"><code>alignof</code></th><th style="text-align: right"><code>sizeof</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>A</code></td><td style="text-align: right">0</td><td style="text-align: right">4</td><td style="text-align: right">8</td><td style="text-align: right">8</td></tr>
+<tr><td><code>B</code></td><td style="text-align: right">0</td><td style="text-align: right">4</td><td style="text-align: right">8</td><td style="text-align: right">8</td></tr>
+<tr><td><code>C</code></td><td style="text-align: right">0</td><td style="text-align: right">8</td><td style="text-align: right">8</td><td style="text-align: right">16</td></tr>
+</tbody>
+</table>
+</div>
+<p>У <code>B</code> выровняли <strong>начало</strong> поля <code>a</code>. Сам <code>char</code> по-прежнему занимает байт. У <code>b</code> осталось собственное требование 4. А вот в <code>C</code> мы действительно пропустили семь байт перед <code>b</code> и добавили ещё четыре в конце.</p>
+<p><code>alignas(64) char line[64];</code> даёт участок из 64 байт с началом на границе 64. Это удобно, если кэш-линия на нашей машине такого размера. Через <code>alignas</code> можно усилить естественное выравнивание. Ослабить его записью вроде <code>alignas(1) int x;</code> нельзя.</p>
+<h3 id="а-можно-без-padding"><a class="header" href="#а-можно-без-padding">А можно без padding?</a></h3>
+<pre><code class="language-cpp">#pragma pack(push, 1)
+struct Packed { int b; char c; };
+#pragma pack(pop)
+
+struct Ordinary { int b; char c; };
+</code></pre>
+<p>У Clang на рассматриваемых платформах пары <code>sizeof</code> и <code>alignof</code> получились <code>5, 1</code> и <code>8, 4</code>. <code>#pragma pack</code> — расширение компилятора. Через <code>push</code> сохранили предыдущую настройку и через <code>pop</code> вернули её, чтобы случайно не упаковать все структуры ниже.</p>
+<p>Зачем это нужно (<strong>1:21:01</strong>)? Иногда формат задаёт кто-то другой. На слайдах есть два способа работы с заголовком BMP. Можно <a href="https://github.com/nothings/stb/blob/a7d4c2175630e1ea5b6f8dd00ab96fed0b97b96d/stb_image.h#L5448-L5456">прочитать поля по отдельности</a> или <a href="https://github.com/wine-mirror/wine/blob/840a939ee526137639665ff5f587224d6a36403f/include/wingdi.h#L1833-L1843">описать упакованную структуру</a>. Во втором случае следим и за порядком байтов, и за выравниванием. У второго элемента массива <code>Packed</code> поле <code>b</code> вполне может оказаться по нечётному адресу.</p>
+<p><strong>Object representation</strong> — все <code>sizeof(T)</code> байтов, включая padding. <strong>Value representation</strong> — биты, участвующие в представлении значения (<strong>1:24:00</strong>). Поэтому два одинаковых по полям объекта могут различаться побайтно. Пример с <code>std::bit_cast</code> был на <a href="#куда-попадёт-padding">семинаре 4</a>.</p>
+<h2 id="placement-new"><a class="header" href="#placement-new">Placement new</a></h2>
+<p>На <a href="#куча">лекции 3</a> писали <code>new T(42)</code>. Сколько тут действий?</p>
+<ol>
+<li>Функция выделения памяти <code>operator new</code> даёт место под объект.</li>
+<li>В этом месте конструируется <code>T</code> с аргументом <code>42</code>.</li>
+<li>Выражение <code>new T(42)</code> возвращает <code>T*</code>.</li>
+</ol>
+<p>В обычном <code>delete p</code> сначала вызывается деструктор, потом функция освобождения памяти <code>operator delete</code>. Давайте теперь сами дадим адрес для второго шага.</p>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;new&gt;
+
+struct alignas(16) T {
+    explicit T(std::size_t n) : data(new char[n]) {
+        std::cout &lt;&lt; "T\n";
+    }
+    T(const T&amp;) = delete;
+    T&amp; operator=(const T&amp;) = delete;
+    ~T() {
+        std::cout &lt;&lt; "~T\n";
+        delete[] data;
+    }
+    char* data;
+};
+
+int main() {
+    alignas(T) std::byte buffer[100 * sizeof(T)];
+    T* p = ::new (buffer) T(42);
+    std::destroy_at(p);             // эквивалентно p-&gt;~T()
+}
+</code></pre>
+<p>Сколько объектов <code>T</code> создали (<strong>1:27:00</strong>)? <strong>Один</strong>. Места хватило бы на сто. У <code>buffer</code> выравнивание задаём отдельно, потому что сам <code>std::byte</code> такого требования не предъявляет.</p>
+<pre><code class="language-text">локальный buffer  [ T { data } | свободное место ещё под 99 объектов ]
+                         │
+                         └──────▶ 42 байта в куче
+</code></pre>
+<p>При выходе из <code>main</code> закончится время хранения массива байтов. Кто вызовет <code>~T()</code>? В этом примере только мы. Уберём <code>destroy_at</code> — потеряем 42 байта в куче. Вызовем <code>delete p</code> — после деструктора попытаемся отдать локальный буфер функции освобождения динамической памяти. Это UB.</p>
+<h3 id="а-если-сам-буфер-в-куче"><a class="header" href="#а-если-сам-буфер-в-куче">А если сам буфер в куче?</a></h3>
+<p>Для типа с <code>alignas(64)</code> на обычное выравнивание выделенной памяти полагаться нельзя. Вариант второго опыта из записи (<strong>1:32:02</strong>) с явной парой функций выделения и освобождения.</p>
+<pre><code class="language-cpp">// T из прошлого примера, теперь с alignas(64)
+void example() {
+    constexpr auto align = std::align_val_t{alignof(T)};
+    void* storage = ::operator new(sizeof(T), align);
+    try {
+        T* p = ::new (storage) T(42);
+        std::destroy_at(p);
+    } catch (...) {
+        ::operator delete(storage, align);
+        throw;
+    }
+    ::operator delete(storage, align);
+}
+</code></pre>
+<p>Если <code>new char[n]</code> в конструкторе бросил исключение, <code>T</code> не достроился. Вызывать его деструктор нельзя. А вот <code>storage</code> уже получили, значит, память надо вернуть. В обычном коде эту обязанность удобно передать RAII-обёртке.</p>
+<h3 id="что-мы-перегрузили"><a class="header" href="#что-мы-перегрузили">Что мы перегрузили?</a></h3>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;cstdio&gt;
+#include &lt;new&gt;
+
+struct S {
+    static void* operator new(std::size_t n) {
+        std::puts("allocate");
+        return ::operator new(n);
+    }
+    S() { std::puts("S"); }
+    ~S() { std::puts("~S"); }
+    static void operator delete(void* p) noexcept {
+        std::puts("free");
+        ::operator delete(p);
+    }
+};
+
+int main() {
+    S* p = new S;
+    delete p;
+}
+</code></pre>
+<pre><code class="language-text">allocate
+S
+~S
+free
+</code></pre>
+<p>У функций выделения и освобождения в классе нет <code>this</code> даже без слова <code>static</code>. У первого вызова объекта пока нет, к последнему он уже разрушен. Внутри пишем <code>::operator new</code>, чтобы обратиться к глобальной функции. И если вызвать только <code>::operator new(sizeof(S))</code>, строчки <code>S</code> в выводе не появится.</p>
+<p>В конце первой части (<strong>1:44:05</strong>) это и проверяли. Перегрузили функции работы с памятью. Конструктор и деструктор по-прежнему вызывают сами <a href="https://eel.is/c++draft/expr.new">выражения <code>new</code></a> и <a href="https://eel.is/c++draft/expr.delete"><code>delete</code></a>. Что будет при замене глобальных функций и зачем передавать дополнительные параметры, посмотрим на <a href="#свой-operator-new">семинаре 7</a>.</p>
+<h2 id="наследование"><a class="header" href="#наследование">Наследование</a></h2>
+<p>После перерыва (<strong>1:57:16</strong>) вернёмся к игре со слайдов. Любой приз — игровой объект. У игрового объекта есть координаты. У приза дополнительно есть стоимость. Как передвинуть приз функцией, которая вообще ничего про призы не слышала?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct Point { int x, y; };
+struct GameObject { Point position; };
+struct Prize : public GameObject { int value; };
+
+void move_right(GameObject&amp; obj) {
+    ++obj.position.x;
+}
+
+int main() {
+    Prize p{{{42, 24}}, 100};
+    GameObject&amp; ref = p;
+    GameObject* ptr = &amp;p;
+    GameObject copy = p;
+    move_right(p);
+    assert(p.position.x == 43 &amp;&amp; p.value == 100);
+    assert(ref.position.x == 43 &amp;&amp; ptr-&gt;position.x == 43);
+    assert(copy.position.x == 42);
+}
+</code></pre>
+<pre><code class="language-text">p     [ GameObject { position = {43, 24} } | value = 100 ]
+         ↑                  ↑
+         ref                ptr-&gt;position
+
+copy  [ GameObject { position = {42, 24} } ]
+</code></pre>
+<p>Внутри <code>Prize</code> есть базовая часть, подобъект <code>GameObject</code>. Ссылка и указатель получили доступ к этой части уже существующего приза. Для публичной однозначной базы такое преобразование происходит неявно.</p>
+<p>А вот в <code>GameObject copy = p</code> создали самостоятельный <code>GameObject</code>. Скопировалась только базовая часть. Это и есть <strong>срезка</strong> (object slicing). У <code>copy</code> нет <code>value</code>. Сам <code>p</code> при этом ни одного поля не потерял. Если принимать в <code>move_right</code> объект по значению, сдвинется только копия.</p>
+<h3 id="что-видно-наследнику"><a class="header" href="#что-видно-наследнику">Что видно наследнику?</a></h3>
+<p>У <code>struct B : A</code> наследование публичное, у <code>class B : A</code> приватное. По умолчанию доступ зависит от того, как объявлен наследник <code>B</code>. Базовый класс <code>A</code> к этому моменту должен быть полностью определён.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Как получен <code>B</code></th><th><code>public</code> член <code>A</code> в <code>B</code></th><th><code>protected</code> член <code>A</code> в <code>B</code></th><th><code>private</code> член <code>A</code> в <code>B</code></th><th>Можно ли в <code>main</code> написать <code>A&amp; a = b</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>B : public A</code></td><td>public</td><td>protected</td><td>напрямую недоступен</td><td>да</td></tr>
+<tr><td><code>B : protected A</code></td><td>protected</td><td>protected</td><td>напрямую недоступен</td><td>нет</td></tr>
+<tr><td><code>B : private A</code></td><td>private</td><td>private</td><td>напрямую недоступен</td><td>нет</td></tr>
+</tbody>
+</table>
+</div>
+<p>В двух последних строчках внутри метода самого <code>B</code> можно написать <code>A* p = this;</code>. А что, если добавить <code>struct C : public B</code>? При <code>protected</code> наследовании от <code>A</code> доступ у <code>C</code> сохранится. При <code>private</code> закроется уже на шаге <code>B</code>.</p>
+<pre><code class="language-cpp">class A {
+protected:
+    int n = 0;
+    void reset() { n = 0; }
+};
+
+class B : public A {
+public:
+    using A::reset;
+
+    void copy_from(const B&amp; other) { n = other.n; }
+    // void copy_from(const A&amp; other) { n = other.n; } // ошибка
+};
+</code></pre>
+<p><code>using A::reset</code> вынесли в <code>public</code>. Снаружи теперь можно вызвать <code>b.reset()</code>, а напрямую менять <code>b.n</code> по-прежнему нельзя. В <code>copy_from</code> важен тип объекта, через который обращаемся к защищённому полю. У <code>B</code> нет права залезть в произвольный <code>A</code>. <a href="https://eel.is/c++draft/class.protected">Правило для protected</a>.</p>
+<h3 id="кто-должен-инициализировать-position"><a class="header" href="#кто-должен-инициализировать-position">Кто должен инициализировать position?</a></h3>
+<pre><code class="language-cpp">struct Point { int x, y; };
+
+struct GameObject {
+    explicit GameObject(Point p) : position(p) {}
+    Point position;
+};
+
+struct Prize : GameObject {
+    Prize(Point p, int v) : GameObject(p), value(v) {}
+    int value;
+};
+</code></pre>
+<p>Вопрос со слайда (<strong>2:15:15</strong>). Почему нельзя написать <code>Prize(Point p) : position(p) {}</code>, хотя из тела конструктора поле видно? <code>position</code> принадлежит <code>GameObject</code>. До входа в тело конструктора <code>Prize</code> базовая часть уже должна быть сконструирована. Если вообще не упомянуть базу, понадобится <code>GameObject()</code>, а такого конструктора у нас нет.</p>
+<p>Для обычного невиртуального наследования порядок такой.</p>
+<ol>
+<li>Прямые базы в порядке перечисления при наследовании.</li>
+<li>Поля в порядке объявления в классе.</li>
+<li>Тело конструктора наследника.</li>
+</ol>
+<p>Переставить вызовы в списке инициализации недостаточно, чтобы поменять порядок. При разрушении сначала выполняется тело деструктора наследника, затем уничтожаются поля и базы в обратном порядке.</p>
+<p>А если у <code>A</code> четыре конструктора и <code>B</code> хочет использовать те же способы создания?</p>
+<pre><code class="language-cpp">struct A {
+    explicit A(int) {}
+    A(int, int) {}
+};
+
+struct B : A {
+    using A::A;
+    int extra = 42;
+};
+
+B first(1);
+B second(1, 2);
+</code></pre>
+<p>Добавили <code>using A::A</code>. Теперь при выборе этих конструкторов соответствующие аргументы уходят базе. Новое поле <code>extra</code> получит свой инициализатор. Сама по себе запись <code>: A</code> такой набор конструкторов не предоставляет.</p>
+<h2 id="виртуальные-методы"><a class="header" href="#виртуальные-методы">Виртуальные методы</a></h2>
+<h3 id="один-объект-два-ответа"><a class="header" href="#один-объект-два-ответа">Один объект, два ответа</a></h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct GameObject {
+    void CalcShift() { std::cout &lt;&lt; "base\n"; }
+    void CalcShift(int) { std::cout &lt;&lt; "step\n"; }
+};
+
+struct RoadSign : GameObject {
+    void CalcShift() { std::cout &lt;&lt; "sign\n"; }
+};
+
+int main() {
+    RoadSign sign;
+    GameObject&amp; obj = sign;
+    sign.CalcShift();            // sign
+    obj.CalcShift();             // base
+    // sign.CalcShift(2);        // ошибка поиска перегрузки
+    sign.GameObject::CalcShift(2);
+}
+</code></pre>
+<p>В <code>sign</code> и <code>obj</code> речь об одном знаке. Срезки нет. Как же так вышло? У невиртуального метода выбор зависит от <strong>статического типа</strong> выражения. В первом случае это <code>RoadSign</code>, во втором <code>GameObject</code>.</p>
+<p>И почему не нашлась версия с <code>int</code>? Поиск имени остановился на <code>RoadSign::CalcShift</code>, который скрыл всё одноимённое семейство из базы. Если добавить <code>using GameObject::CalcShift;</code> в <code>RoadSign</code>, можно будет вызвать и <code>sign.CalcShift(2)</code>.</p>
+<h3 id="а-теперь-положим-знаки-и-машины-в-один-вектор"><a class="header" href="#а-теперь-положим-знаки-и-машины-в-один-вектор">А теперь положим знаки и машины в один вектор</a></h3>
+<p>В начале кадра надо пройти по игровым объектам и вызвать у каждого свою реализацию <code>CalcShift</code> (<strong>2:17:00</strong>). Какие конкретно объекты нам достанутся, заранее неизвестно.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;vector&gt;
+
+struct GameObject {
+    virtual void CalcShift() { std::cout &lt;&lt; "base "; }
+    virtual ~GameObject() = default;
+};
+
+struct RoadSign : GameObject {
+    void CalcShift() override {
+        std::cout &lt;&lt; "sign ";
+        GameObject::CalcShift();
+    }
+};
+
+struct Car : GameObject {
+    void CalcShift() override final { std::cout &lt;&lt; "car "; }
+};
+
+int main() {
+    std::vector&lt;std::unique_ptr&lt;GameObject&gt;&gt; objects;
+    objects.push_back(std::make_unique&lt;RoadSign&gt;());
+    objects.push_back(std::make_unique&lt;Car&gt;());
+    for (const auto&amp; p : objects)
+        p-&gt;CalcShift();
+}
+</code></pre>
+<pre><code class="language-text">sign base car
+</code></pre>
+<p>Статический тип <code>*p</code> в обоих случаях <code>GameObject</code>. Динамический тип первого объекта <code>RoadSign</code>, второго <code>Car</code>. Для виртуальной функции выбирается реализация по динамическому типу. Явное указание <code>GameObject::CalcShift()</code> отключает виртуальный вызов именно в этом месте. Если внутри <code>RoadSign</code> написать просто <code>CalcShift()</code>, снова попадём в метод знака.</p>
+<ul>
+<li><code>virtual</code> в базе запускает этот механизм. У переопределения виртуальность сохраняется.</li>
+<li><code>override</code> заставляет компилятор проверить, что мы действительно переопределяем метод. Попробуем добавить <code>const</code> только у <code>Car::CalcShift</code> и получим ошибку.</li>
+<li><code>final</code> на методе запрещает следующее переопределение. На самом классе <code>final</code> запрещает от него наследоваться.</li>
+</ul>
+<p>Зачем вектор указателей? В <code>std::vector&lt;GameObject&gt;</code> при добавлении <code>Car{}</code> получим отдельную базовую копию. <code>virtual</code> не сможет восстановить уже срезанную часть.</p>
+<h3 id="абстрактный-класс"><a class="header" href="#абстрактный-класс">Абстрактный класс</a></h3>
+<pre><code class="language-cpp">struct VisibleObject {
+    virtual void Render() = 0;
+    virtual ~VisibleObject() = default;
+};
+
+void VisibleObject::Render() {
+    // общая часть отрисовки
+}
+
+struct RoadSign : VisibleObject {
+    void Render() override {
+        VisibleObject::Render();
+        // рисуем сам знак
+    }
+};
+</code></pre>
+<p>Запись <code>= 0</code> делает функцию чисто виртуальной. Пока хотя бы у одной виртуальной функции последнее переопределение чистое, класс абстрактный. Создать <code>VisibleObject v;</code> нельзя. Сослаться через <code>VisibleObject&amp;</code> на уже созданный <code>RoadSign</code> можно.</p>
+<p>Тогда почему на слайде у чисто виртуальной функции есть тело? Его разрешено определить вне класса и вызвать явно, как здесь. Обязанность переопределить метод, чтобы получить конкретный класс, остаётся. <a href="https://godbolt.org/z/9jWG5ExGa">Пример в Godbolt</a>.</p>
+<h3 id="как-устроен-вызов"><a class="header" href="#как-устроен-вызов">Как устроен вызов?</a></h3>
+<p>С <strong>2:27:08</strong> на доске разбирают один из способов реализации. Стандарт задаёт <a href="https://eel.is/c++draft/class.virtual">поведение виртуальных функций</a>. Конкретные таблицы и смещения уже зависят от ABI.</p>
+<pre><code class="language-text">первый RoadSign  [ vptr | поля ] ──┐
+                                    ├──▶ таблица RoadSign ──▶ RoadSign::CalcShift
+второй RoadSign  [ vptr | поля ] ──┘
+           Car   [ vptr | поля ] ──────▶ таблица Car      ──▶ Car::CalcShift
+</code></pre>
+<p>У двух знаков свои поля, адрес таблицы у обоих один и тот же. В простом случае компилятор знает номер нужной функции в таблице. Читает <code>vptr</code> из объекта, по известному смещению берёт адрес функции и передаёт ей <code>this</code>. Искать строку <code>"CalcShift"</code> во время выполнения не нужно. Если конкретный тип известен, компилятор может сразу вызвать нужную функцию.</p>
+<p>Проверим на последнем примере со слайдов. Здесь для короткого дампа оставим один виртуальный метод. Объект создаём как глобальную переменную, удалять его через указатель на базу не будем.</p>
+<pre><code class="language-cpp">struct Point { double x, y; };
+struct GameObject {
+    virtual void CalcShift() {}
+    Point position;
+};
+struct Prize : GameObject {
+    void CalcShift() override {}
+    int val;
+};
+Prize p;
+</code></pre>
+<pre><code class="language-sh">clang++ -std=c++20 -Xclang -fdump-record-layouts -Xclang -fdump-vtable-layouts -c prize.cpp
+</code></pre>
+<pre><code class="language-text"> 0  GameObject (primary base)
+ 0    vptr
+ 8    position.x
+16    position.y
+24  val
+    sizeof=32, dsize=28, align=8
+
+Vtable for 'Prize' (3 entries).
+   0 | offset_to_top (0)
+   1 | Prize RTTI
+       -- (GameObject, 0) vtable address --
+       -- (Prize, 0) vtable address --
+   2 | void Prize::CalcShift()
+</code></pre>
+<p>Три записи на один метод? Первые две относятся к смещению до начала полного объекта и информации о типе. Указатель внутри объекта указывает на отмеченную в дампе позицию таблицы. От неё у <code>CalcShift</code> индекс ноль. С несколькими базами картинка может быть сложнее. <a href="#классы-в-ассемблере">Разбор инструкций на семинаре</a>.</p>
+<h2 id="зачем-виртуальный-деструктор"><a class="header" href="#зачем-виртуальный-деструктор">Зачем виртуальный деструктор?</a></h2>
+<pre><code class="language-cpp">struct S { ~S() {} };
+struct T : S { ~T() {} };
+
+S* p = new T;
+delete p;                 // UB
+</code></pre>
+<p>В записи (<strong>2:36:04</strong>) и на слайде при таком эксперименте увидели только <code>S::~S()</code>. Это возможное проявление ошибки. Рассчитывать на конкретный вывод при UB нельзя. Переход от <code>T*</code> к <code>S*</code> сохранил весь объект. Проблема появилась в <code>delete</code> через базу с невиртуальным деструктором.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct S {
+    virtual ~S() { std::cout &lt;&lt; "~S "; }
+};
+struct T : S {
+    ~T() override { std::cout &lt;&lt; "~T "; }
+};
+
+int main() {
+    S* p = new T;
+    delete p;               // ~T ~S
+}
+</code></pre>
+<p>Деструктор <code>S</code> вручную из <code>~T</code> не вызываем, он и так выполнится. Наличие другого виртуального метода не делает деструктор виртуальным. И <code>std::unique_ptr&lt;S&gt;</code> со стандартным удалением в конце тоже вызовет <code>delete</code> через <code>S*</code>. Именно поэтому в примере с вектором мы сразу написали <code>virtual ~GameObject() = default;</code>.</p>
+<p>Если по задумке удалять через базу вообще нельзя, можно сделать деструктор защищённым и невиртуальным. Тогда ошибку в <code>delete p</code> увидим при компиляции.</p>
+<h3 id="что-выведет-render-в-конструкторе"><a class="header" href="#что-выведет-render-в-конструкторе">Что выведет Render в конструкторе?</a></h3>
+<p><a href="https://godbolt.org/z/xvYnK9Ye3">Пример со слайдов</a>. Перед запуском попробуем угадать четыре цифры.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct VisibleObject {
+    VisibleObject() { Render(); }
+    virtual ~VisibleObject() { Render(); }
+    virtual void Render() { std::cout &lt;&lt; 1; }
+};
+
+struct RoadSign : VisibleObject {
+    RoadSign() { Render(); }
+    ~RoadSign() override { Render(); }
+    void Render() override { std::cout &lt;&lt; 2; }
+};
+
+int main() {
+    RoadSign sign;
+}
+</code></pre>
+<p>Получится <strong>1221</strong>. В конструкторе базы часть <code>RoadSign</code> ещё не достроена. Из тела конструктора <code>RoadSign</code> и тела его деструктора попадаем в <code>RoadSign::Render</code>. Когда дошли до тела деструктора базы, производная часть уже разрушена. Для таких вызовов на строящемся или разрушающемся объекте действуют <a href="https://eel.is/c++draft/class.cdtor">отдельные правила</a>.</p>
+<p>Проверка для себя. Что поменяется, если в конце <code>main</code> добавить <code>VisibleObject&amp; v = sign; v.Render();</code>? Между созданием и разрушением появится ещё одна двойка. Объект уже целиком построен, вызов через ссылку виртуальный.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="семинар-6-контейнеры-и-полиморфизм"><a class="header" href="#семинар-6-контейнеры-и-полиморфизм">Семинар 6. Контейнеры и полиморфизм</a></h1>
+<p><a href="#лекция-6-classes-ii">Лекция 6</a> · <a href="https://github.com/cpp-practice/moderncpp-course-2627-public">Репозиторий курса</a> · В записи с <strong>2:41:06</strong></p>
+<p><a href="#сколько-весит-вектор">Вектор</a> · <a href="#map-и-unordered_map">Словари</a> · <a href="#что-создаёт-emplace">Вставка</a> · <a href="#классы-в-ассемблере">Ассемблер</a> · <a href="#1-библиотека-потоков">Потоки</a> · <a href="#2-corpusindex">Индекс</a> · <a href="#3-getsize">Размер структуры</a></p>
+<h2 id="сколько-весит-вектор"><a class="header" href="#сколько-весит-вектор">Сколько весит вектор?</a></h2>
+<p>Вопрос с семинара (<strong>2:48:05</strong>). Взяли вектор, вывели <code>sizeof</code>, сделали <code>push_back</code> и снова вывели <code>sizeof</code>. Во второй раз что-то поменяется?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;double&gt; empty;
+    std::vector&lt;double&gt; values{1, 2, 3.4, 42, 24.};
+    std::vector&lt;double&gt; copy = values;
+    std::cout &lt;&lt; empty.size() &lt;&lt; ' ' &lt;&lt; sizeof(empty) &lt;&lt; '\n';
+    std::cout &lt;&lt; copy.size() &lt;&lt; ' ' &lt;&lt; sizeof(copy) &lt;&lt; '\n';
+    copy.push_back(7);
+    copy[0] = 100;
+    std::cout &lt;&lt; copy.size() &lt;&lt; ' ' &lt;&lt; sizeof(copy) &lt;&lt; '\n';
+    assert(values[0] == 1 &amp;&amp; values.size() == 5);
+}
+</code></pre>
+<p>На 64-битной машине с libc++ получили такой вывод.</p>
+<pre><code class="language-text">0 24
+5 24
+6 24
+</code></pre>
+<p>Подождите, пять <code>double</code> уже занимают 40 байт. Как они поместились в 24? Посмотрим на один из способов устроить <a href="https://en.cppreference.com/w/cpp/container/vector.html"><code>std::vector&lt;T&gt;</code></a>.</p>
+<pre><code class="language-text">сам вектор        [ begin | end | end_of_storage ]
+                     │       │            │
+буфер                ▼       ▼            ▼
+                    [1][2][3][ ][ ][ ][ ][ ]
+                     └──────┘
+                     size = 3
+                     └─────────────────────┘
+                     capacity = 8
+</code></pre>
+<p><code>begin</code> смотрит на начало выделенного участка, <code>end</code> — сразу за последним элементом, третий указатель — за всем участком. В таком варианте достаточно трёх указателей по восемь байт. Можно было бы хранить указатель и два числа, как предложили в аудитории. Стандарт конкретный размер вектора не фиксирует.</p>
+<p><code>sizeof(copy)</code> относится к самому объекту. <code>copy.size()</code> даёт число его элементов. При копировании <code>vector&lt;double&gt;</code> выделяется собственное место под элементы, поэтому после <code>copy[0] = 100</code> в <code>values</code> осталась единица. А что если скопировать <code>vector&lt;Post*&gt;</code>? Буферы у векторов будут разные, но скопируются <strong>адреса</strong> тех же постов.</p>
+<h3 id="что-есть-между-size-и-capacity"><a class="header" href="#что-есть-между-size-и-capacity">Что есть между size и capacity?</a></h3>
+<p>В этом месте на занятии поправили схему (<strong>2:52:03</strong>). Последний элемент имеет индекс <code>size() - 1</code>, если элементы вообще есть. По индексу <code>size()</code> места может хватать, но элемента ещё нет.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;vector&gt;
+
+struct Ticket {
+    static inline int alive = 0;
+    int id;
+    explicit Ticket(int n) : id(n) { ++alive; }
+    Ticket(const Ticket&amp; t) : id(t.id) { ++alive; }
+    ~Ticket() { --alive; }
+};
+
+int main() {
+    std::vector&lt;Ticket&gt; v;
+    v.reserve(8);
+    assert(v.empty() &amp;&amp; v.capacity() &gt;= 8 &amp;&amp; Ticket::alive == 0);
+    v.emplace_back(42);
+    v.emplace_back(24);
+    assert(Ticket::alive == 2);
+    v.pop_back();
+    assert(v[0].id == 42 &amp;&amp; Ticket::alive == 1);
+    v.clear();
+    assert(Ticket::alive == 0 &amp;&amp; v.capacity() &gt;= 8);
+}
+</code></pre>
+<p>У <code>Ticket</code> вообще нет конструктора по умолчанию. Как тогда сработал <code>reserve(8)</code>? Зарезервировали память. Первым настоящим билетом стал <code>Ticket(42)</code>. В конце <code>clear()</code> уничтожил оставшийся билет, место под новые билеты осталось.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Операция</th><th>Что происходит с элементами</th></tr>
+</thead>
+<tbody>
+<tr><td><code>v.reserve(n)</code></td><td>Обеспечивает вместимость хотя бы <code>n</code>, размер сохраняется</td></tr>
+<tr><td><code>v.resize(n)</code></td><td>Уменьшает число элементов или достраивает недостающие. Варианту без значения нужен тип, допускающий такую инициализацию</td></tr>
+<tr><td><code>v.push_back(x)</code></td><td>Создаёт последний элемент из <code>x</code></td></tr>
+<tr><td><code>v.emplace_back(args...)</code></td><td>Конструирует последний элемент из переданных аргументов</td></tr>
+<tr><td><code>v.pop_back()</code></td><td>Уничтожает последний элемент непустого вектора, ничего не возвращает</td></tr>
+</tbody>
+</table>
+</div>
+<p>Вот ответ на вопрос «а почему бы внутри не написать <code>new T[capacity]</code>?» Мы бы сразу создали все <code>capacity</code> объектов, а в случае <code>Ticket</code> программа вообще бы не собралась. В <a href="#placement-new">примере с placement new</a> уже разделяли выделение памяти и конструирование.</p>
+<h3 id="как-потерять-ссылку-на-первый-элемент"><a class="header" href="#как-потерять-ссылку-на-первый-элемент">Как потерять ссылку на первый элемент?</a></h3>
+<pre><code class="language-cpp">std::vector&lt;int&gt; v{10, 20};
+int&amp; first = v[0];
+auto old_capacity = v.capacity();
+v.reserve(old_capacity + 1);
+// std::cout &lt;&lt; first;        // ссылка недействительна
+std::cout &lt;&lt; v[0];            // 10
+</code></pre>
+<p>Здесь специально запросили вместимость больше текущей. При успешном <a href="https://eel.is/c++draft/vector.capacity">перевыделении</a> элементы переехали, старые ссылки, указатели и итераторы стали недействительны. Вызов <code>reserve(2)</code> такой эффект в нашем примере не даст.</p>
+<p>При росте вектора место часто увеличивают геометрически. Если каждый раз удваивать, то при вставке 17-го элемента с начальной вместимостью 1 перенесём суммарно <code>1 + 2 + 4 + 8 + 16 = 31</code> старый элемент. Вставка с переездом дорогая, но в среднем на длинной последовательности <code>push_back</code> получаем амортизированное O(1). Именно удвоение стандарт не требует.</p>
+<h2 id="map-и-unordered_map"><a class="header" href="#map-и-unordered_map">map и unordered_map</a></h2>
+<p>С <strong>2:54:03</strong> переходим от «дай элемент с индексом 2» к «дай перевод слова <code>two</code>». Ключ может быть строкой, числом или нашим типом. У обоих словарей одному ключу соответствует одно значение.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th></th><th><a href="https://en.cppreference.com/w/cpp/container/map.html"><code>std::map</code></a></th><th><a href="https://en.cppreference.com/w/cpp/container/unordered_map.html"><code>std::unordered_map</code></a></th></tr>
+</thead>
+<tbody>
+<tr><td>Обычная реализация</td><td>Сбалансированное дерево поиска</td><td>Хеш-таблица</td></tr>
+<tr><td>Порядок обхода</td><td>По компаратору ключей</td><td>На порядок рассчитывать нельзя</td></tr>
+<tr><td>Поиск ключа</td><td>O(log n)</td><td>В среднем O(1), в худшем случае O(n)</td></tr>
+<tr><td>Что задать своему ключу</td><td>Строгий слабый порядок</td><td>Хеш и проверку эквивалентности</td></tr>
+<tr><td>Что удобно спросить</td><td>Первый ключ, не меньший <code>k</code>, через <code>lower_bound</code></td><td>Есть ли конкретный ключ <code>k</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>В дереве ключи эквивалентны, когда <code>!comp(a, b) &amp;&amp; !comp(b, a)</code>. В хеш-таблице у эквивалентных ключей обязаны совпадать хеши. Обратное неверно, у разных ключей возможны коллизии. Если решили сравнивать слова без учёта регистра, придётся согласовать с этим и хеширование.</p>
+<p>А кто съест больше памяти? У дерева есть связи между узлами, у хеш-таблицы есть массив корзин и запас на рост. Без размеров ключей, числа элементов и конкретной реализации универсального ответа нет.</p>
+<h3 id="я-только-хотел-прочитать"><a class="header" href="#я-только-хотел-прочитать">Я только хотел прочитать</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::map&lt;int, std::string&gt; m;
+    m[1] = "one";
+    std::cout &lt;&lt; m[1] &lt;&lt; '|' &lt;&lt; m[2] &lt;&lt; '|' &lt;&lt; m.size() &lt;&lt; '\n';
+    assert(m.contains(2));
+    assert(m.at(2).empty());
+}
+</code></pre>
+<pre><code class="language-text">one||2
+</code></pre>
+<p>Где добавили второй элемент? Прямо в выражении вывода. <a href="https://eel.is/c++draft/map.access"><code>operator[]</code></a> при отсутствии ключа вставил пару с пустой строкой и вернул ссылку на неё. Если значением служит <code>int</code>, получим ноль. Это полезно, когда считаем частоты через <code>++count[word]</code>. А в поиске по готовому словарю такой побочный эффект неприятен.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Задача</th><th>Выражение</th><th>Если ключа нет</th></tr>
+</thead>
+<tbody>
+<tr><td>Только проверить</td><td><code>m.contains(k)</code>, с C++20</td><td><code>false</code></td></tr>
+<tr><td>Получить итератор</td><td><code>m.find(k)</code></td><td><code>m.end()</code></td></tr>
+<tr><td>Обратиться к существующему значению</td><td><code>m.at(k)</code></td><td>исключение <code>std::out_of_range</code></td></tr>
+<tr><td>Получить или создать</td><td><code>m[k]</code></td><td>вставится новое значение</td></tr>
+</tbody>
+</table>
+</div>
+<p>Почему у <code>const std::map</code> нет квадратных скобок даже для ключа, который точно есть? На этапе выбора метода компилятор не знает содержимого словаря. Если нужен сам элемент, в записи (<strong>3:04:03</strong>) предлагают такой вариант.</p>
+<pre><code class="language-cpp">if (auto it = m.find(2); it != m.end()) {
+    std::cout &lt;&lt; it-&gt;first &lt;&lt; ' ' &lt;&lt; it-&gt;second;
+}
+</code></pre>
+<p><code>it-&gt;first</code> — ключ, <code>it-&gt;second</code> — значение. Проверка с <code>contains</code> и последующий <code>at</code> тоже работают, но ключ ищется дважды. И разыменовывать <code>end()</code> нельзя.</p>
+<h2 id="что-создаёт-emplace"><a class="header" href="#что-создаёт-emplace">Что создаёт emplace?</a></h2>
+<p><a href="https://godbolt.org/z/hdcnG911q">Пример с HeavyObject</a>. Тяжёлый объект для опыта заменим тремя счётчиками.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;map&gt;
+
+struct Heavy {
+    static inline int created = 0, copied = 0, assigned = 0;
+    Heavy() { ++created; }
+    Heavy(const Heavy&amp;) { ++copied; }
+    Heavy&amp; operator=(const Heavy&amp;) { ++assigned; return *this; }
+};
+
+int main() {
+    Heavy h;
+    std::map&lt;int, Heavy&gt; m;
+    m[1] = h;
+    assert(Heavy::created == 2 &amp;&amp; Heavy::assigned == 1);
+    auto [it, ok] = m.emplace(2, h);
+    assert(ok &amp;&amp; it-&gt;first == 2 &amp;&amp; Heavy::copied == 1);
+    auto [same, added] = m.try_emplace(2, h);
+    assert(!added &amp;&amp; same == it &amp;&amp; Heavy::copied == 1);
+}
+</code></pre>
+<p>Сначала создали <code>h</code>. В <code>m[1] = h</code> отсутствующему ключу сначала понадобился <code>Heavy()</code>, затем вызвался оператор присваивания. В <code>emplace(2, h)</code> прямо в узле создали копию <code>h</code>. Для нового ключа сэкономили одну операцию.</p>
+<p>А если ключ уже есть? <code>m[1] = h</code> заменит значение, <code>emplace</code> оставит прежнее. При этом <code>emplace</code> может успеть создать и уничтожить лишний объект. <code>try_emplace</code> при совпадении ключа не конструирует значение из переданных аргументов. Выражения самих аргументов всё равно вычислятся до вызова. Если хотим вставить <strong>или заменить</strong>, есть <code>insert_or_assign</code>.</p>
+<h2 id="классы-в-ассемблере"><a class="header" href="#классы-в-ассемблере">Классы в ассемблере</a></h2>
+<p>С <strong>3:07:00</strong> открываем четыре примера. Для сравнения ниже взяты Clang, x86-64 Linux, синтаксис Intel и <code>-O0</code>. На Mac с ARM регистры и сами инструкции будут другими. Флаги для небольших примеров без системных заголовков такие.</p>
+<pre><code class="language-sh">clang++ -std=c++20 -target x86_64-unknown-linux-gnu -O0 -S -masm=intel sample.cpp -o -
+clang++ -std=c++20 -Xclang -fdump-record-layouts -fsyntax-only sample.cpp
+</code></pre>
+<h3 id="где-спрятан-this"><a class="header" href="#где-спрятан-this">Где спрятан this?</a></h3>
+<p><a href="https://godbolt.org/z/WoaWe3o9f">Первый пример</a>. У конструктора нет явных параметров, а перед вызовом в <code>rdi</code> что-то кладут.</p>
+<pre><code class="language-cpp">struct B {
+    int data_b = 42;
+    int data_extra = 24;
+    B();
+};
+void call(int);
+
+void foo() {
+    B b;
+    call(b.data_b);
+    call(b.data_extra);
+}
+</code></pre>
+<pre><code class="language-asm">lea rdi, [rbp - 8]
+call _ZN1BC1Ev@PLT
+mov edi, dword ptr [rbp - 8]
+call _Z4calli@PLT
+mov edi, dword ptr [rbp - 4]
+call _Z4calli@PLT
+</code></pre>
+<p>У <code>lea</code> взяли <strong>адрес</strong> локального <code>b</code> и передали его как <code>this</code>. В двух <code>mov</code> прочитали <strong>значения</strong>. <code>data_b</code> лежит по смещению 0 от начала объекта, <code>data_extra</code> по смещению 4. Отсюда <code>-8 + 4 = -4</code>. Почему получилось скомпилировать код без определений <code>B::B</code> и <code>call</code>? Остановились до <a href="#объявление-и-определение">линковки</a>.</p>
+<h3 id="добавим-базу"><a class="header" href="#добавим-базу">Добавим базу</a></h3>
+<p><a href="https://godbolt.org/z/4b4MdYEG9">Второй пример</a>. В <code>B</code> оставили одно поле, второе теперь у наследника. Если раскомментировать <code>C</code> и добавить ещё одну базу, получится такая раскладка на этой платформе.</p>
+<pre><code class="language-cpp">struct B { int data_b = 42; };
+struct C { int data_c = 7; };
+struct D : B, C { int data_d = 24; };
+
+D obj;
+</code></pre>
+<pre><code class="language-text">смещение     0             4             8            12
+D           [ B::data_b  ][ C::data_c  ][ D::data_d  ]
+             ↑             ↑
+            D*, B*         C*
+</code></pre>
+<p>Когда передадим <code>&amp;obj</code> в функцию от <code>C*</code>, адрес придётся поправить. Для функции, принимающей <code>C*</code>, её собственное поле по-прежнему лежит по смещению ноль. На <a href="#адреса-базовых-подобъектов">семинаре 7</a> посмотрим на адреса обеих баз.</p>
+<h3 id="переедем-в-кучу"><a class="header" href="#переедем-в-кучу">Переедем в кучу</a></h3>
+<p><a href="https://godbolt.org/z/83Pna9jd5">Третий пример</a>, <strong>3:14:05</strong>. Вернёмся к варианту с единственной базой <code>B</code>, в котором <code>data_d</code> находится по смещению 4.</p>
+<pre><code class="language-cpp">D* dyn = new D{};
+D local;
+call(dyn-&gt;data_d);
+call(local.data_d);
+delete dyn;
+</code></pre>
+<p>У <code>local</code> компилятор знает смещение начала объекта относительно регистра кадра. У <code>dyn</code> на стеке хранится указатель. Сначала загружаем его значение, а уже по этому адресу со смещением 4 читаем поле. Сами смещения полей внутри <code>D</code> от способа выделения не поменялись.</p>
+<p>Вопрос «где ошибка?» из записи (<strong>3:12:01</strong>). У базы в заготовке невиртуальный деструктор. Для локального <code>D</code> и для <code>delete dyn</code> с типом <code>D*</code> это допустимо. Проблема возникнет, если поменять тип переменной на <code>B* dyn = new D{};</code> и затем удалить объект через неё. Подробно это разобрано <a href="#зачем-виртуальный-деструктор">на лекции</a>.</p>
+<h3 id="всегда-ли-virtual-означает-вызов-через-таблицу"><a class="header" href="#всегда-ли-virtual-означает-вызов-через-таблицу">Всегда ли virtual означает вызов через таблицу?</a></h3>
+<p><a href="https://godbolt.org/z/nYfE7vsPc">Четвёртый пример</a>, <strong>3:20:08</strong>. Упростим тела функций, чтобы в выводе не мешала печать.</p>
+<pre><code class="language-cpp">struct Base {
+    char c;
+    virtual void foo() noexcept {}
+    virtual void bar() noexcept {}
+};
+struct Derived : Base {
+    int i;
+    void foo() noexcept override {}
+    void bar() noexcept override {}
+};
+
+void run(Base* p) {
+    p-&gt;foo();
+    p-&gt;bar();
+}
+
+void direct() {
+    Derived d;
+    d.foo();
+    (&amp;d)-&gt;foo();
+}
+</code></pre>
+<p>В <code>run</code> вызывающая сторона передаёт адрес живого объекта. Для двух вызовов в выдаче Clang видны такие пары инструкций. Перед каждой парой в <code>rdi</code> заново загружен <code>p</code>.</p>
+<pre><code class="language-asm">mov rax, qword ptr [rdi]
+call qword ptr [rax]
+
+mov rax, qword ptr [rdi]
+call qword ptr [rax + 8]
+</code></pre>
+<p>Первая загрузка читает указатель на таблицу. Дальше берём первый или второй адрес функции. Шаг восемь байт связан с размером записи на этой платформе. У <code>d.foo()</code> в <code>direct</code> увидели прямой <code>call _ZN7Derived3fooEv</code>. Для <code>(&amp;d)-&gt;foo()</code> этот же Clang при <code>-O0</code> оставил косвенный вызов. При оптимизации обе пустые функции могут вообще исчезнуть.</p>
+<p>Виртуальность определяет, <strong>какую</strong> реализацию нужно вызвать. Если она известна при компиляции, обход через таблицу можно убрать. Это называют девиртуализацией.</p>
+<h2 id="дорешка-6"><a class="header" href="#дорешка-6">Дорешка 6</a></h2>
+<p>Весь код этой дорешки лежит в пространстве имён <code>cls_06</code>. Интерфейсы удобно сверять с <code>CMakeLists.txt</code>, заголовками и тестами в соответствующих каталогах <code>src/task_*</code>.</p>
+<h3 id="1-библиотека-потоков"><a class="header" href="#1-библиотека-потоков">1. Библиотека потоков</a></h3>
+<p>Каждая из трёх частей стоит 0,5 балла. Нужно одной и той же строчкой напечатать данные в консоль, файл или сразу в оба места.</p>
+<pre><code class="language-cpp">void report(cls_06::my_ostream&amp; out) {
+    out &lt;&lt; "answer = " &lt;&lt; 42 &lt;&lt; ", rate = " &lt;&lt; 0.5 &lt;&lt; "\n";
+}
+</code></pre>
+<p>Сколько раз выбирается перегрузка и сколько раз нужен полиморфизм? Для каждого <code>&lt;&lt;</code> по типу правой части выбирается одна из трёх сигнатур. А реализация зависит от того, какой поток стоит слева.</p>
+<pre><code class="language-cpp">namespace cls_06 {
+class my_ostream {
+public:
+    virtual ~my_ostream() = default;
+    virtual my_ostream&amp; operator&lt;&lt;(int) = 0;
+    virtual my_ostream&amp; operator&lt;&lt;(double) = 0;
+    virtual my_ostream&amp; operator&lt;&lt;(const std::string&amp;) = 0;
+};
+}
+</code></pre>
+<p>У нас абстрактная база. <code>my_ostream_con</code> пишет в <code>std::cout</code>, <code>my_ostream_file</code> хранит <code>std::ofstream</code>. В тесте файл читают сразу после выхода из блока с файловым потоком. Деструктор поля <code>std::ofstream</code> закроет файл. Конструктор от имени файла делаем <code>explicit</code>, копирование файлового потока запрещаем.</p>
+<pre><code class="language-cpp">my_ostream&amp; my_ostream_con::operator&lt;&lt;(int x) {
+    std::cout &lt;&lt; x;
+    return *this;
+}
+</code></pre>
+<p>Зачем возвращать именно свой поток? Давайте для <code>my_ostream_combo</code> намеренно ошибёмся.</p>
+<pre><code class="language-cpp">my_ostream&amp; my_ostream_combo::operator&lt;&lt;(int x) {
+    *first_ &lt;&lt; x;
+    return *second_ &lt;&lt; x;      // ошибка в цепочке
+}
+</code></pre>
+<p>При <code>combo &lt;&lt; 1 &lt;&lt; 2</code> в первый поток попадёт только <code>1</code>. Выражение <code>combo &lt;&lt; 1</code> вернуло второй поток, оставшаяся двойка уйдёт напрямую туда. Нужно закончить так.</p>
+<pre><code class="language-cpp">*first_ &lt;&lt; x;
+*second_ &lt;&lt; x;
+return *this;
+</code></pre>
+<p>Можно даже собрать дерево из таких объектов, в тестах один <code>combo</code> передают внутрь другого.</p>
+<pre><code class="language-text">                combo
+               /     \
+           combo      файл B
+          /     \
+      консоль   файл A
+</code></pre>
+<p>Два варианта использования указателей, которые легко перепутать.</p>
+<ul>
+<li>В <code>std::vector&lt;my_ostream*&gt; streams{&amp;console, &amp;file}</code> на вводном слайде оба объекта уже созданы снаружи. Вектор только хранит их адреса.</li>
+<li>В <code>task_1_3_test.cpp</code> в конструктор <code>combo</code> передают два результата <code>new</code>. Кто освободит эти потоки? В варианте с единственным владельцем принимаем их под управление двух <code>std::unique_ptr&lt;my_ostream&gt;</code> и запрещаем копирование. Каждый переданный адрес должен принадлежать только одному владельцу.</li>
+</ul>
+<p>Копирование двух сырых указателей с одновременным <code>delete</code> из обоих деструкторов вернуло бы нас к <a href="#а-если-внутри-char">проблеме с двумя владельцами</a>. Тесты разрешают сделать <code>combo</code> некопируемым. Если копирование оставили, они проверят и совместную работу копий.</p>
+<h3 id="2-corpusindex"><a class="header" href="#2-corpusindex">2. CorpusIndex</a></h3>
+<p>За 1,5 балла пишем поиск по корпусу текстов. В <code>src/task_2/corpus_index.hpp</code> у документа есть <code>std::string uri</code> и <code>std::string text</code>. Корпус — <code>std::vector&lt;Document&gt;</code>. Важная часть интерфейса выглядит так.</p>
+<pre><code class="language-cpp">CorpusIndex(Corpus corpus);
+std::vector&lt;const Document*&gt; find(std::string_view word) const;
+</code></pre>
+<p>Один и тот же запрос в стресс-тесте повторяется 10 000 раз. Зачем каждый раз заново читать все документы? Давайте единожды развернём соответствие «документ → слова» в <strong>обратный индекс</strong> «слово → документы».</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>URI</th><th>Текст</th><th style="text-align: right"><code>cat</code></th><th style="text-align: right"><code>dog</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>/a</code></td><td><code>cat, dog</code></td><td style="text-align: right">1</td><td style="text-align: right">1</td></tr>
+<tr><td><code>/b</code></td><td><code>dog! cat dog</code></td><td style="text-align: right">1</td><td style="text-align: right">2</td></tr>
+<tr><td><code>/c</code></td><td><code>cat cat.</code></td><td style="text-align: right">2</td><td style="text-align: right">0</td></tr>
+</tbody>
+</table>
+</div>
+<p>Ожидаем <code>find("cat") → [/c, /a, /b]</code> и <code>find("dog") → [/b, /a]</code>. Каждый документ встречается в выдаче один раз. Вначале идут документы с большей частотой слова, при равенстве — по возрастанию <code>uri</code>. Как раз это проверяется в <code>three_docs</code>.</p>
+<h4 id="где-кончается-слово"><a class="header" href="#где-кончается-слово">Где кончается слово?</a></h4>
+<p>По условию разделителями служат пробельные символы и пунктуация. Одного <code>std::istringstream &gt;&gt; word</code> мало, в первом тексте запятая останется частью <code>"cat,"</code>.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cctype&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+#include &lt;string_view&gt;
+
+std::map&lt;std::string, int&gt; frequencies(std::string_view text) {
+    std::map&lt;std::string, int&gt; counts;
+    std::string word;
+    auto finish = [&amp;] {
+        if (!word.empty()) {
+            ++counts[word];
+            word.clear();
+        }
+    };
+    for (unsigned char ch : text) {
+        if (std::isspace(ch) || std::ispunct(ch))
+            finish();
+        else
+            word += static_cast&lt;char&gt;(ch);
+    }
+    finish();
+    return counts;
+}
+
+int main() {
+    auto f = frequencies("cat,\tcat!!dog");
+    assert(f.size() == 2 &amp;&amp; f.at("cat") == 2 &amp;&amp; f.at("dog") == 1);
+}
+</code></pre>
+<p>Зачем второй <code>finish()</code> после цикла? За <code>dog</code> могло не оказаться разделителя. А почему <code>unsigned char</code>? Для <a href="https://en.cppreference.com/w/cpp/string/byte/isspace.html"><code>std::isspace</code></a> и <a href="https://en.cppreference.com/w/cpp/string/byte/ispunct.html"><code>std::ispunct</code></a> аргумент должен представляться как <code>unsigned char</code> или быть <code>EOF</code>. С отрицательным <code>char</code> можно получить UB.</p>
+<p>Индексируем текст в конструкторе. В <code>find</code> ищем сам переданный ключ. По тестам <code>"abc"</code> и <code>" abc "</code> — разные запросы.</p>
+<h4 id="куда-смотрят-указатели"><a class="header" href="#куда-смотрят-указатели">Куда смотрят указатели?</a></h4>
+<p>Представим, что в конструкторе написали <code>for (auto doc : corpus_)</code> и взяли <code>&amp;doc</code>. Это адрес локальной копии, которая исчезнет в конце итерации. Даже <code>const auto&amp; doc</code> не спасёт, если пройтись по временному параметру конструктора, а хранить в классе копию корпуса.</p>
+<ol>
+<li>Размещаем документы в поле <code>corpus_</code>. После построения индекса вектор больше не наращиваем.</li>
+<li>Обходим <code>for (const auto&amp; doc : corpus_)</code>. Для каждого документа считаем локальные частоты, в список каждого слова добавляем пару из частоты и <code>&amp;doc</code>.</li>
+<li>Сортируем списки по двум критериям и сохраняем для каждого слова готовый вектор указателей.</li>
+<li>В <code>find</code> остаётся найти слово и вернуть его список. При промахе возвращаем пустой вектор.</li>
+</ol>
+<pre><code class="language-cpp">std::map&lt;std::string, std::vector&lt;const Document*&gt;, std::less&lt;&gt;&gt; index_;
+</code></pre>
+<p>С прозрачным компаратором <code>std::less&lt;&gt;</code> можно передать в <code>index_.find</code> сам <code>std::string_view</code>. При <code>W</code> разных словах и <code>k</code> найденных документах получаем O(log W) сравнений ключей и O(k) на копирование указателей в результат. Тексты не копируем. Указатели действуют, пока жив сам индекс и его документы остаются на месте.</p>
+<p>А почему у класса удалён копирующий конструктор? Если просто скопировать <code>corpus_</code> и <code>index_</code> по полям, получим новый корпус и адреса документов из <strong>старого</strong>. Здесь снова полезно заранее спросить, что именно копирует компилятор.</p>
+<h3 id="3-getsize"><a class="header" href="#3-getsize">3. GetSize</a></h3>
+<p>Дополнительная задача на 2 балла. На вход приходит текст определения структуры, на выходе нужен результат <code>sizeof</code>. Один балл за обычные поля, ещё один за <code>alignas</code>. Возьмём пример из условия.</p>
+<pre><code class="language-cpp">struct A {
+    int x;
+    char y;
+    alignas(16) char z;
+};
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Поле</th><th style="text-align: right">Ближайшее свободное смещение</th><th style="text-align: right">Требование</th><th style="text-align: right">Начало</th><th style="text-align: right">Следующее свободное</th></tr>
+</thead>
+<tbody>
+<tr><td><code>x</code></td><td style="text-align: right">0</td><td style="text-align: right">4</td><td style="text-align: right">0</td><td style="text-align: right">4</td></tr>
+<tr><td><code>y</code></td><td style="text-align: right">4</td><td style="text-align: right">1</td><td style="text-align: right">4</td><td style="text-align: right">5</td></tr>
+<tr><td><code>z</code></td><td style="text-align: right">5</td><td style="text-align: right">16</td><td style="text-align: right">16</td><td style="text-align: right">17</td></tr>
+</tbody>
+</table>
+</div>
+<p>Осталось округлить 17 до ближайшего кратного 16 вверх. Получаем <strong>32</strong>, из них шесть байт заняты полями, 11 пропущено перед <code>z</code> и 15 в хвосте. Без последнего округления второй элемент <code>A arr[2]</code> начался бы со смещения 17.</p>
+<pre><code class="language-cpp">constexpr std::size_t round_up(std::size_t offset, std::size_t a) {
+    return offset + (a - offset % a) % a;
+}
+static_assert(round_up(5, 16) == 16);
+static_assert(round_up(16, 16) == 16);
+static_assert(round_up(17, 16) == 32);
+</code></pre>
+<p>Второй остаток нужен, чтобы при <code>offset == 16</code> не добавить целых 16 лишних байт. Здесь работаем с небольшими размерами из задачи.</p>
+<p>Для этой модели размеры и естественные выравнивания совпадают. У <code>char</code> единица, <code>short</code> два, <code>int</code> и <code>float</code> четыре, <code>long</code> и <code>double</code> восемь. <code>long</code> встречается в тестах. Для пустой структуры ожидают единицу. Переносить такую таблицу на все платформы нельзя.</p>
+<p>Вырезаем участок между единственной парой фигурных скобок, делим по <code>;</code>. Внутри остаются необязательное выравнивание, тип и имя поля. В <code>heavy_parsing</code> встречается даже <code>alignas(16)char</code> без пробела. Если используем <a href="https://en.cppreference.com/w/cpp/header/regex.html"><code>&lt;regex&gt;</code></a>, разрешаем ноль пробелов после закрывающей скобки и произвольное число пробельных символов между объявлениями.</p>
+<p>Для каждого поля храним отдельно размер и выравнивание. В <code>alignas(16) char z</code> второе стало 16, первое осталось 1. Округляем смещение <strong>до</strong> прибавления размера, запоминаем самое строгое выравнивание, в конце ещё раз округляем по нему. Сверить расчёт можно с <a href="#почему-у-device-два-размера">дампом Clang</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="семинар-7-приведения-типов-управление-памятью-и-variant"><a class="header" href="#семинар-7-приведения-типов-управление-памятью-и-variant">Семинар 7. Приведения типов, управление памятью и variant</a></h1>
+<p><a href="https://github.com/cpp-practice/moderncpp-course-2627-public">Репозиторий курса</a> · <a href="#наследование">Наследование</a> · <a href="#что-есть-между-size-и-capacity">Вектор и время жизни элементов</a> · 17.11.2026</p>
+<p><a href="#что-делает-cast">Приведения</a> · <a href="#адреса-базовых-подобъектов">Адреса баз</a> · <a href="#свой-operator-new">Свой operator new</a> · <a href="#placement-new-1">Placement new</a> · <a href="#union">Union</a> · <a href="#stdvariant">Variant</a> · <a href="#1-jsonvalue">JsonValue</a> · <a href="#2-leakdetector">LeakDetector</a></p>
+<h2 id="что-делает-cast"><a class="header" href="#что-делает-cast">Что делает cast?</a></h2>
+<pre><code class="language-cpp">int i = 42;
+auto x = i + 24.f;
+auto y = static_cast&lt;double&gt;(i);
+</code></pre>
+<p>Сколько раз преобразовали <code>i</code>? В обоих выражениях. В первом случае для сложения получили <code>float</code>, во втором сами попросили <code>double</code>. Теперь попробуем вместо числа преобразовать указатель на объект. Сразу появляются три разных вопроса.</p>
+<ol>
+<li>Разрешит ли компилятор такое преобразование?</li>
+<li>Что программа проверит во время выполнения?</li>
+<li>Имеем ли мы право читать или менять объект через результат?</li>
+</ol>
+<h3 id="static_cast"><a class="header" href="#static_cast">static_cast</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+enum class Color { red = 1, blue = 2 };
+
+int main() {
+    int i = 42;
+    double d = static_cast&lt;double&gt;(i);
+    auto code = static_cast&lt;int&gt;(Color::blue);
+    assert(d == 42.0 &amp;&amp; code == 2);
+
+    void* raw = &amp;i;
+    int* back = static_cast&lt;int*&gt;(raw);
+    assert(back == &amp;i &amp;&amp; *back == 42);
+    // double* wrong = static_cast&lt;double*&gt;(&amp;i);  // ошибка компиляции
+}
+</code></pre>
+<p>В <code>raw</code> потеряли информацию о типе. Почему можно было вернуться к <code>int*</code>? Потому что точно знаем, что передали адрес <code>int</code>. Что, если обойти последнюю ошибку в два приёма?</p>
+<pre><code class="language-cpp">alignas(double) int i = 42;
+void* raw = &amp;i;
+double* p = static_cast&lt;double*&gt;(raw);
+// double d = *p;     // UB
+</code></pre>
+<p>Выравнивание специально подобрали. На этом месте всё ещё живёт <code>int</code>, объекта <code>double</code> мы не создали. При чтении через <code>*p</code> нарушили бы правила доступа к объекту. Число <code>42.0</code> так не получить.</p>
+<p><a href="https://eel.is/c++draft/expr.static.cast"><code>static_cast</code></a> умеет также вызывать явные конструкторы и функции преобразования. Вспомним <a href="#почему-нельзя-вернуть-char"><code>CharWrapper</code></a>. При <code>static_cast&lt;char&gt;(s[2])</code> может выполниться вполне настоящий код <code>operator char()</code>. А в <code>static_cast&lt;void&gt;(f())</code> мы вызвали <code>f</code> и явно отбросили результат.</p>
+<h3 id="const_cast"><a class="header" href="#const_cast">const_cast</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+int main() {
+    int x = 42;
+    const int&amp; view = x;
+    int&amp; writable = const_cast&lt;int&amp;&gt;(view);
+    writable = 24;
+    assert(x == 24);
+
+    const int frozen = 42;
+    int* p = const_cast&lt;int*&gt;(&amp;frozen);
+    assert(*p == 42);
+    // *p = 24;            // UB
+}
+</code></pre>
+<p>В первой половине <code>const</code> был только у способа доступа к <code>x</code>. Во второй половине сам объект создан константным. <a href="https://eel.is/c++draft/expr.const.cast"><code>const_cast</code></a> умеет менять cv-квалификаторы в типе указателя или ссылки. Адрес остался тем же, отдельную изменяемую копию нам никто не дал.</p>
+<p>Практический вопрос. Старая C-функция принимает <code>char*</code>. Можно ли снять <code>const</code> со строкового литерала и передать его туда? Если функция хоть что-нибудь запишет, получим UB. Когда контракт допускает запись, лучше сразу дать ей изменяемый массив.</p>
+<h3 id="reinterpret_cast"><a class="header" href="#reinterpret_cast">reinterpret_cast</a></h3>
+<p>На <a href="#число-42-и-его-байты">семинаре 4</a> мы смотрели на битовое представление <code>42.0f</code>. Теперь посмотрим на адрес самого объекта.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cstdint&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    int i = 42;
+    auto address = reinterpret_cast&lt;std::uintptr_t&gt;(&amp;i);
+    int* back = reinterpret_cast&lt;int*&gt;(address);
+    assert(back == &amp;i);
+    auto* first = reinterpret_cast&lt;const unsigned char*&gt;(&amp;i);
+    std::cout &lt;&lt; static_cast&lt;unsigned&gt;(*first) &lt;&lt; '\n';
+}
+</code></pre>
+<p>На нашей little-endian машине первый байт равен 42. Привели его к числу для вывода, иначе поток попытался бы напечатать символ. Тип <code>std::uintptr_t</code> есть на платформах, где предусмотрен такой целочисленный тип для указателей.</p>
+<p>Что гарантирует <a href="https://eel.is/c++draft/expr.reinterpret.cast"><code>reinterpret_cast</code></a>? В примере можем сохранить указатель в целое достаточного размера и восстановить указатель исходного типа. Из этого не следует, что по произвольному адресу <code>reinterpret_cast&lt;char*&gt;(42)</code> есть доступный нам символ. И для нулевого указателя пишем <code>nullptr</code>, поскольку <code>reinterpret_cast&lt;char*&gt;(0)</code> не обязан давать именно нулевой указатель.</p>
+<p>Если задача в том, чтобы получить отдельное <strong>значение</strong> другого типа с соответствующими битами, с C++20 есть <a href="https://en.cppreference.com/w/cpp/numeric/bit_cast.html"><code>std::bit_cast</code></a>. Например, для четырёхбайтового IEEE 754 <code>float</code> на привычной машине.</p>
+<pre><code class="language-cpp">#include &lt;bit&gt;
+#include &lt;cstdint&gt;
+
+static_assert(static_cast&lt;std::uint32_t&gt;(42.0f) == 42);
+static_assert(std::bit_cast&lt;std::uint32_t&gt;(42.0f) == 0x42280000u);
+</code></pre>
+<p>В C++23 появилась ещё одна операция, <a href="https://eel.is/c++draft/obj.lifetime"><code>std::start_lifetime_as&lt;T&gt;(storage)</code></a>. Она начинает время жизни объекта в уже выделенной и правильно выровненной области. Тип <code>T</code> должен быть полным и допускать неявное начало времени жизни (<em>implicit-lifetime type</em>). Результат имеет тип <code>T*</code> для <code>void* storage</code>. Содержимое памяти должно подходить для такого представления. Конструктор <code>std::string</code> таким образом не вызвать.</p>
+<h3 id="а-что-плохого-в-старой-записи"><a class="header" href="#а-что-плохого-в-старой-записи">А что плохого в старой записи?</a></h3>
+<pre><code class="language-cpp">const int x = 42;
+auto a = (double)x;
+auto b = (int*)&amp;x;
+auto c = (char*)&amp;x;
+</code></pre>
+<p>В первой строке с приведением изменили числовой тип. Во второй сняли <code>const</code>. В третьей сменили тип указателя и заодно потеряли <code>const</code>. По внешнему виду три записи почти одинаковые.</p>
+<p>Для <a href="https://en.cppreference.com/w/cpp/language/explicit_cast.html">C-style cast</a> язык пробует несколько интерпретаций в определённом порядке. Начинает с <code>const_cast</code>, затем рассматривает <code>static_cast</code>, в том числе с последующим <code>const_cast</code>, затем <code>reinterpret_cast</code> и его комбинацию с <code>const_cast</code>. Когда пишем нужное преобразование явно, случайная смена типа может дать полезную ошибку компиляции.</p>
+<h2 id="адреса-базовых-подобъектов"><a class="header" href="#адреса-базовых-подобъектов">Адреса базовых подобъектов</a></h2>
+<p><a href="https://godbolt.org/z/58KjqnPeq">Заготовка из семинара</a>. Для начала дадим обеим базам по полю. С пустыми базами компилятор мог бы совместить их адреса и мы бы ничего не заметили.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct Base1 { int a = 1; };
+struct Base2 { int b = 2; };
+struct D : Base1, Base2 { int c = 3; };
+
+int main() {
+    D obj;
+    Base1* left = &amp;obj;
+    Base2* right = &amp;obj;
+    std::cout &lt;&lt; &amp;obj &lt;&lt; ' ' &lt;&lt; left &lt;&lt; ' ' &lt;&lt; right &lt;&lt; '\n';
+    std::cout &lt;&lt; static_cast&lt;D*&gt;(right) &lt;&lt; '\n';
+}
+</code></pre>
+<p>Если обозначить начальный адрес за 1000, на обычной машине с четырёхбайтовым <code>int</code> увидим следующее.</p>
+<pre><code class="language-text">1000            1004            1008            1012
+[ Base1::a     ][ Base2::b     ][ D::c         ]
+  ↑               ↑
+  D*, Base1*      Base2*
+</code></pre>
+<p>При неявном переходе <code>D* → Base2*</code> прибавили четыре байта. При обратном <code>static_cast&lt;D*&gt;(right)</code> вычли четыре. Числовые адреса могут меняться даже без динамической проверки типа.</p>
+<p>А если взять самостоятельный <code>Base2 base;</code> и написать <code>static_cast&lt;D*&gt;(&amp;base)</code>? Компилятор знает о связи классов, но принадлежность <code>base</code> объекту типа <code>D</code> здесь не проверяет. Это UB уже <strong>при таком приведении вниз</strong>. Для виртуальной базы подобное обратное преобразование через <code>static_cast</code> вообще запрещено.</p>
+<h3 id="dynamic_cast"><a class="header" href="#dynamic_cast">dynamic_cast</a></h3>
+<p>Добавим виртуальные деструкторы и зададим ещё один вопрос. Можно ли, имея указатель на правую базу, найти левую?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;typeinfo&gt;
+
+struct Base1 { virtual ~Base1() = default; };
+struct Base2 { virtual ~Base2() = default; };
+struct D : Base1, Base2 { int value = 42; };
+
+int main() {
+    D obj;
+    Base2* p = &amp;obj;
+    assert(dynamic_cast&lt;D*&gt;(p) == &amp;obj);
+    assert(dynamic_cast&lt;Base1*&gt;(p) == static_cast&lt;Base1*&gt;(&amp;obj));
+    assert(dynamic_cast&lt;void*&gt;(p) == static_cast&lt;void*&gt;(&amp;obj));
+    assert(typeid(*p) == typeid(D));
+
+    Base2 separate;
+    p = &amp;separate;
+    assert(dynamic_cast&lt;D*&gt;(p) == nullptr);
+    try {
+        (void)dynamic_cast&lt;D&amp;&gt;(*p);
+        assert(false);
+    } catch (const std::bad_cast&amp;) {
+        // для ссылки нет варианта вернуть nullptr
+    }
+}
+</code></pre>
+<ol>
+<li><code>dynamic_cast&lt;D*&gt;(p)</code> ищет подходящий объект наследника.</li>
+<li><code>dynamic_cast&lt;Base1*&gt;(p)</code> находит соседнюю базу в том же <code>D</code>. Это cross-cast.</li>
+<li><code>dynamic_cast&lt;void*&gt;(p)</code> возвращает адрес начала наиболее производного объекта. Для сравнения, <code>static_cast&lt;void*&gt;(p)</code> сохранил бы адрес подобъекта <code>Base2</code>.</li>
+<li>После смены <code>p</code> на <code>&amp;separate</code> подходящего <code>D</code> больше нет. В указательной форме получаем <code>nullptr</code>, в ссылочной — <code>std::bad_cast</code>.</li>
+</ol>
+<p>Тонкость <a href="https://eel.is/c++draft/expr.dynamic.cast">правила <code>dynamic_cast</code></a>. Для проверяемого перехода вниз или вбок полиморфным должен быть <strong>исходный</strong> тип. Достаточно одной виртуальной функции. Если убрать у обеих баз виртуальные деструкторы и больше ничего виртуального не оставить, пример с <code>dynamic_cast&lt;D*&gt;(p)</code> перестанет компилироваться. У обычного перехода вверх к доступной однозначной базе такого требования нет.</p>
+<p>В <a href="#как-устроен-вызов">дампе таблицы</a> видели <code>offset_to_top</code> и RTTI. Теперь понятно, для каких операций может пригодиться эта информация. Пока работает конструктор базы, сам объект для целей <code>typeid(*this)</code> рассматривается как объект этой базы. Рассчитывать на уже готового наследника нельзя.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Приведение</th><th>Какая работа может понадобиться при выполнении</th></tr>
+</thead>
+<tbody>
+<tr><td><code>static_cast</code></td><td>Числовое преобразование, поправка указателя, вызов пользовательской функции</td></tr>
+<tr><td><code>const_cast</code></td><td>При снятии <code>const</code> с указателя числовой адрес сохраняется</td></tr>
+<tr><td><code>reinterpret_cast</code></td><td>Для многих пар указателей машинных инструкций не добавится. Допустимость чтения объекта не проверяется</td></tr>
+<tr><td><code>dynamic_cast</code></td><td>Для проверяемого перехода может понадобиться поиск по информации о типах и изменение адреса</td></tr>
+</tbody>
+</table>
+</div>
+<h2 id="свой-operator-new"><a class="header" href="#свой-operator-new">Свой operator new</a></h2>
+<p>Вспомним <a href="#что-мы-перегрузили">разницу между <code>new T</code> и <code>operator new</code></a>. Нам понадобятся два уровня.</p>
+<ul>
+<li><a href="https://godbolt.org/z/MGozq3bhE">Глобальная замена</a> нужна, если хотим видеть обращения из разных частей программы. Подходит для учебного детектора утечек.</li>
+<li><a href="https://godbolt.org/z/c67n84M3Y">Функция внутри класса</a> позволяет отдельно обслуживать, например, множество однотипных узлов. Она работает как статический метод, <code>this</code> ещё нет.</li>
+</ul>
+<p>А если хотим при создании объекта передать ещё один аргумент именно <strong>функции выделения</strong>? Запись <code>new (tag) Item(42)</code> передаёт <code>tag</code> в функцию выделения после размера, а <code>42</code> — конструктору <code>Item</code>.</p>
+<h3 id="конструктор-бросил-исключение-кто-вернёт-память"><a class="header" href="#конструктор-бросил-исключение-кто-вернёт-память">Конструктор бросил исключение. Кто вернёт память?</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cstddef&gt;
+#include &lt;new&gt;
+
+struct Tag {
+    int active = 0;
+};
+
+struct Item {
+    static void* operator new(std::size_t n, Tag&amp; t) {
+        void* p = ::operator new(n);
+        ++t.active;
+        return p;
+    }
+    static void operator delete(void* p, Tag&amp; t) noexcept {
+        --t.active;
+        ::operator delete(p);
+    }
+
+    explicit Item(int n) {
+        if (n &lt; 0) throw n;
+    }
+};
+
+int main() {
+    Tag t;
+    try {
+        (void)new (t) Item(-1);
+    } catch (int n) {
+        assert(n == -1);
+    }
+    assert(t.active == 0);
+}
+</code></pre>
+<p>Счётчик успел увеличиться до единицы. Конструктор выбросил исключение. Деструктор недостроенного <code>Item</code> не вызывается, но для этого <code>new</code> компилятор нашёл <a href="https://eel.is/c++draft/expr.new">соответствующую функцию освобождения</a> с параметрами <code>void*, Tag&amp;</code>. Она вернула память, и мы снова увидели ноль.</p>
+<p>В примере разобран только путь с исключением. Если конструктор завершится успешно, обычное <code>delete p</code> не вспомнит переданный когда-то <code>tag</code>. Для успешного случая надо отдельно предусмотреть способ уничтожения и возврата памяти владельцу.</p>
+<h2 id="placement-new-1"><a class="header" href="#placement-new-1">Placement new</a></h2>
+<p><a href="https://godbolt.org/z/aEjvebW1b">В заготовке</a> нам дали десять байт и попросили разместить в них <code>Foo</code>. Что надо проверить кроме <code>sizeof(Foo) &lt;= 10</code>?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;memory&gt;
+#include &lt;new&gt;
+
+struct Foo { int i; char c; };
+
+int main() {
+    static_assert(sizeof(Foo) &lt;= 10);
+    alignas(Foo) unsigned char buf[10];
+    Foo* p = ::new (static_cast&lt;void*&gt;(buf)) Foo{42, 'x'};
+    assert(p-&gt;i == 42 &amp;&amp; p-&gt;c == 'x');
+    std::destroy_at(p);
+}
+</code></pre>
+<p>У простого <code>unsigned char buf[10]</code> гарантированное выравнивание могло оказаться слишком слабым. Добавили <code>alignas(Foo)</code>. Стандартная <a href="https://eel.is/c++draft/new.delete.placement">невыделяющая форма</a> вернула предоставленный адрес. В этом примере <code>Foo</code> тривиально разрушаемый, явный вызов оставили, чтобы показать границу времени жизни. <code>delete p</code> здесь недопустим.</p>
+<p>В <a href="#что-есть-между-size-и-capacity"><code>vector</code></a> похожее разделение видно между <code>reserve</code> и <code>emplace_back</code>. А что, если хотим на одном месте по очереди хранить объекты <strong>разных</strong> типов?</p>
+<h2 id="union"><a class="header" href="#union">Union</a></h2>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+
+union Slot {
+    int number;
+    std::string text;
+
+    Slot() : number(42) {}
+    ~Slot() {}
+};
+
+int main() {
+    Slot s;
+    assert(s.number == 42);
+    std::construct_at(&amp;s.text, "hello");
+    assert(s.text.size() == 5);
+    // int n = s.number;             // сейчас активна строка
+    std::destroy_at(&amp;s.text);
+    std::construct_at(&amp;s.number, 24);
+    assert(s.number == 24);
+}
+</code></pre>
+<pre><code class="language-text">одна и та же область памяти
+сначала     [ int = 42 ][                       ]
+потом       [          std::string              ]
+в конце     [ int = 24 ][                       ]
+</code></pre>
+<p>У <a href="https://eel.is/c++draft/class.union"><code>union</code></a> достаточно размера и выравнивания для любой из альтернатив. В этой задаче читать можно только активное поле. Начало жизни строки заканчивает жизнь тривиального <code>int</code>. Перед обратным переходом сами вызываем деструктор строки, иначе её ресурсы могут потеряться. Начиная с C++20 <code>std::construct_at</code> удобно использовать вместо явной записи placement new.</p>
+<p>Почему написали пустой <code>~Slot()</code>? В C++20 компилятор не может сам выбрать, какое нетривиальное поле надо уничтожить. В текущем примере мы вручную следили за активной альтернативой. Если добавить <code>return</code> в середину, легко забыть про строку. <a href="https://godbolt.org/z/8T6Y7P31T">Ещё пример в Godbolt</a>.</p>
+<h2 id="stdvariant"><a class="header" href="#stdvariant">std::variant</a></h2>
+<p>Логичный следующий шаг — вместе с памятью хранить признак активного типа, а при смене типа и разрушении объекта проверять его. Такой класс уже есть в стандартной библиотеке с C++17.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;string&gt;
+#include &lt;variant&gt;
+
+int main() {
+    using Value = std::variant&lt;std::monostate, int, std::string&gt;;
+    Value v;
+    assert(v.index() == 0);
+    v = 42;
+    assert(std::get&lt;int&gt;(v) == 42);
+    v.emplace&lt;std::string&gt;(3, 'a');
+    assert(std::holds_alternative&lt;std::string&gt;(v));
+    assert(std::get&lt;std::string&gt;(v) == "aaa");
+    assert(std::get_if&lt;int&gt;(&amp;v) == nullptr);
+}
+</code></pre>
+<p>Почему первым идёт <code>std::monostate</code>? Дефолтный конструктор <code>variant</code> создаёт первую альтернативу. Так мы сами ввели обычное состояние «пусто». Если бы первым был <code>int</code>, начали бы с нуля.</p>
+<ul>
+<li><code>std::holds_alternative&lt;T&gt;</code> отвечает, лежит ли там сейчас <code>T</code>.</li>
+<li><code>std::get&lt;T&gt;</code> возвращает ссылку. При ошибке типа бросает <code>std::bad_variant_access</code>.</li>
+<li><code>std::get_if&lt;T&gt;</code> работает с указателем и при несовпадении возвращает <code>nullptr</code>.</li>
+<li><code>std::visit</code> вызывает переданную функцию с активным значением. Вызов должен быть корректным для каждой альтернативы.</li>
+</ul>
+<p>У <a href="https://en.cppreference.com/w/cpp/utility/variant.html"><code>std::variant</code></a> есть ещё особый случай <code>valueless_by_exception()</code>, возможный после исключения при смене значения. У обычного <code>monostate</code> есть полноценная активная альтернатива с индексом 0.</p>
+<h2 id="дорешка-7"><a class="header" href="#дорешка-7">Дорешка 7</a></h2>
+<p>Здесь пространство имён <code>cls07</code>, без подчёркивания. Исключение составляют глобальные функции выделения и освобождения памяти во второй задаче.</p>
+<h3 id="1-jsonvalue"><a class="header" href="#1-jsonvalue">1. JsonValue</a></h3>
+<p>За 1 балл собираем значение JSON без арены. Поддерживаем <code>null</code>, <code>bool</code>, <code>int</code>, строку и массив таких же значений. Парсить текст JSON в этой задаче не надо.</p>
+<pre><code class="language-cpp">JsonValue j;
+j = 42;
+j.Append(42);
+j.Append("foo");
+j[0] = "ok";
+</code></pre>
+<p>Сколько раз <code>42</code> попало в массив? Один. Вызов первого <code>Append</code> переключает значение с числа на <strong>пустой массив</strong>, а потом помещает в него аргумент. Предыдущее число потеряно. На примере с одинаковыми числами это не сразу заметно.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Операция</th><th>Что сейчас в <code>j</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>JsonValue j;</code></td><td><code>null</code></td></tr>
+<tr><td><code>j = 24;</code></td><td><code>24</code></td></tr>
+<tr><td><code>j.Append(42);</code></td><td><code>[42]</code></td></tr>
+<tr><td><code>j.Append("foo");</code></td><td><code>[42, "foo"]</code></td></tr>
+<tr><td><code>j[0] = "ok";</code></td><td><code>["ok", "foo"]</code></td></tr>
+<tr><td><code>j[1].Append(7);</code></td><td><code>["ok", [7]]</code></td></tr>
+<tr><td><code>j.SetNull();</code></td><td><code>null</code></td></tr>
+</tbody>
+</table>
+</div>
+<h4 id="как-тип-может-хранить-сам-себя"><a class="header" href="#как-тип-может-хранить-сам-себя">Как тип может хранить сам себя?</a></h4>
+<pre><code class="language-cpp">using StringType = std::string;
+using ListType = std::vector&lt;JsonValue&gt;;
+using Value = std::variant&lt;std::monostate, bool, int, StringType, ListType&gt;;
+</code></pre>
+<p>Если внутри <code>JsonValue</code> объявить поле <code>JsonValue child;</code>, сколько места отвести под <code>child</code>? Внутри него окажется ещё один <code>child</code>, и так далее. А размер объекта <code>std::vector&lt;JsonValue&gt;</code> не зависит от числа элементов. Сами элементы будут лежать в его буфере, и рекурсия может закончиться пустым массивом.</p>
+<p>Ещё одна ловушка с конструкторами. Если оставить только <code>JsonValue(bool)</code> и <code>JsonValue(std::string)</code>, при прямой инициализации <code>JsonValue j("abc")</code> победит преобразование указателя в <code>bool</code>. Для получения <code>std::string</code> пришлось бы вызвать конструктор, а преобразование в <code>bool</code> стандартное. Поэтому нужна отдельная перегрузка от <code>const char*</code>. Символ <code>'a'</code> по условию тоже становится строкой, здесь поможет <code>std::string(1, ch)</code>. Без перегрузки от <code>char</code> легко получить число.</p>
+<p>А нужны ли пять своих <code>operator=</code>? Если конструкторы неявные, во многих случаях достаточно присваивания от самого <code>JsonValue</code>. Правая часть сможет превратиться во временный <code>JsonValue</code>. В тестах есть присваивания от числа, символа, C-строки и <code>std::string</code>.</p>
+<h4 id="почему-чтение-может-стереть-данные"><a class="header" href="#почему-чтение-может-стереть-данные">Почему чтение может стереть данные?</a></h4>
+<pre><code class="language-cpp">JsonValue j = "text";
+const JsonValue&amp; cj = j;
+
+// cj.GetInt();             // std::bad_variant_access, строка остаётся
+int&amp; n = j.GetInt();        // меняем тип, получаем ссылку на ноль
+n = 42;
+assert(cj.GetInt() == 42);
+</code></pre>
+<p>У константной перегрузки достаточно вызвать <code>std::get&lt;int&gt;(value_)</code>. У неконстантной при несовпадении сначала надо создать значение нужного типа. Для <code>bool</code> стартуем с <code>false</code>, для <code>int</code> с нуля, для строки и списка с пустого значения.</p>
+<pre><code class="language-cpp">int&amp; GetInt() {
+    if (!std::holds_alternative&lt;int&gt;(value_))
+        value_.emplace&lt;int&gt;();
+    return std::get&lt;int&gt;(value_);
+}
+
+const int&amp; GetInt() const {
+    return std::get&lt;int&gt;(value_);
+}
+</code></pre>
+<p>Зачем условие перед <code>emplace</code>? Иначе каждый вызов <code>GetInt()</code> сбрасывал бы уже записанные <code>42</code> в ноль. После следующей смены активной альтернативы сохранённой ссылкой <code>n</code> пользоваться нельзя. Если хочется только проверить тип, есть <code>IsInt()</code> и остальные <code>Is...</code>.</p>
+<p>У <code>operator[]</code> своя предпосылка. Массив уже существует, индекс в пределах длины. Нужны две перегрузки с результатами <code>JsonValue&amp;</code> и <code>const JsonValue&amp;</code>, иначе при <code>j[0] = "ok"</code> можно случайно поменять копию.</p>
+<h4 id="что-случится-при-jappendj"><a class="header" href="#что-случится-при-jappendj">Что случится при j.Append(j)?</a></h4>
+<p>В <code>test_json_value.cpp</code> в тесте <code>self_append</code> берут массив <code>[0, 10, 20, 30]</code> и добавляют его к самому себе. Получится пятый элемент, который хранит <strong>прежний</strong> массив.</p>
+<pre><code class="language-text">[0, 10, 20, 30, [0, 10, 20, 30]]
+</code></pre>
+<p>Возьмём для эксперимента только две альтернативы, число и список. Этого уже хватит, чтобы проверить, в какой момент надо сделать копию.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;utility&gt;
+#include &lt;variant&gt;
+#include &lt;vector&gt;
+
+struct Value {
+    using List = std::vector&lt;Value&gt;;
+    std::variant&lt;int, List&gt; data;
+
+    Value(int x) : data(x) {}
+    List&amp; array() {
+        if (!std::holds_alternative&lt;List&gt;(data))
+            data.emplace&lt;List&gt;();
+        return std::get&lt;List&gt;(data);
+    }
+    void append(Value item) {
+        array().push_back(std::move(item));
+    }
+};
+
+int main() {
+    Value j(24);
+    j.append(j);
+    assert(std::get&lt;int&gt;(j.array()[0].data) == 24);
+    j.append(10);
+    j.append(j);
+    assert(j.array().size() == 3);
+    auto&amp; nested = j.array()[2].array();
+    assert(nested.size() == 2);
+    j.array()[0] = 100;
+    assert(std::get&lt;int&gt;(nested[0].data) == 24);
+}
+</code></pre>
+<p>За счёт передачи по значению <code>item</code> уже существует, когда заходим в тело <code>append</code>. В первом вызове бывшее число сохранено даже после того, как <code>array()</code> сменил тип <code>j</code>. Во втором добавлении самого себя скопировали всё прежнее дерево. Вложенный список живёт независимо.</p>
+<h3 id="2-leakdetector"><a class="header" href="#2-leakdetector">2. LeakDetector</a></h3>
+<p>Во второй задаче за 2 балла заменяем глобальные функции выделения и освобождения памяти. Хотим в конце получить список адресов, для которых память выделили, но ещё не освободили. Отдельно разберём, <strong>где</strong> хранятся сведения об этих адресах.</p>
+<pre><code class="language-cpp">char* a = new char{'a'};
+char* b = new char{'b'};
+char* c = new char{'c'};
+delete b;
+
+cls07::LeakDetector detector;
+assert(detector.GetNextLeakedAddress() == a);
+assert(detector.GetNextLeakedAddress() == c);
+assert(detector.GetNextLeakedAddress() == nullptr);
+
+delete a;
+delete c;
+</code></pre>
+<p>На момент проверки <code>a</code> и <code>c</code> вполне достижимы, переменные ещё в области видимости. Учебный детектор видит только баланс выделений и освобождений. Для него оба блока пока заняты. Уничтожение <code>detector</code> не должно уничтожать сами пользовательские объекты.</p>
+<h4 id="почему-не-записать-все-адреса-в-vector"><a class="header" href="#почему-не-записать-все-адреса-в-vector">Почему не записать все адреса в vector?</a></h4>
+<p>Внутри глобального <code>operator new</code> сделали <code>addresses.push_back(p)</code>. Вектору внезапно понадобился больший буфер. А у кого он запросит память? Снова можем зайти в тот же <code>operator new</code>. По этой же причине в таком коде осторожно относимся к любому логированию, которое само может что-нибудь выделить.</p>
+<p>По условию есть статический пул, например 65 536 байт. Для каждого участка заведём небольшой заголовок. В роли адреса для выдачи пользователю удобно хранить смещение от начала пула.</p>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+
+alignas(std::max_align_t) std::byte pool[65536];
+
+struct Meta {
+    Meta* next;
+    std::size_t offset;      // где начинаются данные в pool
+    std::size_t capacity;    // сколько байт можно занять
+    bool free;
+};
+</code></pre>
+<p>Это один из вариантов схемы. Сами <code>Meta</code> можно создавать через placement new в том же пуле. Не забываем выровнять и адрес заголовка, и адрес данных.</p>
+<pre><code class="language-text">меньшие адреса                                               большие
+[ Meta A | отступ | A ][ Meta B | отступ | B ][ Meta C | отступ | C ]
+   next ────────────────▶ next ────────────────▶ nullptr
+</code></pre>
+<p>При таком устройстве удобно пройти по списку и для <code>delete p</code> сравнить <code>p</code> с <code>pool + block-&gt;offset</code>. Из-за переменного отступа заголовок не обязательно лежит ровно на <code>sizeof(Meta)</code> байтов раньше <code>p</code>. В задаче допускается линейный поиск.</p>
+<h4 id="как-выдать-следующий-участок"><a class="header" href="#как-выдать-следующий-участок">Как выдать следующий участок?</a></h4>
+<ol>
+<li>Для запроса нулевого размера оставляем хотя бы один байт. У двух одновременно живых отдельных выделений должны быть разные адреса.</li>
+<li>Ищем свободный блок достаточной ёмкости. Проверяем и выравнивание адреса. Если подошёл, помечаем занятым и возвращаем прежний адрес.</li>
+<li>Иначе находим место под новый <code>Meta</code> и под данные после него. Для поиска выровненного участка можно воспользоваться <a href="https://en.cppreference.com/w/cpp/memory/align.html"><code>std::align</code></a>.</li>
+<li>Проверяем, что всё помещается, <strong>до</strong> изменения списка. Если после выравнивания осталось <code>remaining</code> байт, сравниваем <code>n &gt; remaining</code>. В сумме <code>offset + n</code> для огромного <code>n</code> возможно переполнение. При исчерпании пула бросаем <code>std::bad_alloc</code> из обычной бросающей формы <code>operator new</code>.</li>
+<li>Только теперь добавляем заголовок в конец списка, запоминаем конец занятого участка и выдаём адрес данных.</li>
+</ol>
+<p>В простом варианте можно отдавать свободный блок целиком. Если в блок на 64 байта временно положили <code>int</code>, выгодно сохранить исходную ёмкость 64. Иначе после освобождения потеряем возможность положить туда объект на 32 байта.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cstddef&gt;
+#include &lt;memory&gt;
+
+int main() {
+    alignas(16) std::byte bytes[64];
+    void* start = bytes + 5;
+    std::size_t space = sizeof(bytes) - 5;
+    void* data = std::align(16, 8, start, space);
+    assert(data == bytes + 16);
+    assert(space == 48);
+    auto* next = static_cast&lt;std::byte*&gt;(data) + 8;
+    assert(next == bytes + 24);
+}
+</code></pre>
+<p>Почему после <code>std::align</code> осталось 48 байт, а не 40? Из 59 доступных байт вычли только 11 байт отступа. Запрошенные восемь байт ещё нужно занять самим.</p>
+<h4 id="где-должны-жить-operator-new-и-operator-delete"><a class="header" href="#где-должны-жить-operator-new-и-operator-delete">Где должны жить operator new и operator delete?</a></h4>
+<p><code>LeakDetector</code> находится в <code>namespace cls07</code>. Заменяемые глобальные функции определяются в глобальном пространстве имён, по одному определению в программе. В заголовке оставляем объявления, в <code>leak_detector.cpp</code> — реализации. <a href="https://en.cppreference.com/w/cpp/memory/new/operator_new.html">Варианты функций выделения</a> удобно свести к общему коду, то же самое для освобождения.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Что встретили</th><th>Что учесть</th></tr>
+</thead>
+<tbody>
+<tr><td><code>new int</code>, <code>delete p</code></td><td>Обычные одиночные формы</td></tr>
+<tr><td><code>new int[n]</code>, <code>delete[] p</code></td><td>Массивные формы. Размер уже передан в байтах</td></tr>
+<tr><td><code>operator delete(void*, std::size_t)</code></td><td>Компилятор может передать размер освобождаемого блока</td></tr>
+<tr><td><code>std::align_val_t</code></td><td>Для типов с повышенным выравниванием учитываем переданное требование и при повторной выдаче</td></tr>
+<tr><td>Нулевой адрес при освобождении</td><td>Ничего не делаем. Функции освобождения объявляем <code>noexcept</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Отдельная тонкость для массивов. В общем случае реализация может отвести место под служебные данные массива. Адрес, полученный от функции <code>operator new[]</code>, и адрес первого элемента из выражения <code>new T[n]</code> не обязаны совпадать. В тестах с массивами <code>int</code> на целевой платформе этого сдвига нет.</p>
+<h4 id="почему-адреса-выводим-по-порядку-хотя-выдавали-их-вразнобой"><a class="header" href="#почему-адреса-выводим-по-порядку-хотя-выдавали-их-вразнобой">Почему адреса выводим по порядку, хотя выдавали их вразнобой?</a></h4>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Действие</th><th>A</th><th>B</th><th>C</th><th>Что покажет новый детектор</th></tr>
+</thead>
+<tbody>
+<tr><td>Создали три объекта</td><td>занят</td><td>занят</td><td>занят</td><td>A, B, C</td></tr>
+<tr><td>Удалили второй</td><td>занят</td><td>свободен</td><td>занят</td><td>A, C</td></tr>
+<tr><td>Снова запросили один <code>char</code></td><td>занят</td><td>снова занят</td><td>занят</td><td>A, B, C</td></tr>
+<tr><td>Освободили всё</td><td>свободен</td><td>свободен</td><td>свободен</td><td><code>nullptr</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>В тесте <code>test_leak_detector.cpp</code> новый <code>char</code> должен получить прежний адрес B. Если при повторной выдаче переместить его заголовок в конец списка, увидим A, C, B. Поэтому порядок заголовков сохраняем, меняем только состояние блока.</p>
+<p>У каждого <code>LeakDetector</code> свой указатель на следующий заголовок. При очередном <code>GetNextLeakedAddress()</code> пропускаем свободные участки и перед возвратом результата сдвигаем указатель. Дойдя до конца, каждый раз возвращаем <code>nullptr</code>. Между вызовами одного детектора новых выделений по условию нет.</p>
+<p>В <code>test_alloc_dealloc.cpp</code> один блок живёт долго, а соседний выделяется и освобождается 100 000 раз. Если каждый раз только сдвигать конец пула, место быстро закончится. В <code>test_extensive_allocation.cpp</code>, наоборот, держат сразу много массивов всё большего размера. Когда очередной запрос уже не помещается, важно сохранить сведения обо <strong>всех предыдущих</strong> успешных выделениях. После <code>delete[]</code> для каждого из них новый детектор должен сразу вернуть <code>nullptr</code>.</p>
 
                     </main>
 
