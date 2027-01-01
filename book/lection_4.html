@@ -1,0 +1,716 @@
+<!DOCTYPE HTML>
+<html lang="ru" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Лекция 4. Functions - C++ Notes</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex-56b3a0f2.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-d6e0f6af.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">C++ Notes</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="лекция-4-functions"><a class="header" href="#лекция-4-functions">Лекция 4. Functions</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-04/main.html">Слайды</a> · <a href="./seminar_4.html">Семинар 4</a> · 29.09.2026</p>
+<p><a href="#летучка">Летучка</a> · <a href="#вызов-функции">Вызов функции</a> · <a href="#тип-функции">Тип функции</a> · <a href="#объявление-и-определение">Объявление и определение</a> · <a href="#многоточие-в-списке-параметров">Многоточие</a> · <a href="#аргументы-по-умолчанию">Аргументы по умолчанию</a> · <a href="#inline">inline</a> · <a href="#перегрузка">Перегрузка</a> · <a href="#language-linkage">Связь с C</a></p>
+<h2 id="летучка"><a class="header" href="#летучка">Летучка</a></h2>
+<p>Перед лекцией разобрали несколько вопросов (<strong>25:52</strong>). Попробуем восстановить, где можно было ошибиться.</p>
+<ul>
+<li>Что именно хотим перенести на другую платформу? Одни и те же исходники на C++ вполне можно собрать и под Linux, и под Windows. Взять получившийся под Linux исполняемый файл и просто запустить его под Windows — уже другая задача.</li>
+<li>Сколько параметров у <code>_Z5helloi</code> из <a href="./lection_1.html#символы-и-манглинг">первой лекции</a>? Пятёрка — длина имени <code>hello</code>. После него осталась одна <code>i</code>, т.е. один параметр типа <code>int</code>. Возвращаемый тип обычной нешаблонной функции в этом примере по имени не узнаем.</li>
+<li>Что именно нельзя менять, если написано <code>int* const p = &amp;i;</code>? Сам <code>p</code>. А вот <code>*p = 10;</code> вполне можно.</li>
+</ul>
+<p>И ещё два вопроса про массивы (<strong>29:27</strong>). Возьмём для примера такие объявления.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cstring&gt;
+
+int global[3];
+
+int main() {
+    char s[] = "ab\0cd";
+    static_assert(sizeof(s) == 6);
+    assert(std::strlen(s) == 2);
+
+    int local[3];
+    assert(global[1] == 0);
+    // std::cout &lt;&lt; local[1];  // UB в C++20
+    local[1] = 5;
+    assert(local[1] == 5);
+}
+</code></pre>
+<p>В <code>s</code> пять явно заданных символов и ещё один <code>'\0'</code> в конце. <code>strlen</code> дошёл до первого нуля и остановился. С массивами <code>int</code> важно, <strong>где</strong> мы их объявили. У <code>global</code> статическое время хранения, он проинициализирован нулями. Для обычного локального массива без инициализатора такой гарантии нет. Если напишем <code>int local[3]{};</code>, тоже получим нули.</p>
+<h2 id="вызов-функции"><a class="header" href="#вызов-функции">Вызов функции</a></h2>
+<p>Давайте вынесем немного математики в отдельную функцию (<strong>31:29</strong>).</p>
+<pre><code class="language-cpp">#include &lt;cmath&gt;
+#include &lt;iostream&gt;
+
+double someFormula(int i, double x) {
+    double result = std::asin(1 / std::sqrt(3)) * x;
+    if (i &gt; 500) {
+        result += 3.4;
+    }
+    return result;
+}
+
+int main() {
+    int n = 501;
+    double d = 44.4;
+    std::cout &lt;&lt; someFormula(n, d) &lt;&lt; '\n';
+}
+</code></pre>
+<ul>
+<li><code>i</code> и <code>x</code> — <strong>параметры</strong>. Описали их в самой функции.</li>
+<li><code>n</code> и <code>d</code> в <code>someFormula(n, d)</code> — <strong>аргументы</strong>. Ими при вызове инициализируем параметры.</li>
+<li><code>someFormula(n, d)</code> — целиком выражение. Здесь его результат имеет тип <code>double</code>, и мы передаём его дальше в <code>operator&lt;&lt;</code>.</li>
+</ul>
+<p>Почему у нас <code>1 / std::sqrt(3)</code> и всё не обнулилось при целочисленном делении? Перегрузка <code>std::sqrt</code> для целого аргумента возвращает <code>double</code>. При делении единичка тоже преобразуется к <code>double</code>.</p>
+<h3 id="а-что-можно-вынести-из-функции"><a class="header" href="#а-что-можно-вынести-из-функции">А что можно вынести из функции?</a></h3>
+<p>Вопрос с лекции (<strong>33:04</strong>, вернулись к нему в <strong>40:38</strong>). Коэффициент перед <code>x</code> вообще не зависит от того, что пришло на вход. Как сделать так, чтобы каждый раз его не вычислять?</p>
+<pre><code class="language-cpp">double someFormula(int i, double x) {
+    static const double coef = std::asin(1 / std::sqrt(3));
+    return coef * x + (i &gt; 500 ? 3.4 : 0.0);
+}
+</code></pre>
+<p>Вспоминаем <a href="./lection_2.html#локальный-static">локальный static</a>. Если нужна динамическая инициализация, она произойдёт при первом проходе через объявление. После успешной инициализации в следующих вызовах используем уже готовый <code>coef</code>. Начиная с C++11 инициализация защищена и от одновременного входа нескольких потоков. Последующие изменения обычной переменной, если убрать <code>const</code>, этим никак не защищены.</p>
+<p>А разве компилятор сам не может посчитать константу в первой версии (<strong>41:09</strong>)? Может, если это не изменит наблюдаемое поведение программы. Из наличия <code>static</code> не следует, что вычисление обязательно произойдёт во время компиляции.</p>
+<h3 id="main"><a class="header" href="#main">main</a></h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+int main(int argc, char* argv[]) {
+    for (int i = 0; i &lt; argc; ++i) {
+        std::cout &lt;&lt; i &lt;&lt; " [" &lt;&lt; argv[i] &lt;&lt; "]\n";
+    }
+}
+</code></pre>
+<p>Сохраним в <code>args.cpp</code> и запустим из терминала.</p>
+<pre><code class="language-bash">clang++ -std=c++20 args.cpp -o args
+./args hello "a b"
+</code></pre>
+<pre><code class="language-text">0 [./args]
+1 [hello]
+2 [a b]
+</code></pre>
+<p>В этом запуске <code>argc == 3</code>. При <code>argc &gt; 0</code> в <code>argv[0]</code> обычно видим имя запускаемой программы. Кавычки обработала оболочка, <code>a b</code> приехало одним аргументом. В <code>argv[argc]</code> гарантированно лежит <code>nullptr</code>. Не путаем нулевой указатель в конце списка и нулевой <strong>символ</strong> в конце каждой строки. Сами строки можно менять.</p>
+<p>Если аргументы нам не нужны, есть <code>int main()</code>. Дойти до конца <code>main</code> — всё равно что написать <code>return 0;</code>. Для произвольной функции, которая должна возвращать <code>int</code>, так делать нельзя.</p>
+<h3 id="что-значит-сначала-вычислили-f"><a class="header" href="#что-значит-сначала-вычислили-f">Что значит «сначала вычислили F»?</a></h3>
+<p>На слайде написано <code>F(Arg1, Arg2)</code>. Вопрос из аудитории (<strong>48:02</strong>). Как это мы сначала вычислим <code>F</code>, если для этого надо сначала узнать, какие у нас аргументы?</p>
+<p>Посмотрим, <strong>что стоит слева от скобок</strong>. Там может быть целое выражение, результатом которого будет, например, указатель на функцию.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+void print_pair(int a, int b) {
+    std::cout &lt;&lt; a &lt;&lt; ' ' &lt;&lt; b &lt;&lt; '\n';
+}
+
+auto choose() {
+    std::cout &lt;&lt; "choose\n";
+    return &amp;print_pair;
+}
+
+int arg(int n) {
+    std::cout &lt;&lt; "arg " &lt;&lt; n &lt;&lt; '\n';
+    return n;
+}
+
+int main() {
+    choose()(arg(1), arg(2));
+}
+</code></pre>
+<p>Две пары скобок подряд. Первой позвали <code>choose</code> и получили адрес <code>print_pair</code>. Второй по этому адресу вызвали <code>print_pair</code>. В C++17 и новее возможны оба варианта.</p>
+<pre><code class="language-text">choose          choose
+arg 1           arg 2
+arg 2           arg 1
+1 2             1 2
+</code></pre>
+<p>Почему в последней строчке всегда <code>1 2</code>? Порядок вычисления двух выражений не изменил того, <strong>какому параметру</strong> передаётся каждый результат. <code>arg(1)</code> инициализирует <code>a</code> даже в том случае, если его вызвали вторым.</p>
+<p>По <a href="https://eel.is/c++draft/expr.call">правилам вызова</a> с C++17 сначала вычисляется выражение слева от списка аргументов. Инициализации отдельных параметров упорядочены друг относительно друга, но какой из двух достанется первое место, не указано. Тело вызываемой функции выполняется уже после подготовки аргументов.</p>
+<pre><code class="language-cpp">int i = 0;
+print_pair(i++, i++);
+</code></pre>
+<p>С C++17 получим либо <code>0 1</code>, либо <code>1 0</code>, в конце <code>i == 2</code>. До C++17 два таких изменения <code>i</code> давали UB. А выражение <code>i++ + i++</code> от изменения правил вызова функции лучше не стало. Вспоминаем <a href="./lection_2.html#в-каком-порядке-всё-вычисляется">порядок вычислений</a>.</p>
+<h3 id="по-значению-по-ссылке-и-по-указателю"><a class="header" href="#по-значению-по-ссылке-и-по-указателю">По значению, по ссылке и по указателю</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+void func(int value, int&amp; ref, int* ptr) {
+    value = 10;
+    ref = 20;
+    if (ptr) {
+        *ptr = value;
+    }
+}
+
+int main() {
+    int a = 1, b = 2, c = 3;
+    func(a, b, &amp;c);
+    assert(a == 1);
+    assert(b == 20);
+    assert(c == 10);
+}
+</code></pre>
+<p>В первой строчке <code>func</code> поменяли локальную копию. Во второй через другое имя поменяли <code>b</code>. В третьем случае скопировали адрес и по этому адресу добрались до <code>c</code>. Если последним аргументом передадим <code>nullptr</code>, то и менять там нечего.</p>
+<p>Как выбрать? Если нужна собственная копия маленького числа, берём <code>int</code>. Если хотим изменить обязательный аргумент, подойдёт <code>int&amp;</code>. Если отсутствие объекта — нормальный случай, его удобно выразить указателем. Большой объект, который хотим только почитать, часто принимаем по <code>const T&amp;</code>. Больше примеров на <a href="./seminar_3.html#как-передали-аргумент">прошлом семинаре</a>.</p>
+<blockquote>
+<p>Важное уточнение к обсуждению <code>assert</code> (<strong>52:13</strong>). Макрос отключается, если при подключении <code>&lt;cassert&gt;</code> определён <code>NDEBUG</code>. Сам по себе <code>-O3</code> этого не делает, при <code>-O0 -DNDEBUG</code> проверки тоже исчезнут. Поэтому вызов <code>func</code> выше вынесли из <code>assert</code>. <a href="./seminar_1.html#assert">Как это проверить</a>.</p>
+</blockquote>
+<h3 id="как-выйти-из-функции"><a class="header" href="#как-выйти-из-функции">Как выйти из функции</a></h3>
+<p>Обычный путь — <code>return</code>. Из функции с результатом <code>void</code> можно выйти по <code>return;</code> или дойти до конца тела. Другой вариант из записи (<strong>54:48</strong>) — бросить исключение.</p>
+<pre><code class="language-cpp">int get(const std::vector&lt;int&gt;&amp; v, std::size_t i) {
+    try {
+        return v.at(i);
+    } catch (const std::out_of_range&amp;) {
+        return -1;
+    }
+}
+</code></pre>
+<p>Значит ли <code>throw</code>, что мы обязательно выйдем из текущей функции? Здесь <code>at</code> бросит исключение при неверном индексе, но мы его поймаем прямо в <code>get</code>. А если подходящего обработчика здесь нет, поиск продолжится снаружи. Про <a href="./lection_2.html#исключения">раскрутку стека</a> уже говорили.</p>
+<h2 id="тип-функции"><a class="header" href="#тип-функции">Тип функции</a></h2>
+<p>Как вытащить из компилятора тип, если мы его не знаем? На лекции предложили намеренно написать ерунду (<strong>55:39</strong>).</p>
+<pre><code class="language-cpp">void z(int, double) {}
+
+// z = 10;
+// error: non-object type 'void (int, double)' is not assignable
+</code></pre>
+<p>У функции тоже есть тип — <code>void(int, double)</code>. Вот только <strong>функция не является объектом</strong>. Присвоить ей значение, собрать массив функций или вернуть функцию по значению нельзя. А вот объект, в котором хранится адрес функции, вполне можно создать.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+
+int twice(int x) { return 2 * x; }
+int inc(int x) { return x + 1; }
+
+using F = int(int);
+
+F* select_op(bool double_it) {
+    return double_it ? &amp;twice : &amp;inc;
+}
+
+int main() {
+    static_assert(std::is_same_v&lt;decltype(twice), F&gt;);
+    static_assert(std::is_same_v&lt;decltype(&amp;twice), F*&gt;);
+
+    F* p = twice;
+    F&amp; r = twice;
+    F* ops[] = {twice, inc};
+
+    assert(p(10) == 20);
+    assert((*p)(10) == 20);
+    assert(r(10) == 20);
+    assert(ops[1](10) == 11);
+    assert(select_op(true)(10) == 20);
+}
+</code></pre>
+<p>В <code>F* p = twice</code> имя функции неявно преобразовалось к указателю. Можно явно написать <code>&amp;twice</code>. А в <code>F&amp; r = twice</code> привязали ссылку к самой функции. В <code>ops</code> лежат <strong>два указателя</strong>, их, в отличие от функций, можно переставить местами.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Запись</th><th>Что объявили</th></tr>
+</thead>
+<tbody>
+<tr><td><code>using F = int(int);</code></td><td>Псевдоним типа функции</td></tr>
+<tr><td><code>F f;</code></td><td>Функцию <code>int f(int)</code></td></tr>
+<tr><td><code>F* p;</code></td><td>Указатель <code>int (*p)(int)</code></td></tr>
+<tr><td><code>F&amp; r = f;</code></td><td>Ссылку <code>int (&amp;r)(int)</code></td></tr>
+<tr><td><code>F* g();</code></td><td>Функцию без параметров, возвращающую <code>F*</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>У обычной свободной функции в тип входят возвращаемый тип, типы параметров после преобразований и с C++17 информация о том, является ли функция не бросающей исключений (<code>noexcept</code>). Имена параметров и аргументы по умолчанию туда не входят. Сигнатура для перегрузки и тип — <a href="./seminar_1.html#зачем-нужны-заголовочники">разные вещи</a>.</p>
+<h3 id="почему-функцию-всё-таки-получилось-передать-по-значению"><a class="header" href="#почему-функцию-всё-таки-получилось-передать-по-значению">Почему функцию всё-таки получилось передать по значению?</a></h3>
+<pre><code class="language-cpp">using F = int(int);
+
+int apply(F f, int x) {
+    return f(x);
+}
+</code></pre>
+<p>Какого типа здесь <code>f</code>? Мы только что сказали, что функцию копировать нельзя, и тут же передали её в <code>apply</code>. Заглянем в <a href="https://eel.is/c++draft/dcl.fct">правила для параметров</a>. Параметр типа функции при составлении объявления превращается в <strong>указатель</strong> на функцию. Фактически написали <code>int apply(F* f, int x)</code>.</p>
+<p>С массивами похожая история (<strong>1:01:14</strong>). Давайте прямо попросим компилятор проверить, что за тип получился.</p>
+<pre><code class="language-cpp">#include &lt;type_traits&gt;
+
+using F = int(int);
+void g(F f, int a[100], int b[10][11]);
+
+using Expected = void(F*, int*, int (*)[11]);
+static_assert(std::is_same_v&lt;decltype(g), Expected&gt;);
+</code></pre>
+<p>Куда пропали <code>100</code> и <code>10</code> и почему <code>11</code> выжило? Отбросили только <strong>внешнюю</strong> размерность. Первый элемент <code>a</code> — один <code>int</code>. Первый элемент <code>b</code> — целая строка из 11 <code>int</code>. Нужен указатель на то, что лежит в первой ячейке. Мы уже видели такой тип, когда <a href="./lection_3.html#можно-ли-обойтись-одной-аллокацией">выделяли матрицу</a>.</p>
+<p>Если действительно нужен массив ровно из ста элементов, можно принять ссылку <code>void h(int (&amp;a)[100]);</code>. Здесь <code>sizeof(a)</code> внутри функции даст размер всего массива.</p>
+<h2 id="объявление-и-определение"><a class="header" href="#объявление-и-определение">Объявление и определение</a></h2>
+<pre><code class="language-cpp">int twice(int);                     // declaration
+
+int main() {
+    return twice(0);
+}
+
+int twice(int x) { return x * 2; }  // definition
+</code></pre>
+<p>Сначала познакомили компилятор с именем и типом. Этого уже достаточно, чтобы проверить вызов. Потом дали тело. Определение функции заодно её объявляет. Обратно так работает не всегда.</p>
+<p>А можно ли написать объявление внутри <code>main</code>? В записи с <strong>1:07:01</strong> экспериментировали с областью видимости.</p>
+<pre><code class="language-cpp">int main() {
+    {
+        int f(int);
+        f(32);
+    }
+    // f(10);  // это объявление уже не видно
+}
+</code></pre>
+<p><code>clang++ -c main.cpp</code> такой файл скомпилирует. Если определения <code>f</code> больше нигде нет, при попытке собрать исполняемый файл получим ошибку линковки. Определять обычную свободную функцию прямо внутри <code>main</code> нельзя. Для сравнения, у <code>#define</code> на фигурные скобки вообще нет реакции, препроцессор с областями видимости C++ не работает.</p>
+<h3 id="сколько-имён-мы-тут-объявили"><a class="header" href="#сколько-имён-мы-тут-объявили">Сколько имён мы тут объявили?</a></h3>
+<pre><code class="language-cpp">int value = 1;
+int v = value, *pointer = &amp;value, func(), (*pFunc)(int);
+</code></pre>
+<p>Любимая строчка со слайда 20 (<strong>1:11:25</strong>). В начале один раз написали <code>int</code>. Что дальше?</p>
+<pre><code class="language-cpp">int v = value;
+int* pointer = &amp;value;
+int func();
+int (*pFunc)(int);
+</code></pre>
+<p>Общим был <code>int</code>, остальное приехало из отдельных <strong>деклараторов</strong>. Звёздочка относится к конкретному имени. Поэтому <code>int* a, b;</code> объявляет один указатель и один <code>int</code>. У <code>func</code> вместо переменной получилось объявление функции.</p>
+<p>Зачем скобки вокруг <code>*pFunc</code>? Сравним две строки.</p>
+<pre><code class="language-cpp">int* f(int);        // f принимает int и возвращает int*
+int (*p)(int);      // p указывает на функцию int(int)
+</code></pre>
+<p>У <code>f</code> сначала встретили скобки со списком параметров. У <code>p</code> сначала разобрали <code>(*p)</code>. Если надоело читать справа налево и обратно, вспоминаем <code>using F = int(int);</code> и пишем <code>F* p = nullptr;</code>. Вызывать через <code>p</code> можно будет, когда туда положим адрес подходящей функции.</p>
+<h3 id="почему-у-параметра-нет-имени"><a class="header" href="#почему-у-параметра-нет-имени">Почему у параметра нет имени?</a></h3>
+<pre><code class="language-cpp">void log(int, const char*);
+void f();
+void f(void);
+</code></pre>
+<p>У объявления <code>log</code> типы параметров есть, имён нет. Даже в определении можно пропустить имя параметра, если в теле он не нужен. Две последние строчки в C++ объявляют одну и ту же функцию без параметров.</p>
+<h3 id="потеряли-const"><a class="header" href="#потеряли-const">Потеряли const</a></h3>
+<pre><code class="language-cpp">#include &lt;type_traits&gt;
+
+int square(int);
+
+int square(const int x) {
+    // ++x;        // нельзя
+    return x * x;
+}
+
+static_assert(std::is_same_v&lt;decltype(square), int(int)&gt;);
+</code></pre>
+<p>Вопрос из записи (<strong>1:21:03</strong>). Это разные перегрузки или мы дали определение уже объявленной функции? Когда формируем тип функции, у параметров по значению отбрасываем <strong>верхнеуровневый</strong> <code>const</code>. В теле он остаётся. Вызывающему коду всё равно, собираемся ли мы менять локальную копию числа.</p>
+<pre><code class="language-cpp">void foo(int*);
+void foo(int* const);  // всё ещё та же функция
+void foo(const int*);  // другая перегрузка
+
+void bar(int&amp;);
+void bar(const int&amp;);  // другая перегрузка
+</code></pre>
+<p>В <code>int* const</code> запретили менять нашу копию адреса. В <code>const int*</code> запретили писать по этому адресу. Вот это уже существенно тому, кто передаёт объект.</p>
+<h2 id="многоточие-в-списке-параметров"><a class="header" href="#многоточие-в-списке-параметров">Многоточие в списке параметров</a></h2>
+<p>Как написать функцию, которая складывает два, три, десять чисел, если заранее количество неизвестно (<strong>1:24:36</strong>)? Один из старых способов, знакомый по <code>printf</code>, — <a href="https://en.cppreference.com/w/cpp/language/variadic_arguments.html">ellipsis</a>.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cstdarg&gt;
+
+int add_nums(int count, ...) {
+    std::va_list args;
+    va_start(args, count);
+    int result = 0;
+    for (int i = 0; i &lt; count; ++i) {
+        result += va_arg(args, int);
+    }
+    va_end(args);
+    return result;
+}
+
+int main() {
+    assert(add_nums(3, 10, 20, 12) == 42);
+    assert(add_nums(0) == 0);
+}
+</code></pre>
+<p>У <code>add_nums(3, 10, 20, 12)</code> один именованный параметр <code>count</code>. Тройка попала в него обычным способом. А как достать всё остальное?</p>
+<ol>
+<li><code>va_start(args, count)</code> готовит список к чтению. В C++20 передаём последним именованный параметр, за которым идёт <code>...</code>. Здесь это обычный <code>int</code>, делать его ссылкой нельзя.</li>
+<li>Первый <code>va_arg(args, int)</code> забирает <code>10</code> и продвигается дальше. Ещё два таких обращения дадут <code>20</code> и <code>12</code>.</li>
+<li>Закончили — <code>va_end(args)</code>.</li>
+</ol>
+<p>Откуда <code>va_arg</code> знает, какой у нас следующий тип? Мы сами его написали. А откуда взялось количество? Тоже сами передали. <code>add_nums(3, 10, 20)</code> попытается прочитать лишнее. <code>add_nums(1, 2.5)</code> попытается достать <code>int</code> там, где передан <code>double</code>. Оба вызова могут скомпилироваться, при выполнении получим UB.</p>
+<p>Через многоточие работают <strong>default argument promotions</strong>. Например, <code>float</code> передаётся как <code>double</code>, а <code>char</code> на обычной платформе как <code>int</code>. В <code>va_arg</code> указываем тип <strong>после</strong> этих преобразований. В <a href="./seminar_4.html#1-compose"><code>Compose</code></a> будем доставать сначала указатели на функции и только потом число.</p>
+<h2 id="неполные-типы"><a class="header" href="#неполные-типы">Неполные типы</a></h2>
+<p>Задача с лекции (<strong>1:29:05</strong>). В <code>box.hpp</code> у нас лежит описание здоровенной структуры, а в <code>box_processor.hpp</code> надо объявить всего одну функцию. Обязательно ли теперь всем, кто подключает второй заголовочник, тащить за собой ещё и первый?</p>
+<pre><code class="language-cpp">// box_processor.hpp
+#pragma once
+
+struct Box;              // forward declaration
+int process_box(Box b);
+</code></pre>
+<p>Мы объявили, что такой тип существует. Какие у него поля, сколько он весит и какое у него выравнивание, пока неизвестно. В этом месте <code>Box</code> — <strong>incomplete type</strong>. Объявить функцию даже с параметром по значению уже можно.</p>
+<pre><code class="language-cpp">// box.hpp
+#pragma once
+
+struct Box {
+    int width;
+    int height;
+};
+</code></pre>
+<pre><code class="language-cpp">// box_processor.cpp
+#include "box_processor.hpp"
+#include "box.hpp"
+
+int process_box(Box b) {
+    return b.width * b.height;
+}
+</code></pre>
+<p>В месте определения функции с параметром <code>Box</code> по значению тип уже должен быть полным. То же самое понадобится при вызове, когда передаём сам <code>Box</code>.</p>
+<p>А если у нас указатель? Именно из-за этого уточнили пример в <strong>1:34:11</strong>.</p>
+<pre><code class="language-cpp">struct Box;
+
+bool has_box(const Box* p) {
+    return p != nullptr;
+}
+</code></pre>
+<p>Так можно дать даже определение. Для сравнения с <code>nullptr</code> достаточно знать, что <code>p</code> — указатель. А вот для <code>p-&gt;width</code>, <code>sizeof(Box)</code> и даже <code>p + 1</code> уже придётся показать определение <code>Box</code>. В последнем случае надо знать, на сколько байт сдвигаться.</p>
+<h2 id="аргументы-по-умолчанию"><a class="header" href="#аргументы-по-умолчанию">Аргументы по умолчанию</a></h2>
+<pre><code class="language-cpp">int sum(int i, int j, int k = 1);
+int sum(int i, int j = 5, int k);
+int sum(int i = 1, int j, int k);
+
+int sum(int i, int j, int k) {
+    return i + j + k;
+}
+</code></pre>
+<p>Сколько тут функций и какую из них вызовет <code>sum()</code>? Это как раз спросили в аудитории (<strong>1:37:41</strong>). Функция одна. В каждой строчке мы дописывали информацию о том, что можно подставить в месте вызова.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Какие объявления уже видны в этой области</th><th>Самый короткий вызов</th><th>Что попадёт в функцию</th></tr>
+</thead>
+<tbody>
+<tr><td>Первое</td><td><code>sum(2, 3)</code></td><td><code>2, 3, 1</code></td></tr>
+<tr><td>Первое и второе</td><td><code>sum(2)</code></td><td><code>2, 5, 1</code></td></tr>
+<tr><td>Все три</td><td><code>sum()</code></td><td><code>1, 5, 1</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Значит, <code>sum()</code> вернёт <code>7</code>. Если поменять первые две строчки местами, уже на первой будет ошибка. Для <code>j</code> значение есть, а что делать с <code>k</code>, компилятор ещё не знает. Задать значение повторно тоже нельзя, даже если написать то же самое число. В обычном проекте удобнее указать <a href="https://eel.is/c++draft/dcl.fct.default">аргументы по умолчанию</a> один раз в заголовочнике.</p>
+<p>А что будет с указателем?</p>
+<pre><code class="language-cpp">int (*p)(int, int, int) = sum;
+// p();                // ошибка компиляции
+int result = p(1, 5, 1);
+</code></pre>
+<p>Указатель знает тип функции, но никакой информации о пятёрке и единицах в типе нет. И если написать <code>int next(); void f(int x = next());</code>, то <code>next()</code> вычислится при каждом вызове <code>f()</code>, в котором аргумент пропущен.</p>
+<h2 id="inline"><a class="header" href="#inline">inline</a></h2>
+<p>На <a href="./seminar_1.html#почему-не-спасёт-pragma-once">первом семинаре</a> положили тело обычной функции в заголовочник, включили его в два <code>.cpp</code> и получили проблему на линковке. Давайте вернёмся к этой задаче (<strong>1:39:21</strong>).</p>
+<pre><code class="language-cpp">// counter.hpp
+#pragma once
+
+inline int inc() {
+    static int i = 0;
+    return i++;
+}
+</code></pre>
+<p>Сколько определений попадёт в программу, если подключить этот файл из двух <code>.cpp</code>? После препроцессинга у каждой единицы трансляции (TU) будет своё определение. Заголовочник написали один раз, размножил его <code>#include</code>.</p>
+<p>Для <a href="https://eel.is/c++draft/dcl.inline"><code>inline</code>-функции</a> с внешним связыванием это допустимо при соблюдении <a href="https://eel.is/c++draft/basic.def.odr">ODR</a>. В частности, определения должны состоять из одной последовательности токенов, и имена внутри в общем случае должны обозначать одни и те же сущности. Определение должно быть доступно в каждой TU, где функцию вызываем. Два определения в одной TU <code>inline</code> не разрешает.</p>
+<p>Самое интересное, что у нас по-прежнему <strong>одна функция с одним адресом и одним локальным <code>static</code></strong>. Ровно это проверяли в <a href="./seminar_3.html#4-singleton"><code>singleton</code></a>.</p>
+<h3 id="что-видит-линкер"><a class="header" href="#что-видит-линкер">Что видит линкер?</a></h3>
+<pre><code class="language-cpp">// example.cpp
+inline int f(int i) { return i + 1; }
+int g(int i) { return f(i); }
+</code></pre>
+<pre><code class="language-bash">g++ -O0 -c example.cpp -o example.o
+readelf -Ws example.o
+</code></pre>
+<p>В примере на Linux со слайдов 36–38 получили такую картину. На macOS можно посмотреть символы через <code>nm -m example.o</code>, формат вывода будет другой.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Что написали для <code>f</code></th><th>Связывание имени</th><th>Bind в примере с ELF</th></tr>
+</thead>
+<tbody>
+<tr><td><code>inline int f(int)</code></td><td>Внешнее</td><td><code>WEAK</code></td></tr>
+<tr><td><code>static inline int f(int)</code></td><td>Внутреннее</td><td><code>LOCAL</code></td></tr>
+<tr><td><code>inline int f(int)</code> в безымянном namespace</td><td>Внутреннее</td><td><code>LOCAL</code></td></tr>
+<tr><td>Для сравнения, обычная <code>g</code></td><td>Внешнее</td><td><code>GLOBAL</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Слабые символы — один из механизмов реализации. Если в разных <code>.cpp</code> ухитриться дать <code>inline</code>-функции разные тела, линкер может и не поругаться. Законной программа от этого не станет. А при внутреннем связывании в каждой TU будет отдельная функция со своим локальным счётчиком.</p>
+<p>Обязаны ли при этом подставить тело <code>f</code> внутрь <code>g</code>? Нет. На <a href="./seminar_4.html#inline-и-inlining">семинаре</a> посмотрим, как вызов исчезает вообще без ключевого слова <code>inline</code>.</p>
+<h2 id="перегрузка"><a class="header" href="#перегрузка">Перегрузка</a></h2>
+<pre><code class="language-cpp">int sum(int x) { return x; }
+int sum(int x, int y) { return x + y; }
+</code></pre>
+<p>Это новый пример. Вызвали <code>sum(1)</code> — подошла первая. Вызвали <code>sum(1, 2)</code> — вторая. А если мы пока ничего не вызываем, просто хотим взять адрес <code>sum</code>?</p>
+<pre><code class="language-cpp">int (*one)(int) = sum;
+int (*two)(int, int) = &amp;sum;
+// auto unknown = &amp;sum;            // какой именно sum?
+auto known = static_cast&lt;int (*)(int)&gt;(&amp;sum);
+</code></pre>
+<p>Тип слева подсказал, какой адрес нужен. Такой контекст может появиться и при передаче перегруженного имени в другую функцию, и в <code>return</code>. А в <code>auto unknown = &amp;sum</code> мы сами попросили компилятор вывести тип из выражения справа. Без ожидаемого типа указателя он не может выбрать одну из двух перегрузок.</p>
+<h3 id="как-посмотреть-куда-попали"><a class="header" href="#как-посмотреть-куда-попали">Как посмотреть, куда попали?</a></h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+void fun()    { std::cout &lt;&lt; __func__ &lt;&lt; '\n'; }
+void fun(int) { std::cout &lt;&lt; __func__ &lt;&lt; '\n'; }
+
+int main() {
+    fun();
+    fun(1);
+}
+</code></pre>
+<p>Оба раза увидим <code>fun</code>. Стандартное предопределённое имя <code>__func__</code> даёт имя функции. Если в GCC или Clang заменить его на <code>__PRETTY_FUNCTION__</code>, увидим ещё и типы параметров, например <code>void fun()</code> и <code>void fun(int)</code>. Это уже расширение компилятора (<strong>1:36:14</strong>).</p>
+<h3 id="как-компилятор-выбирает-перегрузку"><a class="header" href="#как-компилятор-выбирает-перегрузку">Как компилятор выбирает перегрузку?</a></h3>
+<p>В конце лекции (<strong>1:44:43</strong>) успели набросать три этапа. Посмотрим на конкретном вызове.</p>
+<pre><code class="language-cpp">void f(int);        // 1
+void f(double);     // 2
+void f(int, int);   // 3
+void f(...);        // 4
+
+short s = 7;
+// вызываем f(s)
+</code></pre>
+<ol>
+<li><strong>Name lookup</strong>. Ищем, какие объявления <code>f</code> нам видны. Здесь нашли все четыре.</li>
+<li><strong>Viable functions</strong>. Проверяем число аргументов с учётом умолчаний и <code>...</code>, возможность привязать ссылки и неявно преобразовать каждый аргумент. Третья функция отпала, ей нужны два аргумента.</li>
+<li><strong>Best viable function</strong>. Для <code>short → int</code> достаточно integral promotion, <code>short → double</code> уже conversion. Преобразование через многоточие ещё хуже. Победила первая.</li>
+</ol>
+<p>Для простых примеров порядок от лучшего к худшему такой — точное совпадение, promotion, прочие стандартные преобразования, пользовательское преобразование, многоточие. Почему нельзя просто сложить стоимость всех преобразований?</p>
+<pre><code class="language-cpp">void g(int, double);   // A
+void g(double, int);   // B
+
+// g(1, 2);            // ambiguous
+// g(1, 2.0);          // A
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Для <code>g(1, 2)</code></th><th>Первый аргумент</th><th>Второй аргумент</th></tr>
+</thead>
+<tbody>
+<tr><td>A</td><td><code>int → int</code>, лучше</td><td><code>int → double</code></td></tr>
+<tr><td>B</td><td><code>int → double</code></td><td><code>int → int</code>, лучше</td></tr>
+</tbody>
+</table>
+</div>
+<p>Для <a href="https://eel.is/c++draft/over.match.best.general">сравнения по преобразованиям</a> одна функция должна быть <strong>не хуже по каждому аргументу</strong> и лучше хотя бы по одному. В первом вызове каждая где-то проиграла. Во втором у A оба совпадения точные. Для равных преобразований в языке есть дополнительные правила, в частности для шаблонов.</p>
+<p>А если добавить ко второй версии <code>sum</code> из начала раздела <code>int y = 0</code>? Вызов <code>sum(1)</code> станет неоднозначным. Обе функции подходят, обе принимают переданную единичку без преобразований. Бонуса за отсутствие параметров по умолчанию нет.</p>
+<h2 id="language-linkage"><a class="header" href="#language-linkage">Language linkage</a></h2>
+<p>На <strong>1:46:03</strong> договорились вернуться к последним слайдам позже. Из них нам уже сейчас пригодится одна вещь в четвёртой задаче семинара.</p>
+<pre><code class="language-cpp">extern "C" int g(int);
+int f(int);
+</code></pre>
+<p>Если на стороне C есть определение <code>int g(int)</code>, при компиляции C++ надо сообщить, как с ним связываться. По умолчанию у функций C++ на привычных нам платформах в имени символа закодированы в том числе типы параметров. У C свои правила. В примере на macOS у <code>g</code> из таблицы символов получится <code>_g</code>, а у <code>f</code> — <code>__Z1fi</code>. В Linux с тем же C++ ABI обычно увидим <code>g</code> и <code>_Z1fi</code>.</p>
+<p><a href="https://eel.is/c++draft/dcl.link"><code>extern "C"</code></a> задаёт языковое связывание. Тело функции, определённой в <code>.cpp</code> с таким объявлением, по-прежнему можно написать на C++. А как сделать общий заголовочник, который понимают оба компилятора, разберём на <a href="./seminar_4.html#4-c-from-cpp">примере с <code>sum.h</code></a>.</p>
+<p>Допустим, с именем разобрались, адрес нашли. Где к моменту вызова должны лежать аргументы? В каких регистрах искать результат? Кто восстанавливает стек? Это уже <strong>calling convention</strong>, ака соглашение о вызове. На <a href="./seminar_4.html#что-происходит-при-вызове">семинаре 4</a> посмотрим на конкретные инструкции.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="seminar_3.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="seminar_4.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="seminar_3.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="seminar_4.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

@@ -1,0 +1,570 @@
+<!DOCTYPE HTML>
+<html lang="ru" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Семинар 3. Ссылки, динамическая память и структуры - C++ Notes</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex-56b3a0f2.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-d6e0f6af.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">C++ Notes</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="семинар-3-ссылки-динамическая-память-и-структуры"><a class="header" href="#семинар-3-ссылки-динамическая-память-и-структуры">Семинар 3. Ссылки, динамическая память и структуры</a></h1>
+<p><a href="./lection_3.html">Лекция 3</a> · <a href="https://github.com/cpp-practice/moderncpp-course-2627-public">Репозиторий курса</a> · Вопросы по прошлой дорешке с <strong>1:56:06</strong>, новый материал с <strong>2:19:41</strong></p>
+<p><a href="#сколько-весит-ссылка">Сколько весит ссылка</a> · <a href="#как-передали-аргумент">Аргументы</a> · <a href="#как-поменять-сам-указатель">Указатель на указатель</a> · <a href="#addresssanitizer">Санитайзер</a> · <a href="#структуры">Структуры</a> · <a href="#дорешка-3">Дорешка 3</a></p>
+<h2 id="вопросы-по-второй-дорешке"><a class="header" href="#вопросы-по-второй-дорешке">Вопросы по второй дорешке</a></h2>
+<h3 id="обязательно-ли-было-знать-битовые-маски"><a class="header" href="#обязательно-ли-было-знать-битовые-маски">Обязательно ли было знать битовые маски?</a></h3>
+<p>В <a href="./seminar_2.html#2-array_utils"><code>countNumbers</code></a> нам на вход дали числа от 0 до 9. Надо посчитать, сколько разных цифр встретилось. Вопрос из зума (<strong>2:11:24</strong>). А если я завела массив из десяти элементов, поставила единички там, где встретилась соответствующая цифра, и в конце вызвала свою же <code>sum</code>?</p>
+<pre><code class="language-text">вход       7  2  7  0  2
+
+цифра      0  1  2  3  4  5  6  7  8  9
+встретили  1  0  1  0  0  0  0  1  0  0     сумма = 3
+</code></pre>
+<p>Вполне подходит. Второй раз встретили семёрку и ещё раз записали туда же единичку. От количества повторений ответ не меняется.</p>
+<p>Почему для этой задачи не очень хочется тащить <code>std::unordered_set&lt;int&gt;</code>? Мы уже знаем все возможные ключи. Для <code>seen[x]</code> достаточно от начала массива отступить на <code>x</code> элементов. В хеш-таблице придётся посчитать хеш, найти нужную корзину, разобраться с совпадениями. И всё это ради десяти вариантов, которые и так лежат подряд.</p>
+<p>Если хочется хранить ровно по биту на цифру, можно сделать так.</p>
+<pre><code class="language-cpp">#include &lt;bit&gt;
+#include &lt;cassert&gt;
+
+int main() {
+    int a[] = {7, 2, 7, 0, 2};
+    unsigned mask = 0;
+    for (int digit : a) {
+        mask |= 1u &lt;&lt; digit;
+    }
+    assert(std::popcount(mask) == 3);  // C++20
+}
+</code></pre>
+<p><code>1u &lt;&lt; 7</code> даёт число, у которого выставлен только бит номер 7. Побитовое ИЛИ с ним выставит этот бит в маске, а остальные оставит как были. Второй раз выставили бит — ничего не изменилось. Сдвиг здесь корректен, потому что по условию <code>digit</code> в пределах от 0 до 9.</p>
+<p>А если ключами будут произвольные 64-битные числа и встретятся всего три разных? Заводить массив под каждый возможный ключ уже совсем не хочется. Вот тут идея хранить только встретившиеся ключи нам пригодится.</p>
+<h3 id="зачем-считать-ступеньки-если-их-всего-двадцать"><a class="header" href="#зачем-считать-ступеньки-если-их-всего-двадцать">Зачем считать ступеньки, если их всего двадцать?</a></h3>
+<p>В записи с <strong>1:59:03</strong> обсудили <a href="./seminar_2.html#3-ladder-combinations"><code>ladder_combinations</code></a>. Выписать заранее 21 ответ и возвращать нужный по индексу можно было бы очень быстро. Только по условию хотим считать <strong>лениво</strong>.</p>
+<p>Удобно договориться, что <code>last</code> — номер последней посчитанной ступеньки, а <code>ways[0]</code> и <code>ways[1]</code> уже равны единице. Что помечаем <code>static</code>? И массив, и <code>last</code>. Если забыли про <code>last</code>, ответы между вызовами сохранились, но каждый раз будем их заново вычислять.</p>
+<h2 id="сколько-весит-ссылка"><a class="header" href="#сколько-весит-ссылка">Сколько весит ссылка?</a></h2>
+<p>На этот вопрос ушло минут пятнадцать семинара. Начнём с примера (<strong>2:20:09</strong>).</p>
+<pre><code class="language-cpp">int i = 3;
+int&amp; r = i;
+int* p = &amp;i;
+</code></pre>
+<p>Что выведет <code>sizeof(r)</code>? А если машина 64-битная? А если за ссылкой спрятан указатель?</p>
+<pre><code class="language-cpp">static_assert(sizeof(r) == sizeof(int));
+static_assert(sizeof(int&amp;) == sizeof(int));
+</code></pre>
+<p>Оба утверждения верны. <code>sizeof</code> здесь спрашивает про тип того, <strong>на что</strong> сослались. Из этого мы вообще не узнали, отвели ли где-нибудь место для самой ссылки. <a href="https://eel.is/c++draft/dcl.ref">Стандарт оставляет это реализации</a>.</p>
+<p>Давайте сделаем разницу чуть заметнее.</p>
+<pre><code class="language-cpp">struct Big {
+    int data[1024];
+};
+
+void change(Big&amp; b) {
+    b.data[0] = 42;
+}
+</code></pre>
+<p>При четырёхбайтовом <code>int</code> внутри <code>change</code> получим <code>sizeof(b) == 4096</code>. Перетащили ли при вызове функции четыре килобайта? Нет, работаем с исходным <code>Big</code>. В отдельно скомпилированную функцию удобно передать адрес. На привычной 64-битной машине для него хватит восьми байт. А если компилятор видит и место вызова, и тело <code>change</code>, то после оптимизации может остаться одна запись числа <code>42</code>.</p>
+<p>В записи с <strong>2:30:06</strong> предложили разнести код по разным единицам трансляции. Теперь один и тот же <code>change</code> может получать в разных вызовах разные <code>Big</code>. Идея «давайте при компиляции везде просто заменим имя <code>b</code> на имя переменной из <code>main</code>» тут уже плохо работает.</p>
+<h3 id="в-памяти-же-ещё-лежит-десятка"><a class="header" href="#в-памяти-же-ещё-лежит-десятка">В памяти же ещё лежит десятка</a></h3>
+<pre><code class="language-cpp">int&amp; bad() {
+    int n = 10;
+    return n;          // компилятор может предупредить
+}
+
+int&amp; good(int&amp; n) {
+    return n;
+}
+</code></pre>
+<p>В <code>bad</code> объект <code>n</code> уничтожается при выходе из функции. Обязана ли при этом память физически затереться? Нет. А сдвинется ли именно в этот момент указатель стека? Тоже не обязаны нам этого обещать (<strong>2:43:19</strong>). Для ошибки хватает того, что время жизни <code>n</code> закончилось. Разыменование сохранённого адреса или чтение через висячую ссылку даст UB.</p>
+<pre><code class="language-cpp">int x = 10;
+good(x) = 24;
+assert(x == 24);
+</code></pre>
+<p>Почему <code>good(x)</code> можно поставить слева от <code>=</code>? Получили ссылку на живой <code>x</code>. Внутри функции у него было другое имя, но сам объект там не создавался. С временным аргументом нужно быть осторожнее, вспоминаем <a href="./lection_3.html#пример-2-просто-прокинули-аргумент"><code>as_is</code></a>.</p>
+<h2 id="как-передали-аргумент"><a class="header" href="#как-передали-аргумент">Как передали аргумент?</a></h2>
+<p>Смотрим на <strong>объявление функции</strong>. По одной строчке <code>foo(i)</code> ответить нельзя. Пусть <code>int i = 42;</code>, а в каждой строке таблицы видна только одна версия <code>foo</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Объявление</th><th><code>foo(i)</code></th><th><code>foo(24)</code></th><th>Можно поменять исходный <code>i</code> через параметр?</th></tr>
+</thead>
+<tbody>
+<tr><td><code>void foo(int);</code></td><td>По значению</td><td>По значению</td><td>Нет</td></tr>
+<tr><td><code>void foo(int&amp;);</code></td><td>По ссылке</td><td>Ошибка компиляции</td><td>Да</td></tr>
+<tr><td><code>void foo(const int&amp;);</code></td><td>По константной ссылке</td><td>Ссылка на временный <code>int</code></td><td>Напрямую нельзя</td></tr>
+<tr><td><code>void foo(int*);</code></td><td>Нужен <code>foo(&amp;i)</code></td><td>Ошибка компиляции</td><td>Через <code>*p</code>, если передали <code>&amp;i</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>В <code>.adoc</code> у <code>void foo(int&amp;)</code> для первого вызова осталась подпись «по значению». Проверим, что происходит, на примере с <code>changeArg</code>.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+void changeArg(int&amp; a) {
+    a += 24;
+}
+
+int main() {
+    int i = 42;
+    changeArg(i);
+    assert(i == 66);
+    changeArg(++i);
+    assert(i == 91);
+    // changeArg(i++);    // ошибка компиляции
+}
+</code></pre>
+<p>Вопрос из аудитории (<strong>2:56:10</strong>). Почему <code>++i</code> подошёл, а <code>i++</code> нет? У встроенного префиксного инкремента результат обозначает сам <code>i</code> после увеличения. У постфиксного результат — старое значение. К такому временному результату <code>int&amp;</code> не привяжем. При передаче <code>const int&amp;</code> подошли бы оба выражения.</p>
+<p>У ссылки есть и вторая задача. Если хотим узнать длину уже существующей длинной строки, то ради <code>s.size()</code> копировать все символы не очень интересно. Можно принять <code>const std::string&amp; s</code>. Копировать маленький <code>int</code>, наоборот, вполне дёшево.</p>
+<h3 id="а-что-выведется-у-auto"><a class="header" href="#а-что-выведется-у-auto">А что выведется у auto?</a></h3>
+<p>В записи с <strong>3:00:56</strong> усложнили пример. Приняли параметр по ссылке, а потом внутри функции написали <code>auto</code>. Осталась ли ссылка?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+
+int main() {
+    int i = 24;
+    const int&amp; r = i;
+    auto r1 = r;
+    auto&amp; r2 = r;
+
+    static_assert(std::is_same_v&lt;decltype(r1), int&gt;);
+    static_assert(std::is_same_v&lt;decltype(r2), const int&amp;&gt;);
+
+    ++i;
+    assert(r1 == 24);
+    assert(r2 == 25);
+}
+</code></pre>
+<p>В <code>r1</code> скопировали значение. У этой переменной свой <code>int</code>, его можно менять. В <code>auto&amp; r2</code> попросили ссылку, и <code>auto</code> вывелся в <code>const int</code>. Отсюда и запрет на <code>++r2</code>.</p>
+<h3 id="а-как-передаётся-сам-указатель"><a class="header" href="#а-как-передаётся-сам-указатель">А как передаётся сам указатель?</a></h3>
+<pre><code class="language-cpp">void foo(int* p);
+
+int i = 42;
+int* p = &amp;i;
+foo(&amp;i);
+foo(p);
+// foo(new int{});
+</code></pre>
+<p>Во всех трёх случаях <strong>по значению передали адрес</strong>. Зачем закомментировали последнюю строчку, если она компилируется (<strong>3:07:48</strong>)? Мы не сохранили адрес у себя. Если <code>foo</code> только посмотрит на число и выйдет, почистить память уже не получится. Если же <code>foo</code> всегда вызывает <code>delete</code>, то что будет при первых двух вызовах? Мы передали адрес локального <code>i</code>.</p>
+<p>По типу <code>int*</code> не видно, кому поручили удалить объект. Об этом надо договориться. Если функция только пользуется объектом, владельца удобно оставить снаружи.</p>
+<h2 id="как-поменять-сам-указатель"><a class="header" href="#как-поменять-сам-указатель">Как поменять сам указатель?</a></h2>
+<p><a href="https://godbolt.org/z/vqa7znd3K">Заготовка из семинара</a> (<strong>3:08:53</strong>). Пусть хотим передвинуть <code>p</code> на следующий элемент массива. Специально берём массив из двух элементов, чтобы потом можно было прочитать второй.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+int* by_value(int* p) {
+    ++p;
+    return p;
+}
+
+void by_ref(int*&amp; p) {
+    ++p;
+}
+
+void by_ptr(int** pp) {
+    ++(*pp);
+}
+
+int main() {
+    int a[] = {42, 24};
+    int* p = a;
+
+    int* moved = by_value(p);
+    assert(moved == a + 1 &amp;&amp; p == a);
+
+    by_ref(p);
+    assert(p == a + 1 &amp;&amp; *p == 24);
+
+    p = a;
+    by_ptr(&amp;p);
+    assert(p == a + 1 &amp;&amp; *p == 24);
+}
+</code></pre>
+<pre><code class="language-text">pp ──→ p ──→ a[0]    a[1]
+       ↑
+       хотим поменять содержимое этой ячейки
+</code></pre>
+<p>В <code>by_value</code> сдвинули локальную копию. В <code>by_ref</code> завели ещё одно имя нашего <code>p</code>. В <code>by_ptr</code> получили адрес <code>p</code>, разыменовали один раз и добрались до нужной переменной.</p>
+<p>А если написать <code>++**pp</code>? Разыменовали второй раз, получили уже само число. Увеличили бы <code>42</code> до <code>43</code>, а адрес остался бы на месте. Через пару разделов в роли <code>p</code> будет указатель на голову списка.</p>
+<h2 id="addresssanitizer"><a class="header" href="#addresssanitizer">AddressSanitizer</a></h2>
+<p>«Проезд по памяти» из записи (<strong>3:10:19</strong>) можно устроить, например, если по привычке написать <code>&lt;=</code> вместо <code>&lt;</code>.</p>
+<pre><code class="language-cpp">// bounds.cpp — намеренная ошибка
+#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    std::size_t n = 3;
+    int* a = new int[n]{};
+    for (std::size_t i = 0; i &lt;= n; ++i) {
+        std::cout &lt;&lt; a[i] &lt;&lt; '\n';
+    }
+    delete[] a;
+}
+</code></pre>
+<pre><code class="language-bash">clang++ -std=c++20 -O0 -g -fsanitize=address -fno-omit-frame-pointer bounds.cpp -o bounds
+./bounds
+</code></pre>
+<p>При раздельной сборке флаг <code>-fsanitize=address</code> нужен и при компиляции, и при линковке. В большом выводе <a href="https://clang.llvm.org/docs/AddressSanitizer.html">AddressSanitizer</a> сначала ищем три вещи.</p>
+<ul>
+<li><code>heap-buffer-overflow</code>. Вылезли за выделенный участок.</li>
+<li><code>READ of size 4</code> на машине с четырёхбайтовым <code>int</code>. Попытались прочитать ещё одно число. Первая строка стека с нашим файлом подскажет, где.</li>
+<li><code>0 bytes after 12-byte region</code>. Было три элемента по четыре байта. Адрес попал ровно за последним. Ни одного байта зазор делать не пришлось, чтобы уже получить ошибку.</li>
+</ul>
+<p>Составить адрес <code>a + n</code> <a href="./lection_2.html#арифметика-указателей">можно</a>, читать <code>a[n]</code> нельзя. Если вместо выхода за границу полезли в уже удалённый узел, ищем <code>heap-use-after-free</code> и сразу три места — где выделили, где удалили и где снова обратились. Санитайзер проверяет те пути, по которым мы действительно прошли при запуске.</p>
+<h2 id="структуры"><a class="header" href="#структуры">Структуры</a></h2>
+<p>С <strong>3:12:41</strong> собираем несколько полей под одним именем. У каждого поля свой тип, в том числе другая структура.</p>
+<pre><code class="language-cpp">struct Simple {
+    int b;
+};
+
+struct Foo {
+    int a;
+    char* c;
+    Simple s;
+};
+
+Foo f{};
+f.a = 42;
+f.c = new char[3]{'o', 'k', '\0'};
+f.s.b = 24;
+
+Simple* p = &amp;f.s;
+p-&gt;b = 10;       // то же, что (*p).b = 10
+delete[] f.c;
+f.c = nullptr;
+</code></pre>
+<p>Скобки в <code>(*p).b</code> нужны, потому что у точки приоритет выше, чем у разыменования. И обязательно инициализируем <code>p</code>. Одна лишь строчка <code>Simple* p;</code> объекта <code>Simple</code> нам не создаст.</p>
+<p>Поле <code>s</code> лежит прямо внутри <code>f</code>. А что лежит в <code>c</code>? Только адрес первой буквы, сами три символа мы выделили отдельно. Если до удаления написать <code>Foo another = f;</code>, получим свою копию <code>s</code> и <strong>копию адреса</strong> в <code>another.c</code>. Дважды удалять массив от этого не надо.</p>
+<h3 id="почему-node-может-содержать-node"><a class="header" href="#почему-node-может-содержать-node">Почему Node может содержать Node*?</a></h3>
+<pre><code class="language-cpp">struct Node {
+    int value;
+    Node* next;
+};
+</code></pre>
+<p>Если бы внутри <code>Node</code> лежал ещё один <code>Node</code> целиком, пришлось бы внутрь него положить ещё один и так до бесконечности. Указатель занимает известное количество места, даже когда про поля <code>Node</code> ещё ничего не известно. Заодно <code>nullptr</code> обозначит конец списка.</p>
+<pre><code class="language-cpp">Node last{24, nullptr};
+Node first{42, &amp;last};
+Node* head = &amp;first;
+
+for (Node* cur = head; cur != nullptr; cur = cur-&gt;next) {
+    std::cout &lt;&lt; cur-&gt;value &lt;&lt; ' ';
+}
+</code></pre>
+<p>Выведется <code>42 24</code>. Зачем понадобился отдельный <code>cur</code>? Когда он дошёл до <code>nullptr</code>, в <code>head</code> всё ещё лежит адрес первой ноды. Обе ноды в этом примере локальные. Звать для них <code>delete</code> нельзя.</p>
+<h3 id="упражнение-на-sizeof"><a class="header" href="#упражнение-на-sizeof">Упражнение на sizeof</a></h3>
+<p>В записи (<strong>3:15:34</strong>) его пропустили. Давайте досчитаем. Здесь типы из отдельного примера на слайде, у <code>Node</code> добавился <code>timestamp</code>.</p>
+<pre><code class="language-cpp">struct Foo  { int i; };
+struct Bar  { int value; Foo foo;  std::size_t timestamp; };
+struct Baz  { int value; Foo* foo; std::size_t timestamp; };
+struct Node { int value; std::size_t timestamp; Node* next; };
+</code></pre>
+<p>Возьмём обычную 64-битную платформу, где размер и выравнивание <code>int</code> равны 4, а у указателей и <code>std::size_t</code> равны 8.</p>
+<pre><code class="language-text">Foo    [i    4]                                 4
+Bar    [value 4][foo 4][timestamp 8]           16
+Baz    [value 4][pad 4][foo       8][time 8]  24
+Node   [value 4][pad 4][timestamp 8][next 8]  24
+</code></pre>
+<p>Заменили <code>Foo</code> на указатель, а получили структуру на восемь байт больше. Четыре из них ушли на разницу размеров, ещё четыре — на <a href="./lection_6.html">padding</a>. Память под объект, на который будет указывать <code>foo</code>, в <code>sizeof(Baz)</code> вообще не входит.</p>
+<h2 id="дорешка-3"><a class="header" href="#дорешка-3">Дорешка 3</a></h2>
+<p>Четыре задачи по 0,75 балла. В конце записи (<strong>3:24:31</strong>) уточнили, что в этот раз всё ещё дописываем <code>Makefile</code>. Цели <code>smoke_task_1</code>, …, <code>smoke_task_4</code>. Про <a href="./seminar_2.html#makefile-что-пересоберётся">зависимости объектников</a> вспоминали с <strong>2:05:35</strong>. CMake появится на следующем семинаре.</p>
+<h3 id="1-concat"><a class="header" href="#1-concat">1. concat</a></h3>
+<pre><code class="language-cpp">const char* concat(const char a[], std::size_t a_size,
+                   const char b[], std::size_t b_size,
+                   std::size_t&amp; concat_size);
+</code></pre>
+<p>Зачем передали размеры, если можно позвать <code>strlen</code>? Посмотрим на пример из тестов.</p>
+<pre><code class="language-cpp">std::size_t n = 0;
+const char* s = concat("Hello, World!", 7, "Everyone!", 10, n);
+// n == 17
+delete[] s;
+</code></pre>
+<pre><code class="language-text">берём 7 байт   H e l l o , ␣
+берём 10 байт                E v e r y o n e ! \0
+</code></pre>
+<p>Из первого массива забрали только начало до <code>W</code>. Из второго взяли и завершающий ноль. Он попал в результат именно потому, что его посчитали в <code>b_size</code>. В другом тесте склеиваем вообще два участка с числами. Нулевые байты могут встретиться уже в первом числе.</p>
+<p>Выделяем новый массив под <code>a_size + b_size</code> <strong>байт</strong>, туда последовательно копируем оба участка. Размер отдаём через ссылку, адрес — через <code>return</code>. На выходе у нас <code>const char*</code>. Записывать через него нельзя, а освободить через <code>delete[]</code> можно.</p>
+<h3 id="2-int_vector"><a class="header" href="#2-int_vector">2. int_vector</a></h3>
+<pre><code class="language-cpp">struct IntVector {
+    int* data = nullptr;
+    std::size_t size = 0;
+    std::size_t capacity_ = 0;
+};
+
+void pushBack(IntVector&amp; v, int value);
+void popBack(IntVector&amp; v);
+void deallocate(IntVector&amp; v);
+</code></pre>
+<p>Прогоним руками. Точкой обозначим место, которое выделили, но к содержимому вектора уже или ещё не относим.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Действие</th><th><code>data</code></th><th style="text-align: right"><code>size</code></th><th style="text-align: right"><code>capacity_</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Создали</td><td><code>nullptr</code></td><td style="text-align: right">0</td><td style="text-align: right">0</td></tr>
+<tr><td><code>pushBack(v, 42)</code></td><td><code>[42]</code></td><td style="text-align: right">1</td><td style="text-align: right">1</td></tr>
+<tr><td><code>pushBack(v, 24)</code></td><td><code>[42, 24]</code></td><td style="text-align: right">2</td><td style="text-align: right">2</td></tr>
+<tr><td><code>pushBack(v, 66)</code></td><td><code>[42, 24, 66, .]</code></td><td style="text-align: right">3</td><td style="text-align: right">4</td></tr>
+<tr><td><code>popBack(v)</code></td><td><code>[42, 24, ., .]</code></td><td style="text-align: right">2</td><td style="text-align: right">4</td></tr>
+<tr><td><code>pushBack(v, 7)</code></td><td><code>[42, 24, 7, .]</code></td><td style="text-align: right">3</td><td style="text-align: right">4</td></tr>
+<tr><td><code>deallocate(v)</code></td><td><code>nullptr</code></td><td style="text-align: right">0</td><td style="text-align: right">0</td></tr>
+</tbody>
+</table>
+</div>
+<p>Что случится при самом первом <code>pushBack</code>, если всегда умножать <code>capacity_</code> на два? Ноль так и останется нулём. Начинаем с единицы. В дальнейшем, если <code>size == capacity_</code>, берём вдвое больше места, переносим туда <code>size</code> чисел и только после этого освобождаем старый массив. Если сразу перезаписать <code>v.data</code>, откуда будем копировать?</p>
+<p>У <code>popBack</code> для непустого вектора достаточно уменьшить <code>size</code>. Память возвращаем в <code>deallocate</code>. Для проверки полезно сделать <code>pushBack</code>, <code>popBack</code> и ещё раз <code>pushBack</code>. Адрес буфера при последнем добавлении не должен измениться.</p>
+<p>Сколько раз перекопируем элементы, если добавим по одному восемь чисел? На расширениях скопируем <code>1 + 2 + 4 = 7</code> чисел <strong>за все восемь добавлений</strong>. Если увеличивать ёмкость на единицу, скопируем <code>1 + 2 + ... + 7 = 28</code>. Вот откуда берётся амортизированное <code>O(1)</code> у добавления в конец при удвоении.</p>
+<h3 id="3-revert-и-cleanup"><a class="header" href="#3-revert-и-cleanup">3. revert и cleanup</a></h3>
+<p>В этой задаче у <code>Node</code> снова только <code>value</code> и <code>next</code>. Ноды созданы через <code>new</code>. На входе дан односвязный список, надо развернуть его <strong>без рекурсии</strong>.</p>
+<pre><code class="language-cpp">void revert(Node** head);
+void cleanup(Node* head);
+
+// Вызовы из условия
+// revert(&amp;head);
+// cleanup(head);
+</code></pre>
+<p>Почему две звёздочки? У вызывающего кода <code>head</code> имеет тип <code>Node*</code>. После разворота в этой переменной должен лежать адрес бывшего последнего узла. В <code>revert</code> передали <code>&amp;head</code>, поэтому новое значение надо записать в <code>*head</code>.</p>
+<p>Можно ли просто поменять местами значения <code>42</code> и <code>-1</code>? В тестах сохраняют адреса нод и потом проверяют, <strong>какая нода</strong> стала головой. Разворачиваем стрелочки.</p>
+<pre><code class="language-text">                  уже развернули       ещё не трогали
+в начале          ∅                    42 → 24 → -1 → ∅
+после шага 1      42 → ∅               24 → -1 → ∅
+после шага 2      24 → 42 → ∅          -1 → ∅
+после шага 3      -1 → 24 → 42 → ∅     ∅
+                  ↑                    ↑
+                 prev                 cur
+</code></pre>
+<p>Самый интересный момент — второй шаг. <code>cur</code> указывает на <code>24</code>, <code>prev</code> на <code>42</code>. Если сразу сделать <code>cur-&gt;next = prev</code>, как потом найти <code>-1</code>?</p>
+<pre><code class="language-cpp">Node* next = cur-&gt;next;  // запомнили -1
+cur-&gt;next = prev;        // 24 теперь указывает на 42
+prev = cur;              // новая голова готовой части
+cur = next;              // идём к -1
+</code></pre>
+<p>Начинаем с <code>prev == nullptr</code> и <code>cur == *head</code>. Повторяем шаг, пока есть <code>cur</code>. В конце в <code>prev</code> как раз лежит то, что надо записать вызывающему. Для пустого списка <code>head</code> в <code>revert(&amp;head)</code> снаружи равен <code>nullptr</code>, а <strong>адрес переменной</strong> с этим нулём вполне существует. Цикл выполнится ноль раз.</p>
+<p>В <code>cleanup</code> та же хитрость. Сначала сохранить <code>next</code>, потом удалить текущую ноду и перейти к сохранённой. Если написать <code>delete cur; cur = cur-&gt;next;</code>, получим use after free. При передаче <code>Node*</code> по значению переменная снаружи сама не обнулится. После очистки можно явно сделать <code>head = nullptr;</code>.</p>
+<h3 id="4-singleton"><a class="header" href="#4-singleton">4. singleton</a></h3>
+<p>Есть <code>inc_first()</code> из <code>first.cpp</code> и <code>inc_second()</code> из <code>second.cpp</code>. Обе зовут <code>inc()</code>. Хотим увидеть такую картину.</p>
+<pre><code class="language-text">вызов      inc_first()   inc_second()   inc_first()
+результат       0              1             2
+</code></pre>
+<p>Где держать счётчик, если дополнительного глобального имени создавать не хочется? Вспоминаем <a href="./lection_2.html#локальный-static">локальный static</a>. В <code>singleton.hpp</code> оставляем объявление <code>int inc();</code>, в <code>singleton.cpp</code> — определение. Внутри нужен один <code>static int counter = 0;</code>. Что написать в <code>return</code>, <code>++counter</code> или <code>counter++</code>? Первый ответ должен быть нулём, поэтому отдаём старое значение и увеличиваем счётчик.</p>
+<p>Зачем в тестах понадобились два разных <code>.cpp</code>? Если положить в заголовочник <code>static int inc()</code> с локальным счётчиком, у каждой единицы трансляции появится своя функция и свой счётчик. Получим <code>0, 0, 1</code>. Один файл такую ошибку не поймал бы.</p>
+<p>В начале <a href="./seminar_4.html#зачем-нам-были-нужны-firstcpp-и-secondcpp">семинара 4</a> к этому вопросу вернулись. Там же посмотрим, что изменится, если вместо <code>static</code> перед функцией написать <code>inline</code>.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="lection_3.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="lection_4.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="lection_3.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="lection_4.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

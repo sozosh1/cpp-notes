@@ -1,0 +1,640 @@
+<!DOCTYPE HTML>
+<html lang="ru" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Семинар 4. Функции, преобразования типов и представление данных - C++ Notes</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex-56b3a0f2.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-d6e0f6af.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">C++ Notes</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="семинар-4-функции-преобразования-типов-и-представление-данных"><a class="header" href="#семинар-4-функции-преобразования-типов-и-представление-данных">Семинар 4. Функции, преобразования типов и представление данных</a></h1>
+<p><a href="./lection_4.html">Лекция 4</a> · <a href="https://github.com/cpp-practice/moderncpp-course-2627-public">Репозиторий курса</a> · В записи с <strong>2:05:02</strong></p>
+<p><a href="#зачем-нам-были-нужны-firstcpp-и-secondcpp">Счётчик из дорешки 3</a> · <a href="#cmake-в-дорешках">CMake</a> · <a href="#подбрасываем-монетку">Указатели на функции</a> · <a href="#что-происходит-при-вызове">Ассемблер</a> · <a href="#число-42-и-его-байты">Касты</a> · <a href="#дорешка-4">Дорешка 4</a></p>
+<h2 id="зачем-нам-были-нужны-firstcpp-и-secondcpp"><a class="header" href="#зачем-нам-были-нужны-firstcpp-и-secondcpp">Зачем нам были нужны first.cpp и second.cpp?</a></h2>
+<p>В конце <a href="./seminar_3.html#4-singleton">третьей дорешки</a> было требование не загрязнять глобальное пространство имён. Как вообще можно было его нарушить (<strong>2:07:26</strong>)?</p>
+<pre><code class="language-cpp">// singleton.cpp
+int counter = 0;
+
+int inc() {
+    return counter++;
+}
+</code></pre>
+<p>Счётчик один, при вызовах из разных файлов получаем <code>0, 1, 2</code>. Тесты вполне могут пройти. Вот только теперь из другого <code>.cpp</code> можно написать <code>extern int counter;</code> и поменять счётчик, вообще не вызывая <code>inc</code>. Хотя нам снаружи достаточно знать про одну функцию.</p>
+<p>Перенесём счётчик внутрь.</p>
+<pre><code class="language-cpp">int inc() {
+    static int counter = 0;
+    return counter++;
+}
+</code></pre>
+<p>Время хранения осталось статическим, имя видно только внутри <code>inc</code>. Почему постфиксный инкремент? Первый раз надо вернуть <code>0</code>. В аудитории ещё предложили начать с <code>-1</code> и написать <code>return ++counter;</code>.</p>
+<p>И вот теперь эксперимент из двух файлов. Пусть в одном <code>inc_first</code> просто возвращает <code>inc()</code>, в другом так же устроена <code>inc_second</code>. Вызываем их по очереди, начиная с <code>inc_first</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Где определили <code>inc</code> с локальным <code>static</code></th><th>Что получим за четыре вызова</th></tr>
+</thead>
+<tbody>
+<tr><td>В одном <code>singleton.cpp</code>, объявление в <code>.hpp</code></td><td><code>0 1 2 3</code></td></tr>
+<tr><td>В заголовочнике, написали <code>inline int inc()</code></td><td><code>0 1 2 3</code></td></tr>
+<tr><td>В заголовочнике, написали <code>static int inc()</code></td><td><code>0 0 1 1</code></td></tr>
+<tr><td>Обычное определение в заголовочнике без <code>inline</code></td><td>Нарушение ODR, обычно ошибка линковки</td></tr>
+</tbody>
+</table>
+</div>
+<p>Два разных <code>static</code>. У локальной переменной внутри функции задаём время хранения. Перед свободной функцией на уровне файла даём имени внутреннее связывание. Вот зачем понадобились две обёртки, хотя по отдельности они ничего полезного не делают (<strong>2:09:41</strong>).</p>
+<h2 id="cmake-в-дорешках"><a class="header" href="#cmake-в-дорешках">CMake в дорешках</a></h2>
+<p>Раньше сами расписывали, из чего собирать каждый объектник и что с чем линковать. В четвёртой дорешке для первых трёх задач есть <code>CMakeLists.txt</code> (<strong>2:11:14</strong>). Например, для композиции функций в нём есть такой таргет.</p>
+<pre><code class="language-cmake">add_executable(compose_test
+    src/task_1/composition.cpp
+    src/task_1/test.cpp
+)
+</code></pre>
+<p>Кто в итоге соберёт исполняемый файл? Разложим по шагам вариант с семинара.</p>
+<pre><code class="language-text">CMakeLists.txt  →  CMake  →  Makefile  →  make  →  компилятор и линкер  →  compose_test
+</code></pre>
+<p><code>cmake .</code> из <code>.adoc</code> положит сгенерированные файлы в текущую директорию. Давайте для удобства уберём их в отдельную папку <code>build</code>. Запускаем из корня дорешки. Если в заготовке нужный <code>add_executable</code> закомментирован, сначала раскомментируем его.</p>
+<pre><code class="language-bash">cmake -S . -B build -G "Unix Makefiles"
+cmake --build build --target compose_test
+./build/compose_test
+</code></pre>
+<ul>
+<li><code>-S .</code> — где искать исходный проект с <code>CMakeLists.txt</code>.</li>
+<li><code>-B build</code> — куда сложить результат конфигурации и сборки.</li>
+<li><code>-G "Unix Makefiles"</code> — явно выбрали генератор. С ним вторую команду можно записать как <code>make -C build compose_test</code>. Бывают и другие генераторы, например Ninja.</li>
+<li><code>--target</code> — что именно собрать. В заготовке ещё есть <code>combine_test</code> и <code>read_write_test</code>.</li>
+</ul>
+<p>В IDE за кнопкой сборки примерно те же действия. Если хочется увидеть конкретные команды, добавляем <code>--verbose</code> к <a href="https://cmake.org/cmake/help/latest/manual/cmake.1.html"><code>cmake --build</code></a>. Поправили <code>.cpp</code>, ещё раз собираем цель. Править руками сгенерированный <code>Makefile</code> бессмысленно, при следующей генерации изменения потеряются. А вот в <a href="#4-c-from-cpp">четвёртой задаче</a> свой <code>Makefile</code> всё ещё понадобится.</p>
+<h2 id="подбрасываем-монетку"><a class="header" href="#подбрасываем-монетку">Подбрасываем монетку</a></h2>
+<p>В <code>.adoc</code> сначала идут касты. На семинаре поменяли блоки местами, пока ещё помнили, что такое <a href="./lection_4.html#тип-функции">тип функции</a>.</p>
+<pre><code class="language-cpp">int foo(float);
+
+int (*ptr)(float) = foo;
+using F = int(float);
+F* another = &amp;foo;
+</code></pre>
+<p>В <code>ptr</code> и <code>another</code> лежит одно и то же. Можно ли решить, <strong>какую</strong> функцию будем вызывать, уже во время исполнения программы? <a href="https://godbolt.org/z/vcnGraqov">Пример из записи</a> с <strong>2:19:20</strong>. Для начала передадим результат броска монетки явно, чтобы проверить оба варианта.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+int foo(int a, int b) { return a + b + 42; }
+int bar(int a, int b) { return a + b - 42; }
+
+int baz(bool heads, int i) {
+    return (heads ? foo : bar)(i, 100);
+}
+
+int main() {
+    assert(baz(true, 12) == 154);
+    assert(baz(false, 12) == 70);
+}
+</code></pre>
+<p>Почему после закрывающей скобки сразу открывающая? Выражение <code>heads ? foo : bar</code> выбрало одну из двух функций. А <code>(i, 100)</code> уже вызывает выбранную. Можем разрезать на две строчки.</p>
+<pre><code class="language-cpp">using Op = int (*)(int, int);
+Op op = heads ? &amp;foo : &amp;bar;
+return op(i, 100);
+</code></pre>
+<p>На этапе компиляции может быть неизвестно, <strong>куда</strong> передать управление. Но уже известно, <strong>как</strong> вызвать функцию. Надо подготовить два <code>int</code> и забрать один <code>int</code> в качестве результата.</p>
+<h3 id="а-если-поменять-тип-одного-аргумента"><a class="header" href="#а-если-поменять-тип-одного-аргумента">А если поменять тип одного аргумента?</a></h3>
+<pre><code class="language-cpp">int wide(int, long long);
+int narrow(int, int);
+
+// auto op = heads ? &amp;wide : &amp;narrow;    // ошибка компиляции
+</code></pre>
+<p>Странно. Вызвать <code>wide(i, 100)</code> можно. Вызвать <code>narrow(i, 100)</code> тоже можно. Почему нельзя выбрать между ними? Пока разбираем <code>?:</code>, до сотки вообще не дошли. Для двух разных типов указателей на функции здесь нет подходящего общего типа.</p>
+<p>В записи (<strong>2:24:55</strong>) попробовали привести указатель явно.</p>
+<pre><code class="language-cpp">using Wide = int (*)(int, long long);
+Wide p = reinterpret_cast&lt;Wide&gt;(&amp;narrow);
+// p(12, 100);     // UB
+</code></pre>
+<p>Само <a href="https://eel.is/c++draft/expr.reinterpret.cast">преобразование указателя</a> компилятор может принять. Никакой промежуточной функции, которая превратит <code>long long</code> в <code>int</code>, от этого не появилось. <a href="https://eel.is/c++draft/expr.call">Вызывать через несовместимый тип нельзя</a>.</p>
+<p>Почему на сотке могло «сработать» (<strong>2:37:40</strong>)? Если вызывающий код положил число в 64-битный регистр, а вызванная функция посмотрела только на младшие 32 бита, там тоже окажется сотка. У числа <code>(1LL &lt;&lt; 32) + 100</code> младшие 32 бита всё ещё такие же. Это объяснение наблюдения на конкретной машине, предсказывать результат программы с UB по нему нельзя.</p>
+<p>А вот совершенно обычный способ оставить две разные функции и передать им сотку.</p>
+<pre><code class="language-cpp">return heads ? wide(i, 100) : narrow(i, 100);
+</code></pre>
+<p>Теперь в каждой ветке свой вызов. Компилятор знает настоящий тип каждой функции и может выполнить нужное преобразование. Вычислится только одна ветка.</p>
+<h2 id="что-происходит-при-вызове"><a class="header" href="#что-происходит-при-вызове">Что происходит при вызове</a></h2>
+<p><a href="https://godbolt.org/z/77bfqafMs">Пример в Godbolt</a> (<strong>2:44:18</strong>). На семинаре результат складывали в локальную переменную и больше не использовали. Для эксперимента вернём его из <code>bar</code>, иначе оптимизатору можно будет вообще всё выкинуть.</p>
+<pre><code class="language-cpp">// call.cpp
+int foo(int a, int b) {
+    return a + b + 42;
+}
+
+int bar() {
+    int result = foo(24, 33);
+    return result;
+}
+</code></pre>
+<p>Посмотрим на x86-64 под Linux, как в примере с регистрами <code>edi</code> и <code>esi</code>. Тут нет заголовочников, поэтому можно попросить Clang выдать ассемблер для этой архитектуры даже с другой машины.</p>
+<pre><code class="language-bash">clang++ -std=c++20 -target x86_64-unknown-linux-gnu -O0 -S -masm=intel call.cpp -o -
+</code></pre>
+<p>Кусок из <code>bar</code>. Она в этом месте <strong>caller</strong>, вызывающая сторона.</p>
+<pre><code class="language-asm">mov  edi, 24
+mov  esi, 33
+call _Z3fooii
+mov  dword ptr [rbp - 4], eax
+mov  eax, dword ptr [rbp - 4]
+</code></pre>
+<p>А это из <code>foo</code>, она здесь <strong>callee</strong>.</p>
+<pre><code class="language-asm">mov  dword ptr [rbp - 4], edi
+mov  dword ptr [rbp - 8], esi
+mov  eax, dword ptr [rbp - 4]
+add  eax, dword ptr [rbp - 8]
+add  eax, 42
+</code></pre>
+<p>Что из этого относится к нашему <code>a + b + 42</code>? Два <code>add</code>. До них аргументы приехали в регистрах, переложили их в память на стеке, потом оттуда же прочитали. По возвращении из <code>foo</code> забрали результат из <code>eax</code>, записали в локальную переменную и снова прочитали. У <code>foo</code> и <code>bar</code> свои стековые кадры, одинаковое смещение <code>[rbp - 4]</code> здесь не означает одну и ту же ячейку.</p>
+<p>В примере с монеткой (<strong>2:32:18</strong>) встретился ещё и <code>call rdx</code>. Это косвенный вызов. Адрес лежит в регистре, туда могли положить адрес любой из двух функций.</p>
+<p>Почему на моём компьютере вообще нет <code>edi</code>? Если собрать этот же <code>call.cpp</code> на Mac с Apple Silicon без указания <code>-target</code> и <code>-masm=intel</code>, получим другой ассемблер.</p>
+<pre><code class="language-asm">mov  w0, #24
+mov  w1, #33
+bl   __Z3fooii
+</code></pre>
+<p>Тут два <code>int</code> приехали через <code>w0</code> и <code>w1</code>, за результатом идём в <code>w0</code>. Как передавать аргументы, большие структуры, где забирать результат, какие регистры сохранять — это часть соглашения о вызове. Можно <a href="https://godbolt.org/z/dKvdfGT5q">попробовать <code>__regcall</code> в Godbolt</a>, это <a href="https://clang.llvm.org/docs/AttributeReference.html#regcall">расширение Clang</a>.</p>
+<h2 id="inline-и-inlining"><a class="header" href="#inline-и-inlining">inline и inlining</a></h2>
+<p>Заменим <code>-O0</code> на <code>-O2</code> в команде выше. От тела <code>bar</code> в этом примере осталось следующее.</p>
+<pre><code class="language-asm">mov eax, 99
+ret
+</code></pre>
+<p>Куда делся <code>call</code>? Компилятор увидел тело <code>foo</code>, подставил вычисление в место вызова и смог сразу получить <code>24 + 33 + 42</code>. Такую подстановку называют <strong>inlining</strong>. Вычислить получившееся константное выражение — ещё одна оптимизация. В тексте <code>call.cpp</code> слова <code>inline</code> нигде не было.</p>
+<p>В обратную сторону тоже работает. Можно написать <code>inline</code>, собрать с <code>-O0</code> и увидеть настоящий вызов. Для <a href="#зачем-нам-были-нужны-firstcpp-и-secondcpp">задачи со счётчиком</a> нас интересовало, сколько определений функции можно положить в разные единицы трансляции. Для оптимизатора интересно, видит ли он тело и выгодно ли его подставлять. У большой функции, которую вызывают из десятков мест, от такой подстановки может сильно вырасти машинный код.</p>
+<h3 id="а-что-такое-функтор"><a class="header" href="#а-что-такое-функтор">А что такое функтор?</a></h3>
+<p>Вопрос с <strong>3:02:21</strong>. Давайте заведём объект, который можно позвать как функцию.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;functional&gt;
+
+struct Add {
+    int shift;
+
+    int operator()(int x) const {
+        return x + shift;
+    }
+};
+
+int twice(int x) { return 2 * x; }
+
+int main() {
+    Add add10{10};
+    assert(add10(3) == 13);
+
+    std::function&lt;int(int)&gt; f = twice;
+    assert(f(3) == 6);
+    f = add10;
+    assert(f(3) == 13);
+    f = [k = 5](int x) { return x * k; };
+    assert(f(3) == 15);
+}
+</code></pre>
+<p><code>add10(3)</code> — вызов <code>add10.operator()(3)</code>. Внутри объекта кроме поведения есть ещё и данные, наша десятка. Одного адреса свободной функции, чтобы запомнить эту десятку, уже мало.</p>
+<p><a href="https://godbolt.org/z/EEPKojaGG"><code>std::function</code> из семинара</a> позволяет хранить разные вызываемые объекты за одним интерфейсом. В угловых скобках написали <strong>тип функции</strong> <code>int(int)</code>. Реальный тип того, что хранится внутри, может меняться. За универсальность возможны дополнительные расходы на косвенный вызов, копирование и выделение памяти.</p>
+<h2 id="число-42-и-его-байты"><a class="header" href="#число-42-и-его-байты">Число 42 и его байты</a></h2>
+<p>Вернёмся к <a href="./lection_2.html#как-записать-45-во-float">представлению float</a>. В записи с <strong>3:03:24</strong> взяли одно и то же число в двух типах.</p>
+<pre><code class="language-cpp">float f = 42.0f;
+int i = static_cast&lt;int&gt;(f);
+// int j = reinterpret_cast&lt;int&gt;(f);  // ошибка компиляции
+</code></pre>
+<p>Если просто вывести <code>f</code> и <code>i</code>, получим два раза <code>42</code>. Что именно сделал <a href="https://godbolt.org/z/TTG3xEcr8"><code>static_cast</code></a>? Взял <strong>числовое значение</strong> и преобразовал его к целому типу. При <code>42.75f</code> получили бы <code>42</code>, при <code>-42.75f</code> получили бы <code>-42</code>. Дробная часть отбрасывается. Если целая часть не помещается в целевой тип, будет UB. Наличие явного каста нас от этого не спасает.</p>
+<h3 id="зачем-тогда-const_cast"><a class="header" href="#зачем-тогда-const_cast">Зачем тогда const_cast?</a></h3>
+<pre><code class="language-cpp">int x = 10;
+const int* view = &amp;x;
+int* p = const_cast&lt;int*&gt;(view);
+*p = 42;                         // OK, сам x изначально изменяемый
+
+const int y = 10;
+int* q = const_cast&lt;int*&gt;(&amp;y);
+// *q = 42;                      // UB
+</code></pre>
+<p>В обоих случаях можем снять <code>const</code> с типа, через который обращаемся к объекту. Но сам <code>y</code> от этого изменяемым не стал. Если функция обещает принимать <code>const int*</code> и тут же снимает <code>const</code>, как ей отличить первый вызов от второго? Обычно проще сразу честно попросить указатель на изменяемый объект (<strong>3:11:00</strong>).</p>
+<p>При записи <code>(int*)view</code> сишным кастом не так понятно, что мы сейчас сделали. Именованные касты заодно позволяют компилятору поймать ошибку, если мы хотели только одно конкретное преобразование.</p>
+<h3 id="как-посмотреть-object-representation"><a class="header" href="#как-посмотреть-object-representation">Как посмотреть object representation?</a></h3>
+<p>Вопрос с <strong>3:17:29</strong>. Хотим увидеть все байты, которыми представлено число. Вот <a href="https://godbolt.org/z/f4Mzzdan1">вариант с указателями из семинара</a>. Для эксперимента скопируем байты в настоящий массив <code>unsigned char</code> и пройдёмся по нему.</p>
+<pre><code class="language-cpp">#include &lt;cstring&gt;
+#include &lt;iomanip&gt;
+#include &lt;iostream&gt;
+
+void dump(const void* src, std::size_t n) {
+    unsigned char bytes[4]{};
+    if (n != sizeof(bytes)) {
+        return;
+    }
+    std::memcpy(bytes, src, n);
+    for (unsigned char byte : bytes) {
+        std::cout &lt;&lt; std::hex &lt;&lt; std::setw(2) &lt;&lt; std::setfill('0')
+                  &lt;&lt; static_cast&lt;unsigned&gt;(byte) &lt;&lt; ' ';
+    }
+    std::cout &lt;&lt; std::dec &lt;&lt; '\n';
+}
+
+int main() {
+    float f = 42.0f;
+    int i = static_cast&lt;int&gt;(f);
+    static_assert(sizeof(f) == 4 &amp;&amp; sizeof(i) == 4);
+    dump(&amp;f, sizeof(f));
+    dump(&amp;i, sizeof(i));
+}
+</code></pre>
+<p>На машине с IEEE 754 binary32, восьмибитным байтом и порядком байтов little-endian увидим то же, что в записи с <strong>3:20:23</strong>.</p>
+<pre><code class="language-text">00 00 28 42
+2a 00 00 00
+</code></pre>
+<p><code>0x2a</code> — это <code>2 * 16 + 10 == 42</code>. А что за <code>28 42</code> в первой строке? Младший байт лежит по меньшему адресу. Если записать старшие разряды слева, получим <code>0x42280000</code>.</p>
+<pre><code class="language-text">42 = 101010₂ = 1.01010₂ × 2⁵
+
+знак   порядок (5 + 127)   дробная часть
+  0         10000100        01010000000000000000000
+</code></pre>
+<p>У числа <code>42</code> в типе <code>float</code> своя раскладка битов. Как удачно получилось, что старший байт в шестнадцатеричной записи тоже выглядит как «42». Почему в цикле привели <code>byte</code> к <code>unsigned</code>? Иначе <code>std::cout</code> попытался бы напечатать символ.</p>
+<h3 id="strict-aliasing"><a class="header" href="#strict-aliasing">strict aliasing</a></h3>
+<p>Как поступить, если хотим увидеть <code>0x42280000</code> целиком?</p>
+<pre><code class="language-cpp">float f = 42.0f;
+// int i = reinterpret_cast&lt;int&gt;(f);        // не компилируется
+// int j = *reinterpret_cast&lt;int*&gt;(&amp;f);     // компилируется, чтение даёт UB
+</code></pre>
+<p>В первой строке с кастом пытаемся сделать числовое преобразование оператором, который такого преобразования не умеет. Во второй преобразовали <strong>указатель</strong>. По этому адресу по-прежнему живёт <code>float</code>. То, что <code>sizeof(int) == sizeof(float)</code>, не даёт разрешения читать его как <code>int</code>.</p>
+<p>В конце записи спросили, где в стандарте сделано исключение для <code>unsigned char</code> (<strong>3:22:55</strong>). Вот <a href="https://eel.is/c++draft/basic.lval">правило type-accessibility</a>. Для доступа к представлению объекта там отдельно перечислены <code>char</code>, <code>unsigned char</code> и <code>std::byte</code>. У <code>signed char</code> такого общего разрешения в C++ нет.</p>
+<p>Дальше — дополнение из <code>.adoc</code>, на паре подробный разбор оптимизаций отложили.</p>
+<pre><code class="language-cpp">int same(int* a, int* b) {
+    *a = 1;
+    *b = 2;
+    return *a;
+}
+
+int different(int* a, float* b) {
+    *a = 1;
+    *b = 2.0f;
+    return *a;
+}
+</code></pre>
+<p>Может ли компилятор заменить <code>return *a</code> на <code>return 1</code>? У <code>same</code> есть совершенно легальный вызов <code>same(&amp;x, &amp;x)</code>. Вторая запись изменила тот же <code>x</code>, возвращать надо <code>2</code>. Это и есть aliasing, когда к одному объекту приходим разными путями.</p>
+<p>У <code>different</code> в таком примере компилятор может исходить из того, что запись во <code>float</code> не изменила значение живого <code>int</code>. Попытка подсунуть ему один и тот же <code>int</code> через <code>reinterpret_cast&lt;float*&gt;</code> нарушит правила доступа. Полезно сравнить код с <code>-O0</code> и <code>-O2</code>. В семинаре есть <a href="https://godbolt.org/z/qov8v8WYM">пример со степенью</a> и <a href="https://godbolt.org/z/63MvfPY69">пример с нарушением правила</a>.</p>
+<h3 id="memcpy-и-bit_cast"><a class="header" href="#memcpy-и-bit_cast">memcpy и bit_cast</a></h3>
+<pre><code class="language-cpp">#include &lt;bit&gt;
+#include &lt;cassert&gt;
+#include &lt;cstdint&gt;
+#include &lt;cstring&gt;
+#include &lt;limits&gt;
+
+int main() {
+    static_assert(sizeof(float) == sizeof(std::uint32_t));
+    static_assert(std::numeric_limits&lt;float&gt;::is_iec559);
+
+    float f = 42.0f;
+    std::uint32_t bits{};
+    std::memcpy(&amp;bits, &amp;f, sizeof(bits));
+
+    auto same_bits = std::bit_cast&lt;std::uint32_t&gt;(f);
+    assert(bits == same_bits);
+    assert(std::bit_cast&lt;float&gt;(same_bits) == 42.0f);
+}
+</code></pre>
+<p>В первом случае у нас есть два отдельных объекта, байты одного скопировали в другой. Во втором <a href="https://en.cppreference.com/w/cpp/numeric/bit_cast.html"><code>std::bit_cast</code></a> вернул нам новое значение. Это библиотечная функция из <code>&lt;bit&gt;</code>, появилась в C++20. Для неё размеры типов должны совпадать, оба типа должны быть trivially copyable. Ещё надо учитывать, что произвольный набор битов не обязан задавать допустимое значение нужного типа. <a href="https://godbolt.org/z/zzYbM5n4c">Попробовать в Godbolt</a>.</p>
+<p>Сравним результаты на нашей машине.</p>
+<pre><code class="language-text">static_cast&lt;std::uint32_t&gt;(42.0f)  →  0x0000002a  →          42
+std::bit_cast&lt;std::uint32_t&gt;(42.0f) →  0x42280000  →  1109917696
+</code></pre>
+<h3 id="куда-попадёт-padding"><a class="header" href="#куда-попадёт-padding">Куда попадёт padding?</a></h3>
+<p><a href="https://godbolt.org/z/jWKjGPj57">Упражнение из семинара</a>. При четырёхбайтовом <code>int</code> и восьмибайтовом <code>long long</code> с выравниванием 8 получим такую картину.</p>
+<pre><code class="language-cpp">struct Foo {
+    int a;
+    long long b;
+    long long c;
+};
+
+struct FooBuf {
+    unsigned char first[sizeof(long long)];
+    long long ll[2];
+};
+</code></pre>
+<pre><code class="language-text">смещение    0       4       8              16             24
+Foo         [   a   |  pad  |       b       |       c       ]
+FooBuf      [     first     |     ll[0]     |     ll[1]     ]
+</code></pre>
+<p>Пусть у нас есть <code>Foo f{42, 24, 66};</code>. При такой раскладке полей после <code>auto buf = std::bit_cast&lt;FooBuf&gt;(f);</code> получим <code>buf.ll[0] == 24</code> и <code>buf.ll[1] == 66</code>. Что будет, если заменить <code>first</code> на ещё один <code>long long</code>? В его значение попадут четыре байта из промежутка между полями. В C++20 такое преобразование приводит к неопределённому поведению.</p>
+<p>Поэтому для первых восьми байтов здесь взяли массив <code>unsigned char</code> (в исходном примере был <code>char</code>). Байты паддинга нельзя считать нулями. Если нужно просто сохранить представление объекта и потом восстановить его, можно скопировать все байты в массив и обратно по <a href="https://eel.is/c++draft/basic.types.general">правилам для trivially copyable типов</a>.</p>
+<p>По той же причине два объекта с одинаковыми значениями всех полей могут отличаться при сравнении через <code>memcmp</code>. Если хочется понять, откуда взялся зазор, смотрим <a href="./lection_6.html">лекцию 6</a>.</p>
+<h2 id="дорешка-4"><a class="header" href="#дорешка-4">Дорешка 4</a></h2>
+<p>Четыре задачи по 0,75 балла. В конце записи с <strong>3:23:48</strong> задачи оставили на самостоятельную работу. Разберём, что именно проверяют примеры.</p>
+<h3 id="1-compose"><a class="header" href="#1-compose">1. Compose</a></h3>
+<pre><code class="language-cpp">using FuncT = double (*)(double);
+double Compose(std::size_t n, ...);
+</code></pre>
+<p>Передаём <code>n</code> функций, а в самом конце одно число. Что сделаем первым, возведём число в квадрат или прибавим к нему десятку? Поменяем функции местами и сравним результаты.</p>
+<pre><code class="language-cpp">double sqr(double x) { return x * x; }
+double inc10(double x) { return x + 10; }
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Вызов</th><th>Раскроем скобки</th><th style="text-align: right">Результат</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Compose(0, 2.0)</code></td><td><code>2.0</code></td><td style="text-align: right">2</td></tr>
+<tr><td><code>Compose(1, sqr, 2.0)</code></td><td><code>sqr(2.0)</code></td><td style="text-align: right">4</td></tr>
+<tr><td><code>Compose(2, sqr, inc10, 0.0)</code></td><td><code>sqr(inc10(0.0))</code></td><td style="text-align: right">100</td></tr>
+<tr><td><code>Compose(2, inc10, sqr, 0.0)</code></td><td><code>inc10(sqr(0.0))</code></td><td style="text-align: right">10</td></tr>
+</tbody>
+</table>
+</div>
+<p>Через <a href="./lection_4.html#многоточие-в-списке-параметров"><code>va_arg</code></a> читаем слева направо. Выполнять функции нужно <strong>справа налево</strong>. Поэтому удобно сначала сохранить <code>n</code> указателей типа <code>FuncT</code>, затем прочитать <code>double</code>, закончить работу с <code>va_list</code> и пройти по функциям в обратном порядке. Если <code>n == 0</code>, число всё равно есть.</p>
+<p>А почему в тесте <code>0.0</code>? Если написать <code>0</code> в <code>...</code>, передадим <code>int</code>, а доставать будем <code>double</code>. Такое несовпадение типов даёт UB. Ещё одна тонкость с перегруженными именами. У <code>...</code> нет ожидаемого типа <code>FuncT</code>, поэтому для <code>std::cos</code> можно заранее выбрать перегрузку через <code>static_cast&lt;FuncT&gt;(std::cos)</code>.</p>
+<h3 id="2-combine"><a class="header" href="#2-combine">2. Combine</a></h3>
+<p>В условии написано «вектор», в тестах передают начало массива <code>double</code> и количество элементов. Ещё есть две операции. Назовём их <code>mult</code> и <code>plus</code>.</p>
+<pre><code class="language-text">[1, 2, 3, 4]     plus(mult(1, 2), mult(3, 4))   → 14
+[1, 2, 3]        plus(mult(1, 2), 3)            →  5
+[1]              1                              →  1
+[]                                              →  0
+</code></pre>
+<p>Зачем передали функции, если можно написать <code>*</code> и <code>+</code>? В тестах вместо <code>mult</code> могут передать сложение. А вместо <code>plus</code> есть ещё более интересный вариант.</p>
+<pre><code class="language-cpp">auto plus_with_shift = [](double a, double b) {
+    return a + b + 1;
+};
+</code></pre>
+<p>Попробуем привычно завести <code>double result = 0;</code> и приплюсовывать всё к нему. На входе всего одно число <code>1</code>. Должны вернуть <code>1</code>. Если вызвали <code>plus_with_shift(0, 1)</code>, уже получили <code>2</code>. Даже на таком коротком примере поймали <strong>лишний вызов</strong>. Для непустого входа начальное значение можно взять из первой готовой пары или из единственного элемента.</p>
+<h3 id="3-readwrite"><a class="header" href="#3-readwrite">3. Read/Write</a></h3>
+<p>Есть участок памяти и две позиции. Одна показывает, куда дальше писать, вторая — откуда читать. В тесте последовательно кладём <code>int</code>, <code>std::size_t</code> и <code>"Hello world!"</code>. При размерах 4 и 8 получим следующий буфер.</p>
+<pre><code class="language-text">смещение    0           4                  12                      25
+            [ int = 10 ][ size_t = 20      ][ H e l l o   w o r l d ! \0 ]
+после write             ↑                   ↑                          ↑
+                        +4                  +12                        +25
+</code></pre>
+<p>Сколько места отвели под строку? <code>sizeof("Hello world!") == 13</code> с учётом <code>'\0'</code>. Никакого дополнительного поля длины в этом тесте нет. И адрес исходной строки в буфер не помещаем, нужны сами символы.</p>
+<p>Для числа можно начать с маленького эксперимента. Специально отступим на один байт, чтобы нельзя было рассчитывать на выравнивание.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cstring&gt;
+
+int main() {
+    char data[1 + sizeof(int)]{};
+    int in = 42, out = 0;
+    std::memcpy(data + 1, &amp;in, sizeof(in));
+    std::memcpy(&amp;out, data + 1, sizeof(out));
+    assert(out == 42);
+}
+</code></pre>
+<p>Почему это важно даже без нашего искусственного сдвига? В примере <code>std::size_t</code> начинается со смещения 4. Даже если начало буфера выровнено на 8, этот адрес уже нет. У <code>*reinterpret_cast&lt;std::size_t*&gt;(data + 4)</code> есть проблема с выравниванием. У <code>memcpy</code> для копирования байтов такого требования нет.</p>
+<p>В <code>.adoc</code> предложили самостоятельно расставить <code>const</code> и ссылки. Посмотрим на часть интерфейса.</p>
+<pre><code class="language-cpp">char* write(char* data, int in);
+const char* read(const char* data, int&amp; out);
+
+char* write(char* data, const char* in);
+const char* read(const char* data, char*&amp; out);
+</code></pre>
+<ul>
+<li><code>write</code> меняет буфер и возвращает адрес сразу за записанным. Число и указатель на строку можно передать по значению.</li>
+<li><code>read</code> буфер только читает, поэтому и на входе, и на выходе <code>const char*</code>. Через <code>int&amp;</code> надо записать число в чужую переменную.</li>
+<li>Для строки в тесте передают <code>char* buffer = nullptr;</code>. Нужно поменять <strong>сам указатель</strong>. Отсюда знакомый <a href="./seminar_3.html#как-поменять-сам-указатель"><code>char*&amp;</code></a>. Тест потом делает <code>delete[] buffer</code>, значит, ему нужна отдельно выделенная копия строки. Вернуть адрес внутрь исходного массива нельзя.</li>
+</ul>
+<p>Перегрузки для <code>std::size_t</code> аналогичны целочисленным. Пишем и читаем значения в одинаковом порядке. В задаче предполагается валидный буфер достаточной длины. Для произвольных данных нужны проверки границ, а для обмена между разными машинами ещё договорённость о размерах типов и порядке байтов.</p>
+<h3 id="4-c-from-cpp"><a class="header" href="#4-c-from-cpp">4. C from CPP</a></h3>
+<p>Хотим из <code>test.cpp</code> позвать <code>sum</code>, написанную на C. В <code>.adoc</code> осталось имя <code>src/task_5</code>. В заготовке этого семестра тест лежит в <strong><code>src/task_4</code></strong>, и именно туда переходит скрипт проверки. Из корня репозитория можно повторить его команду <code>cd src/task_4 &amp;&amp; make smoke_check_sum &amp;&amp; ./smoke_check_sum</code>.</p>
+<p>Допустим, в <code>sum.c</code> есть определение <code>int sum(int a, int b)</code>. У нас будет один заголовочник для обоих языков.</p>
+<pre><code class="language-c">/* sum.h */
+#ifndef SUM_H
+#define SUM_H
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+int sum(int, int);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif
+</code></pre>
+<p><code>sum.c</code> подключит <code>"sum.h"</code> и увидит обычное объявление. В <code>test.cpp</code> тоже подключаем <code>"sum.h"</code>. Там определён <code>__cplusplus</code>, и объявление попадёт внутрь <code>extern "C"</code>. Вспоминаем <a href="./lection_4.html#language-linkage">language linkage</a>.</p>
+<p>Как проверить, зачем вообще это понадобилось? Соберём по отдельности и посмотрим таблицы символов.</p>
+<pre><code class="language-bash">gcc -c sum.c -o sum.o
+g++ -std=c++20 -c test.cpp -o test.o
+nm sum.o
+nm test.o
+g++ test.o sum.o -o smoke_check_sum
+./smoke_check_sum
+</code></pre>
+<p>В <code>sum.o</code> будет определённый символ (<code>T</code>), в <code>test.o</code> — пока неопределённый (<code>U</code>). Важно, чтобы имена совпали. Без <code>extern "C"</code> на Linux можно получить <code>T sum</code> с одной стороны и <code>U _Z3sumii</code> с другой. Все файлы по отдельности скомпилировались, а на этапе линковки нужного символа не нашлось.</p>
+<p>При переносе в <code>Makefile</code> остаётся вспомнить <a href="./seminar_2.html#makefile-что-пересоберётся">зависимости</a>. <code>smoke_check_sum</code> зависит от двух объектников. Каждый объектник зависит от своего исходника и общего <code>sum.h</code>. Файл на C компилируем через <code>gcc</code>, файл на C++ через <code>g++</code>, линковку делаем через <code>g++</code>. Запуск уже есть в команде проверки.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="lection_4.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="lection_6.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="lection_4.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="lection_6.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
