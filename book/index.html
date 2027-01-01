@@ -3,7 +3,7 @@
     <head>
         <!-- Book generated using mdBook -->
         <meta charset="UTF-8">
-        <title>Chapter 1 - C++ Notes</title>
+        <title>Лекция 1. Intro - C++ Notes</title>
 
 
         <!-- Custom HTML head -->
@@ -37,10 +37,10 @@
             const path_to_root = "";
             const default_light_theme = "ayu";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-65afddfa.js";
+            window.path_to_searchindex_js = "searchindex-f7ff4eda.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-b7e3afcb.js"></script>
+        <script src="toc-2f0389f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -176,14 +176,246 @@
 
                 <div id="mdbook-content" class="content">
                     <main>
-                        <h1 id="chapter-1"><a class="header" href="#chapter-1">Chapter 1</a></h1>
+                        <h1 id="лекция-1-intro"><a class="header" href="#лекция-1-intro">Лекция 1. Intro</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-01/main.html">Слайды</a> · <a href="https://github.com/cpp-practice/moderncpp-course-2627-public/tree/main/semester-01/lec-01-01/compilation-example">Код с лекции</a> · <a href="./seminar_1.html">Семинар 1</a> · 08.09.2026</p>
+<h2 id="как-устроен-курс"><a class="header" href="#как-устроен-курс">Как устроен курс</a></h2>
+<p>В <a href="https://github.com/cpp-practice/moderncpp-course-2627-public">репозитории курса</a> лежат слайды, расписание, дедлайны и ссылка на ведомость. В начале записи с <strong>15:26</strong> обсуждали, чем отличаются работы.</p>
+<ul>
+<li><strong>Дорешка</strong> — несколько небольших задач по семинару. Обычно даётся неделя, можно сдать часть задач.</li>
+<li><strong>Контрольная</strong> — вместо лекции и семинара три часа решаем задачу по частям. В семестре их три. После тестов будет одно ревью. Зелёные смоук-тесты ещё не означают, что мы выполнили все требования из условия.</li>
+<li><strong>Домашка</strong> — большая работа с несколькими итерациями ревью. Между проверками можно исправить замечания.</li>
+<li>На <strong>экзамене</strong> предусмотрены теормин, теория и задача.</li>
+</ul>
+<h2 id="откуда-взялся-modern-c"><a class="header" href="#откуда-взялся-modern-c">Откуда взялся Modern C++</a></h2>
+<p>У нас был C, а в Simula были классы. Бьярне Страуструпу хотелось писать на C и при этом пользоваться классами. Так появился <strong>C with Classes</strong>. А как это всё компилировать, если компилятора для нового языка ещё нет? Можно сгенерировать код на C и отдать его уже существующему компилятору. Примерно этим и занимался транслятор <code>cfront</code>.</p>
+<p>В 1983 году язык переименовали в C++. Откуда взялись два плюса? <code>++</code> в <code>i++</code> — это постфиксный инкремент, т.е. увеличиваем <code>i</code> на единицу.</p>
+<ul>
+<li><strong>Classic C++</strong> — C++98 и C++03. В 1998 году вышел первый стандарт языка, в 2003 в основном поправили ошибки.</li>
+<li><strong>Modern C++</strong> обычно отсчитывают с C++11. Дальше идут C++14, 17, 20, 23 и т.д. На курсе ориентируемся на <strong>C++23</strong>.</li>
+</ul>
+<h3 id="зачем-нам-стандарт"><a class="header" href="#зачем-нам-стандарт">Зачем нам стандарт</a></h3>
+<p>Допустим, у меня на маке Clang всё собрал, а на проверке в Linux сборка упала ещё на этапе компиляции. Как понять, в чём дело?</p>
+<p>Стандарт описывает правила языка и стандартную библиотеку. Реализуют их разные люди, причём у каждой фичи есть своя история поддержки. Так что для начала сравниваем компиляторы у нас и на проверке, их версии и флаг <code>-std</code>.</p>
+<pre><code class="language-bash">clang++ --version
+clang++ -std=c++23 main.cpp
+</code></pre>
+<p>Можно посмотреть <a href="https://en.cppreference.com/w/cpp/compiler_support">табличку поддержки стандартов</a> и <a href="https://eel.is/c++draft/">драфт стандарта</a>. Если хочется просто разобраться, как чем-то пользоваться, обычно проще открыть <a href="https://en.cppreference.com/">cppreference</a> и посмотреть пример.</p>
+<h3 id="за-что-мы-платим"><a class="header" href="#за-что-мы-платим">За что мы платим</a></h3>
+<p>На плюсах пишут браузеры, игровые движки, базы данных, системное ПО. В том же браузере хочется и удобно работать с объектами, и иметь возможность спуститься пониже и разобраться, куда у нас ушло столько памяти.</p>
+<p>Можно писать в процедурном стиле, пользоваться ООП, элементами функционального программирования. А сколько нам будет стоить очередная абстракция?</p>
+<p><strong>Zero-overhead principle</strong> состоит из двух частей.</p>
+<ul>
+<li>За то, чем мы не пользуемся, мы не платим.</li>
+<li>Если мы пользуемся какой-то абстракцией, в идеале добиться большей эффективности, переписав её руками, уже не получится.</li>
+</ul>
+<p>Это принцип, которым руководствуются при проектировании языка. Из него, например, не следует, что копирование большого объекта стало бесплатным, как только мы завернули его в класс.</p>
+<p>Ещё у нас есть <strong>UB</strong> (undefined behavior), ака неопределённое поведение. Например, завели массив из трёх элементов и полезли читать <code>a[3]</code>. Допустимые индексы были <code>0, 1, 2</code>. Что выведет программа? Стандарт тут уже ничего не гарантирует. Можно даже несколько раз получить ожидаемый ответ, включить оптимизации и очень удивиться.</p>
+<blockquote>
+<p>Про то, где ещё можно поймать UB, есть целая <a href="https://github.com/Nekrolm/ubbook">книжка с примерами</a>.</p>
+</blockquote>
+<h3 id="кроссплатформенность"><a class="header" href="#кроссплатформенность">Кроссплатформенность</a></h3>
+<p>Хотим узнать текущую рабочую директорию программы. В Windows для этого есть <code>GetCurrentDirectoryA</code>, в Linux и macOS — <code>getcwd</code>. У них разные заголовочники, разные параметры, а задача у нас одна.</p>
+<p>Можно выбрать нужный кусок кода ещё до компиляции. Для начала выведем, под какую платформу собрали программу.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+#if defined(_WIN32)
+constexpr auto os = "Windows";
+#elif defined(__linux__)
+constexpr auto os = "Linux";
+#elif defined(__APPLE__)
+constexpr auto os = "Apple";
+#else
+constexpr auto os = "Unknown";
+#endif
+
+int main() {
+    std::cout &lt;&lt; "Hello from " &lt;&lt; os &lt;&lt; "!\n";
+}
+</code></pre>
+<p>Эти макросы определяет компилятор для целевой платформы. После препроцессинга останется ровно одно определение <code>os</code>. Во время выполнения мы уже ничего не проверяем.</p>
+<p>А что в итоге с директорией? Начиная с C++17 можно написать так.</p>
+<pre><code class="language-cpp">#include &lt;filesystem&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    std::cout &lt;&lt; std::filesystem::current_path() &lt;&lt; '\n';
+}
+</code></pre>
+<p>Вот у нас и получилась абстракция. Разбираться с особенностями каждой ОС теперь приходится реализации стандартной библиотеки. Исходник один, а исполняемый файл всё равно собираем под каждую платформу отдельно.</p>
+<h2 id="компиляция"><a class="header" href="#компиляция">Компиляция</a></h2>
+<h3 id="мотивация"><a class="header" href="#мотивация">Мотивация</a></h3>
+<p>В <code>main.cpp</code> у нас всего один вызов функции. Тело функции лежит в другом файле. Как вообще можно скомпилировать <code>main.cpp</code>, если мы даже не знаем, что делает <code>hello</code>?</p>
+<p>Разберём <a href="https://github.com/cpp-practice/moderncpp-course-2627-public/tree/main/semester-01/lec-01-01/compilation-example">пример с лекции</a> (в записи с <strong>1:14:54</strong>).</p>
+<pre><code class="language-cpp">// main.cpp
+#include "hello.hpp"
+
+int main() {
+    hello(access_token);
+    return 0;
+}
+</code></pre>
+<pre><code class="language-cpp">// hello.hpp
+#pragma once
+
+void hello(int);          // объявили функцию
+extern int access_token;  // объявили переменную
+</code></pre>
+<pre><code class="language-cpp">// hello.cpp
+#include "hello.hpp"
+#include &lt;iostream&gt;
+
+#define PRIVATE_TOKEN 42
+
+static int private_access_token = PRIVATE_TOKEN;
+int access_token = private_access_token;
+
+void hello(int) {
+    if (private_access_token == access_token) {
+        std::cout &lt;&lt; "hello, world!";
+    } else {
+        std::cerr &lt;&lt; "Access denied!";
+    }
+}
+</code></pre>
+<p>Тут есть забавный момент. Что будет, если в <code>main</code> написать <code>hello(0)</code>? Всё равно выведется <code>hello, world!</code>. У параметра в определении даже нет имени, внутри функции сравниваются две глобальные переменные. А вот если перед вызовом сделать <code>access_token = 0;</code>, попадём в <code>else</code>.</p>
+<p>Чтобы собрать и запустить всё это, хватит двух команд.</p>
+<pre><code class="language-bash">clang++ -std=c++23 main.cpp hello.cpp -o main.out
+./main.out
+</code></pre>
+<p>Что мы успели сделать за первую строчку?</p>
+<pre><code class="language-text">             #include "hello.hpp"
+               /             \
+          main.cpp         hello.cpp
+             ↓                 ↓          preprocessing
+          main.ii          hello.ii
+             ↓                 ↓          compilation
+          main.s           hello.s
+             ↓                 ↓          assembly
+          main.o           hello.o
+               \             /           linking
+                  main.out
+</code></pre>
+<h3 id="1-preprocessing"><a class="header" href="#1-preprocessing">1. Preprocessing</a></h3>
+<p>Пока что работаем с текстом. Препроцессор обрабатывает <code>#include</code>, раскрывает макросы и выбирает, какой код оставить в <code>#if</code>. Посмотрим, что получилось у нас.</p>
+<pre><code class="language-bash">clang++ -std=c++23 -E main.cpp -o main.ii
+clang++ -std=c++23 -E hello.cpp -o hello.ii
+clang++ -std=c++23 -E -P main.cpp -o beauty-main.ii
+</code></pre>
+<ul>
+<li><code>-E</code> — остановиться после препроцессинга.</li>
+<li><code>-P</code> — убрать служебные строки, по которым потом можно восстановить имя файла и номер строки для ошибки. Удобно, если результат хотим почитать сами. Для дальнейшей сборки оставим обычные <code>.ii</code>.</li>
+</ul>
+<p>Весь <code>beauty-main.ii</code> теперь выглядит примерно так.</p>
+<pre><code class="language-cpp">void hello(int);
+extern int access_token;
+
+int main() {
+    hello(access_token);
+    return 0;
+}
+</code></pre>
+<p>А вот в <code>hello.ii</code> уже несколько тысяч строк. Откуда столько, если мы написали штук 15? Из <code>&lt;iostream&gt;</code> и всего, что он в себя заинклудил. Если пролистать в самый конец, увидим <code>static int private_access_token = 42;</code>. Самого <code>PRIVATE_TOKEN</code> уже нет.</p>
+<blockquote>
+<p><strong>Translation unit</strong> (единица трансляции) — в нашем примере это один <code>.cpp</code> со всем, что в него попало после препроцессинга. У нас две единицы трансляции, хотя файлов мы написали три.</p>
+</blockquote>
+<h3 id="2-compilation"><a class="header" href="#2-compilation">2. Compilation</a></h3>
+<pre><code class="language-bash">clang++ -std=c++23 -S main.ii -o main.s
+clang++ -std=c++23 -S hello.ii -o hello.s
+</code></pre>
+<p>Теперь каждую единицу трансляции компилируем <strong>отдельно</strong>.</p>
+<ul>
+<li>Разбираем синтаксис, строим <strong>AST</strong> (abstract syntax tree), т.е. абстрактное синтаксическое дерево.</li>
+<li>Разрешаем имена, проверяем типы. В <code>main</code> уже видно, что <code>access_token</code> имеет тип <code>int</code> и что <code>hello</code> как раз принимает <code>int</code>. Этого хватает, чтобы сгенерировать вызов.</li>
+<li>Компилятор может оптимизировать код, например выкинуть недостижимый участок или подставить тело функции в место вызова, если оно ему доступно.</li>
+<li>С <code>-S</code> получим ассемблер под конкретную архитектуру. На ARM и x86-64 инструкции и регистры будут разными.</li>
+</ul>
+<p>У Clang можно ещё посмотреть промежуточное представление, ака <strong>LLVM IR</strong>.</p>
+<pre><code class="language-bash">clang++ -std=c++23 -S -emit-llvm main.ii -o main.ll
+</code></pre>
+<h3 id="3-assembly"><a class="header" href="#3-assembly">3. Assembly</a></h3>
+<pre><code class="language-bash">clang++ -c main.s -o main.o
+clang++ -c hello.s -o hello.o
+</code></pre>
+<p>Ассемблер переводит инструкции в машинный код. Получили два <strong>объектных файла</strong>. Внутри лежат код, данные, таблица символов и информация о том, какие адреса ещё нужно будет подставить. В Linux обычно встретим ELF, на маке Mach-O, в Windows для объектников используют COFF.</p>
+<p>Если неинтересно, что лежит в <code>.ii</code> и <code>.s</code>, можно сразу сделать <code>clang++ -std=c++23 -c main.cpp -o main.o</code>.</p>
+<h3 id="символы-и-манглинг"><a class="header" href="#символы-и-манглинг">Символы и манглинг</a></h3>
+<p>Как линкер поймёт, что ему нужна именно наша <code>hello</code>? Посмотрим, что от неё осталось в <code>main.o</code> (в записи с <strong>1:23:45</strong>).</p>
+<pre><code class="language-bash">nm main.o
+</code></pre>
+<p>На Linux в примере с лекции увидим следующее.</p>
+<pre><code class="language-text">                 U _Z5helloi
+                 U access_token
+0000000000000000 T main
+</code></pre>
+<ul>
+<li><code>T</code> — символ определён в секции кода. У нас это <code>main</code>.</li>
+<li><code>U</code> — undefined. В этом объектнике символ используется, а определения здесь нет. Пока что всё хорошо, мы же ещё не линковались.</li>
+</ul>
+<p>А что за <code>_Z5helloi</code>? Допустим, у нас есть две функции, <code>hello(int)</code> и <code>hello(double)</code>. Если оставить обеим имя <code>hello</code>, как потом различить, какую из них мы позвали?</p>
+<p>Компилятор кодирует в имени символа дополнительную информацию. Это и есть <strong>name mangling</strong>. В данном случае <code>5</code> — длина имени <code>hello</code>, <code>i</code> — параметр типа <code>int</code>. У <code>hello(double)</code> на конце была бы <code>d</code>. По правилам <a href="https://itanium-cxx-abi.github.io/cxx-abi/abi.html">Itanium C++ ABI, п. 5.1.5.3</a>, возвращаемый тип у таких функций в имя не зашивается.</p>
+<p>Руками расшифровывать это каждый раз неудобно, поэтому есть <code>c++filt</code>.</p>
+<pre><code class="language-bash">nm main.o | c++filt
+nm hello.o | c++filt
+</code></pre>
+<p>У <code>hello(int)</code> в <code>main.o</code> будет <code>U</code>, а в <code>hello.o</code> уже <code>T</code>. На маке у имён можно увидеть ещё один <code>_</code> в начале. Для ELF можно посмотреть таблицу подробнее через <code>readelf --syms main.o</code>.</p>
+<blockquote>
+<p>Кстати, C и C++ развивались отдельно, и C не является подмножеством C++. Если функция реализована на C, в C++ можно написать <code>extern "C" int sum(int, int);</code>. Так мы задаём для <code>sum</code> языковое связывание C (language linkage). Теперь линкер будет искать символ под тем именем, которое ожидается для функции на C.</p>
+</blockquote>
+<h3 id="4-linking"><a class="header" href="#4-linking">4. Linking</a></h3>
+<pre><code class="language-bash">clang++ main.o hello.o -o main.out
+</code></pre>
+<p>Линкер находит определения <code>hello(int)</code> и <code>access_token</code> в <code>hello.o</code>, связывает их с обращениями из <code>main.o</code> и собирает исполняемый файл. Подстановка адресов и смещений там, где их ещё не знали при сборке объектника, называется <strong>релокацией</strong>.</p>
+<p>А теперь выкинем <code>hello.o</code> из команды. <code>main.o</code> у нас как был, так и остался, но при линковке получим <code>undefined reference</code> (на macOS — <code>Undefined symbols</code>). Некому теперь предоставить определения.</p>
+<h3 id="linkage-зачем-тогда-нужен-заголовочник"><a class="header" href="#linkage-зачем-тогда-нужен-заголовочник">Linkage. Зачем тогда нужен заголовочник?</a></h3>
+<p>Вопрос с лекции (<strong>1:29:52</strong>). А если я удалю <code>#include "hello.hpp"</code> из <code>main.cpp</code> и просто напишу руками <code>void hello(int);</code> и <code>extern int access_token;</code>, всё соберётся?</p>
+<p>Да. Можно даже посмотреть выше на <code>beauty-main.ii</code>, у нас получился ровно такой файл. Заголовочник удобен тем, что объявление одно и им пользуются оба <code>.cpp</code>. А вот смогут ли имена из разных единиц трансляции обозначать одну и ту же сущность, зависит от <a href="https://eel.is/c++draft/basic.link">linkage</a>.</p>
+<pre><code class="language-cpp">// hello.cpp, вне функций
+static int private_access_token = 42;     // internal linkage
+int access_token = private_access_token;  // external linkage
+</code></pre>
+<ul>
+<li><strong>External linkage</strong> — через <code>extern int access_token;</code> в <code>main.cpp</code> мы обращаемся к той же переменной, которая определена в <code>hello.cpp</code>.</li>
+<li><strong>Internal linkage</strong> — имя <code>private_access_token</code> благодаря <code>static</code> привязано к этой единице трансляции. Ещё один способ добиться этого — поместить переменную в анонимный <code>namespace</code>.</li>
+</ul>
+<p>Что будет, если в <code>main.cpp</code> объявить <code>extern int private_access_token;</code> и попытаться вывести её значение? Компилятору объявления хватит. А линкер не найдёт определения с внешней линковкой. Если же в обоих файлах написать <code>static int private_access_token = 42;</code>, у нас будут <strong>две разные переменные</strong>.</p>
+<h3 id="зачем-тут-makefile"><a class="header" href="#зачем-тут-makefile">Зачем тут Makefile</a></h3>
+<p>Поменяли текст приветствия в <code>hello.cpp</code>. Зачем нам заново компилировать <code>main.cpp</code>, если для него вообще ничего не поменялось? Достаточно пересобрать <code>hello.o</code> и перелинковать программу. А вот <code>hello.hpp</code> попал в обе единицы трансляции. Поменяем его — придётся пересобрать обе.</p>
+<p>В <a href="https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-01/compilation-example/Makefile">Makefile с лекции</a> можно остановиться на любом из этапов через <code>make preprocess</code>, <code>make compile</code>, <code>make assembly</code> или <code>make linking</code>. Как самому описать зависимости, разберём на <a href="./seminar_1.html#makefile">семинаре</a>.</p>
+<h2 id="что-выведет-программа-с-последнего-слайда"><a class="header" href="#что-выведет-программа-с-последнего-слайда">Что выведет программа с последнего слайда?</a></h2>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;cassert&gt;
+
+bool isGood(int n) { return n == 42; }
+
+int not_init_global_variable;
+int init_global_variable = 32;
+
+int main() {
+    assert(not_init_global_variable == 0);
+    assert(init_global_variable == 32);
+
+    int n = 32;
+    for (int i = 0; i &lt; n; ++i) {
+        if (isGood(i)) {
+            std::cout &lt;&lt; i &lt;&lt; " is good!" &lt;&lt; std::endl;
+        }
+    }
+    return 0;
+}
+</code></pre>
+<p><strong>Ничего.</strong> И тут есть два момента.</p>
+<ol>
+<li>Почему первый <code>assert</code> не упал, мы же ничего в переменную не записали? У этой глобальной переменной статическое время хранения, и она инициализируется нулём. Если перенести <code>int not_init_global_variable;</code> внутрь <code>main</code>, такой гарантии уже нет.</li>
+<li><code>isGood</code> вернёт <code>true</code> только для <code>42</code>. А в цикле <code>i</code> пробежит от <code>0</code> до <code>31</code> включительно. Даже если поставить <code>n = 42</code>, до вывода так и не дойдём. Нужно хотя бы <code>43</code>.</li>
+</ol>
+<p>Можно <a href="https://godbolt.org/z/KzK3zTfnz">потыкать пример на Godbolt</a>, поменять <code>n</code> и посмотреть вывод. Если интересно, как выглядят более сложные конструкции после раскрытия синтаксического сахара, например лямбды, есть ещё <a href="https://cppinsights.io/">C++ Insights</a>.</p>
 
                     </main>
 
                     <nav class="nav-wrapper" aria-label="Page navigation">
                         <!-- Mobile navigation buttons -->
 
-                            <a rel="next prefetch" href="lection_6.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                            <a rel="next prefetch" href="seminar_1.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                                 <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                             </a>
 
@@ -194,7 +426,7 @@
 
             <nav class="nav-wide-wrapper" aria-label="Page navigation">
 
-                    <a rel="next prefetch" href="lection_6.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                    <a rel="next prefetch" href="seminar_1.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
                         <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
                     </a>
             </nav>
@@ -207,22 +439,6 @@
         <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
         <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
 
-        <!-- Livereload script (if served using the cli tool) -->
-        <script>
-            const wsProtocol = location.protocol === 'https:' ? 'wss:' : 'ws:';
-            const wsAddress = wsProtocol + "//" + location.host + "/" + "__livereload";
-            const socket = new WebSocket(wsAddress);
-            socket.onmessage = function (event) {
-                if (event.data === "reload") {
-                    socket.close();
-                    location.reload();
-                }
-            };
-
-            window.onbeforeunload = function() {
-                socket.close();
-            }
-        </script>
 
 
         <script>

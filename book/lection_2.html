@@ -1,0 +1,788 @@
+<!DOCTYPE HTML>
+<html lang="ru" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Лекция 2. Fundamentals - C++ Notes</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex-f7ff4eda.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-2f0389f8.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">C++ Notes</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="лекция-2-fundamentals"><a class="header" href="#лекция-2-fundamentals">Лекция 2. Fundamentals</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-02/main.html">Слайды</a> · <a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-02/main2.html">Дополнение про типы</a> · <a href="./seminar_2.html">Семинар 2</a> · 15.09.2026</p>
+<ul>
+<li><strong>До перерыва</strong> — <a href="#statements">блоки и static</a>, <a href="#selection-statements">if и switch</a>, <a href="#циклы">циклы</a>, <a href="#jump-statements">переходы</a>, <a href="#исключения">исключения</a>.</li>
+<li><strong>После перерыва</strong> — <a href="#часть-2-типы">типы</a>, <a href="#литералы">литералы</a>, <a href="#операторы">операторы</a>, <a href="#указатели">указатели</a>, <a href="#массивы">массивы</a>, <a href="#c-строки">C-строки</a>, <a href="#арифметика-указателей">арифметика указателей</a>.</li>
+</ul>
+<h2 id="statements"><a class="header" href="#statements">Statements</a></h2>
+<p>На <a href="./seminar_1.html#expression-и-statement">прошлом семинаре</a> мы пытались понять, где у нас заканчивается expression и начинается statement. Давайте возьмём совсем маленькую программу.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    int i = 0;      // declaration statement
+    std::cin &gt;&gt; i;  // expression statement
+    return i;       // jump statement
+}
+</code></pre>
+<p>В теле <code>main</code> три инструкции, ака <strong>statements</strong>. А если взять всё тело целиком вместе с фигурными скобками, то это тоже один statement — <strong>compound statement</strong>, он же блок. Именно поэтому после <code>if</code>, где по синтаксису ожидается одна инструкция, мы спокойно пишем целый блок.</p>
+<h3 id="block-scope-в-каком-порядке-вызовутся-деструкторы"><a class="header" href="#block-scope-в-каком-порядке-вызовутся-деструкторы">Block scope. В каком порядке вызовутся деструкторы?</a></h3>
+<p>Зачем нам ещё одни фигурные скобки посреди функции, если у нас там ни <code>if</code>, ни цикла? Допустим, мы завели какой-то объект и хотим, чтобы он уничтожился до конца функции. Как проверить, что так и произошло?</p>
+<p><a href="https://godbolt.org/z/oP64qPWoe">Пример с лекции</a> (<strong>20:35</strong>). Пока про классы достаточно знать, что при уничтожении объекта вызывается его деструктор. В нашем случае он просто печатает имя.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+#define LogAfterDelete(name) \
+    struct name { ~name() { std::cout &lt;&lt; #name &lt;&lt; '\n'; } } instance##name;
+
+int main() {
+    LogAfterDelete(INIT)
+    {
+        LogAfterDelete(A)
+        LogAfterDelete(B)
+    }
+    std::cout &lt;&lt; "[--- CHECKPOINT ---]\n";
+}
+</code></pre>
+<p>А что за <code>instance</code>? Это вообще ключевое слово? Посмотрим результат препроцессинга через <code>clang++ -E -P main.cpp</code>. Из строчки <code>LogAfterDelete(A)</code> получили примерно следующее.</p>
+<pre><code class="language-cpp">struct A {
+    ~A() { std::cout &lt;&lt; "A" &lt;&lt; '\n'; }
+} instanceA;
+</code></pre>
+<ul>
+<li><code>#name</code> превращает аргумент макроса в строковый литерал. Из <code>A</code> получилось <code>"A"</code>.</li>
+<li><code>instance##name</code> склеивает два токена. Получили имя переменной <code>instanceA</code>. Здесь мы заодно с определением структуры создали объект этой структуры.</li>
+</ul>
+<pre><code class="language-text">B
+A
+[--- CHECKPOINT ---]
+INIT
+</code></pre>
+<p>Почему сначала <code>B</code>, если <code>A</code> написали раньше? При выходе из блока обычные локальные объекты уничтожаются <strong>в порядке, обратном порядку создания</strong>. Внутренний блок закончился, поэтому сначала уничтожили <code>instanceB</code>, потом <code>instanceA</code>. А <code>instanceINIT</code> всё ещё жив, до его закрывающей скобки мы ещё не дошли.</p>
+<blockquote>
+<p><strong>Scope</strong> — где в коде нам видно имя. <strong>Lifetime</strong> — когда существует сам объект. На обычной локальной переменной легко решить, что это одно и то же. Посмотрим на <code>static</code>.</p>
+</blockquote>
+<h3 id="declaration-statement"><a class="header" href="#declaration-statement">Declaration statement</a></h3>
+<pre><code class="language-cpp">void foo() {
+    [[maybe_unused]] static bool const b = 32;
+}
+</code></pre>
+<p>Что мы тут понаписали ради одной переменной?</p>
+<ul>
+<li><code>[[maybe_unused]]</code> — стандартный атрибут с C++17. Подсказываем компилятору, что переменная может не использоваться. Удобно, если включён <code>-Werror</code>.</li>
+<li><code>bool const</code>, он же <code>const bool</code> — тип. Поменять значение <code>b</code> после инициализации нельзя.</li>
+<li><code>32</code> при приведении к <code>bool</code> даст <code>true</code>. Из целых чисел только <code>0</code> даст <code>false</code>.</li>
+<li><code>static</code> тут относится ко времени хранения. А что изменится, если его убрать?</li>
+</ul>
+<h3 id="локальный-static"><a class="header" href="#локальный-static">Локальный static</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+int f() {
+    static int i = 1;
+    return ++i;
+}
+
+int main() {
+    assert(f() == 2);
+    assert(f() == 3);
+}
+</code></pre>
+<p>Без <code>static</code> на каждом вызове <code>f</code> мы бы заново заводили <code>i</code>, записывали в неё единичку и возвращали двойку. Второй <code>assert</code> упал бы. <a href="https://godbolt.org/z/7bPoKWMYn">Можно проверить</a>.</p>
+<p>Со <code>static</code> из <code>f</code> вышли, а <code>i</code> со значением <code>2</code> никуда не делась. В следующий раз инкрементируем ту же самую переменную. При этом написать в <code>main</code> просто <code>std::cout &lt;&lt; i;</code> всё ещё нельзя, имя видно только внутри <code>f</code>.</p>
+<p>Если начальное значение приходится вычислять во время выполнения, <a href="https://eel.is/c++draft/stmt.dcl">динамическая инициализация</a> происходит при первом проходе через объявление. А константу вроде нашей единицы можно записать ещё до входа в <code>main</code>.</p>
+<p>Вопрос с лекции (<strong>35:15</strong>). Можно ли вернуть из функции указатель на такую локальную переменную?</p>
+<pre><code class="language-cpp">int* counter() {
+    static int n = 0;
+    return &amp;n;
+}
+
+int main() {
+    *counter() = 41;
+    ++*counter(); // меняем тот же n, теперь там 42
+}
+</code></pre>
+<p>Можно, объект переживает выход из функции. Если убрать <code>static</code>, уже к моменту обращения через указатель время жизни <code>n</code> закончится.</p>
+<p>А на <a href="./lection_1.html#linkage-зачем-тогда-нужен-заголовочник">первой лекции</a> писали <code>static int private_access_token</code> <strong>вне функций</strong>. Там у переменной и так статическое время хранения, а <code>static</code> давал её имени internal linkage.</p>
+<h3 id="expression-statement"><a class="header" href="#expression-statement">Expression statement</a></h3>
+<pre><code class="language-cpp">int n = 1;
+n += 3;
+std::cout &lt;&lt; n &lt;&lt; '\n';
+; // null statement
+</code></pre>
+<p><code>n += 3</code> — выражение. У него есть побочный эффект, мы изменили <code>n</code>. При этом результат выражения тоже можно использовать, например <code>std::cout &lt;&lt; (n += 3);</code>. Если просто поставить после выражения <code>;</code>, получим <strong>expression statement</strong>. Результат отбросили, эффект остался.</p>
+<p>А что возвращает <code>std::cout &lt;&lt; n</code>? Ссылку на тот же поток. За счёт этого и получается писать цепочки.</p>
+<pre><code class="language-cpp">(std::cout &lt;&lt; n) &lt;&lt; '\n';
+</code></pre>
+<p>Само выражение перед <code>;</code> можно вообще опустить. Поэтому в <code>if (flag); do_work();</code> тело <code>if</code> пустое, а <code>do_work()</code> вызовется при любом <code>flag</code>.</p>
+<h3 id="в-каком-порядке-всё-вычисляется"><a class="header" href="#в-каком-порядке-всё-вычисляется">В каком порядке всё вычисляется?</a></h3>
+<p>Допустим, <code>foo()</code> и <code>bar()</code> что-то выводят в консоль. Как понять, чей вывод увидим первым? В записи это обсуждали с <strong>42:48</strong>. Для C++23 картина такая.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Что написали</th><th>Что знаем про порядок</th></tr>
+</thead>
+<tbody>
+<tr><td><code>foo() + bar()</code></td><td>Первой может вызваться любая из двух функций</td></tr>
+<tr><td><code>f(foo(), bar())</code></td><td>Какой аргумент вычислится первым, не задано. С C++17 вычисления этих аргументов не перемешиваются</td></tr>
+<tr><td><code>foo() = bar()</code></td><td>С C++17 сначала вычисляется правая часть, потом левая. Здесь <code>foo</code> должна вернуть, например, <code>int&amp;</code></td></tr>
+<tr><td><code>std::cout &lt;&lt; foo() &lt;&lt; bar()</code></td><td>С C++17 сначала <code>foo()</code>, потом <code>bar()</code></td></tr>
+<tr><td><code>foo() &amp;&amp; bar()</code></td><td>Для встроенного <code>&amp;&amp;</code> сначала <code>foo()</code>. Если получили <code>false</code>, на этом всё</td></tr>
+<tr><td><code>foo() || bar()</code></td><td>Для встроенного <code>||</code> сначала <code>foo()</code>. Если получили <code>true</code>, на этом всё</td></tr>
+</tbody>
+</table>
+</div>
+<p>Скобки в <code>(a + b) * c</code> говорят, что умножать будем результат сложения. Из этого не следует, что <code>c</code> обязаны вычислить в последнюю очередь.</p>
+<blockquote>
+<p>Можно отдельно посмотреть правила для <a href="https://eel.is/c++draft/expr.call">аргументов функции</a>, <a href="https://eel.is/c++draft/expr.assign">присваивания</a> и <a href="https://eel.is/c++draft/expr.shift"><code>&lt;&lt;</code></a>. Если от порядка вызовов зависит ответ, проще разнести их по строчкам.</p>
+</blockquote>
+<h2 id="selection-statements"><a class="header" href="#selection-statements">Selection statements</a></h2>
+<h3 id="сколько-всего-можно-написать-внутри-if"><a class="header" href="#сколько-всего-можно-написать-внутри-if">Сколько всего можно написать внутри if</a></h3>
+<pre><code class="language-cpp">if (int x = get_somehow()) {
+    std::cout &lt;&lt; x;  // попали сюда, если x != 0
+} else {
+    std::cout &lt;&lt; x;  // x здесь тоже виден и равен 0
+}
+// тут этого x уже нет
+</code></pre>
+<p>Где условие? Мы прямо в условии объявили переменную, проинициализировали и проверили её значение. Можно написать <code>if (int x{get_somehow()})</code>. А вот вариант с круглыми скобками <code>if (int x(get_somehow()))</code> из вопроса на <strong>54:09</strong> не скомпилируется. В таком объявлении нужны <code>=</code> или фигурные скобки.</p>
+<p>А если хочется проверить что-то посложнее, чем «ненулевой ли у нас <code>x</code>»? С C++17 есть <strong>init-statement</strong>.</p>
+<pre><code class="language-cpp">if (int x = get_somehow(); x &lt; 5) {
+    std::cout &lt;&lt; x;
+} else if (x == 5) {
+    std::cout &lt;&lt; "five";
+}
+</code></pre>
+<p>До <code>;</code> выполняем инициализацию, после неё проверяем условие. При <code>x == 0</code> в первом примере попадали в <code>else</code>, а здесь попадём в первую ветку. Переменная доступна во всей цепочке, включая <code>else if</code> и <code>else</code>.</p>
+<p>Удобный пример с лекции — найти элемент по ключу в <code>std::map</code>. Сам итератор в <code>bool</code> не приводится, надо сравнить его с <code>end()</code>.</p>
+<pre><code class="language-cpp">if (auto it = m.find(10); it != m.end()) {
+    std::cout &lt;&lt; it-&gt;second;
+}
+</code></pre>
+<p>А если написать <code>if (std::lock_guard lock(mx); shared_flag)</code>, то до проверки флага захватим мьютекс. Когда выйдем из всего <code>if</code>, деструктор <code>lock</code> его отпустит. Даже если флаг был ложным и в тело мы так и не зашли.</p>
+<h3 id="что-проверяет-optional"><a class="header" href="#что-проверяет-optional">Что проверяет optional</a></h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;optional&gt;
+
+int main() {
+    if (std::optional&lt;int&gt; x = 0) {
+        std::cout &lt;&lt; *x; // 0
+    }
+}
+</code></pre>
+<p>Почему мы вообще зашли в <code>if</code>? <code>std::optional&lt;int&gt;</code> может хранить число, а может быть пустым. В условии проверяется <strong>есть ли значение</strong>. Ноль — вполне себе значение. Если вместо <code>0</code> написать <code>std::nullopt</code>, в тело уже не попадём.</p>
+<h3 id="switch-и-метки"><a class="header" href="#switch-и-метки">switch и метки</a></h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+using State = int;
+constexpr State STOPPED = 0;
+constexpr State RUNNING = 1;
+
+void print_state(State state) {
+    switch (state) {
+        case STOPPED:
+            std::cout &lt;&lt; "stopped\n";
+            break;
+        case RUNNING:
+            std::cout &lt;&lt; "running\n";
+            break;
+        default:
+            std::cout &lt;&lt; "unknown\n";
+    }
+}
+</code></pre>
+<p>В <code>switch</code> вычисляем условие один раз и переходим на нужную <strong>метку</strong>. Подойдёт целочисленный тип, перечисление либо тип, который к ним приводится. Как и в <code>if</code>, можно добавить init-statement.</p>
+<ul>
+<li>Значения у <code>case</code> известны на этапе компиляции и не должны повторяться. Сам <code>state</code> вполне может стать известен только во время выполнения.</li>
+<li>Если ничего не совпало, идём в <code>default</code>. Если и его нет, выходим из <code>switch</code>.</li>
+<li><code>break</code> выводит из <code>switch</code>. Сама по себе очередная метка выполнение не останавливает.</li>
+</ul>
+<p>Что будет, если вызвать <code>print_state(STOPPED)</code> и убрать первый <code>break</code>? Получим и <code>stopped</code>, и <code>running</code>. Второе условие никто заново не проверял, мы просто пошли дальше по коду. Такой переход называется <strong>fallthrough</strong>. Если специально хотим провалиться в следующий <code>case</code>, можно написать <code>[[fallthrough]];</code>.</p>
+<p>А если внутри <code>switch</code> вообще нет ни <code>case</code>, ни <code>default</code>? Условие вычислится, но заходить в тело некуда. <a href="https://godbolt.org/z/48baW6GEn">Пример без меток</a> и <a href="https://godbolt.org/z/6qs5dMG5e">пример с состояниями</a>.</p>
+<p>В записи с <strong>1:07:37</strong> смотрели ассемблер. В одном варианте компилятор сравнивал значение с нулём, затем вычитал единицу и снова проверял на ноль. Если меток много и значения идут плотно, компилятор может сделать <strong>таблицу переходов</strong> и по индексу выбрать, куда прыгать. Конкретный способ зависит от кода и оптимизаций.</p>
+<h2 id="циклы"><a class="header" href="#циклы">Циклы</a></h2>
+<h3 id="while-и-do-while"><a class="header" href="#while-и-do-while">while и do while</a></h3>
+<pre><code class="language-cpp">char str[] = "Hello";
+int k = 0;
+while (char c = str[k++]) {
+    std::cout &lt;&lt; c;
+}
+// вывели Hello, k == 6
+</code></pre>
+<p>Почему <code>k</code> уже <code>6</code>, если напечатали пять букв? На последней проверке тоже взяли символ и увеличили <code>k</code>. Символом оказался завершающий <code>'\0'</code>, в <code>bool</code> он превратился в <code>false</code>, поэтому в тело мы не зашли.</p>
+<pre><code class="language-cpp">int j = 2;
+do {
+    j += 2;
+    std::cout &lt;&lt; j &lt;&lt; ' ';
+} while (j &lt; 9);
+// 4 6 8 10
+</code></pre>
+<p>В <code>do while</code> сначала выполнили тело и только потом проверили условие. Поэтому успели вывести десятку. Даже если начать с <code>j = 100</code>, один раз в тело всё равно зайдём.</p>
+<h3 id="обычный-for"><a class="header" href="#обычный-for">Обычный for</a></h3>
+<pre><code class="language-cpp">for (int i = 0, *p = &amp;i; i &lt; 9; i += 2) {
+    std::cout &lt;&lt; i &lt;&lt; ':' &lt;&lt; *p &lt;&lt; ' ';
+}
+// 0:0 2:2 4:4 6:6 8:8
+</code></pre>
+<p>В первой части объявили сразу две переменные. <code>i</code> имеет тип <code>int</code>, а <code>p</code> — <code>int*</code>. Мы ни разу не меняли <code>p</code>. Почему же меняется <code>*p</code>? Всё время смотрим по одному и тому же адресу, а лежит там наш счётчик.</p>
+<p>В условии <code>for</code> тоже можно объявлять переменную. Вот тот же проход по строке, что и в <code>while</code>.</p>
+<pre><code class="language-cpp">for (int i = 0; char c = str[i]; ++i) {
+    std::cout &lt;&lt; c;
+}
+</code></pre>
+<h3 id="range-based-for"><a class="header" href="#range-based-for">Range-based for</a></h3>
+<p>Вопрос с лекции (<strong>1:20:39</strong>). Если я поменяю <code>item</code>, поменяется ли элемент в массиве?</p>
+<pre><code class="language-cpp">int arr[] = {1, 2, 3, 4};
+
+for (int item : arr) {
+    ++item;
+    std::cout &lt;&lt; item &lt;&lt; ' '; // 2 3 4 5
+}
+// arr всё ещё {1, 2, 3, 4}
+
+for (int&amp; item : arr) {
+    ++item;
+}
+// а теперь arr == {2, 3, 4, 5}
+</code></pre>
+<p>В первом случае на каждой итерации создавали копию очередного элемента. Во втором <code>item</code> — ссылка на сам элемент. Если хочется читать по ссылке и запретить себе менять элемент через неё, пишем <code>const int&amp; item</code>.</p>
+<h2 id="jump-statements"><a class="header" href="#jump-statements">Jump statements</a></h2>
+<ul>
+<li><code>break</code> — выходим из ближайшего цикла или <code>switch</code>. Если <code>switch</code> лежит внутри цикла, <code>break</code> из него не закончит цикл.</li>
+<li><code>continue</code> — пропускаем остаток текущей итерации. В обычном <code>for</code> перед следующей проверкой всё равно выполним шаг, например <code>++i</code>.</li>
+<li><code>return</code> — выходим из функции.</li>
+<li><code>goto</code> — переходим к именованной метке в той же функции.</li>
+</ul>
+<h3 id="а-goto-пропустит-деструктор"><a class="header" href="#а-goto-пропустит-деструктор">А goto пропустит деструктор?</a></h3>
+<p>На <strong>1:25:03</strong> по этому поводу вышел спор. Возьмём макрос <code>LogAfterDelete</code> из начала лекции и <a href="https://godbolt.org/z/z4Ko1W1bY">пример со слайда</a>.</p>
+<pre><code class="language-cpp">int main() {
+    goto lblA;
+
+lblB:
+    std::cout &lt;&lt; "lblB\n";
+    return 0;
+
+lblA:
+    std::cout &lt;&lt; "lblA\n";
+    LogAfterDelete(A)
+    goto lblB;
+}
+</code></pre>
+<pre><code class="language-text">lblA
+A
+lblB
+</code></pre>
+<p>Обратите внимание, <code>A</code> напечаталась <strong>до</strong> <code>lblB</code>. До <code>return</code> мы ещё даже не дошли. Переход на <code>lblB</code> выводит нас из области, где уже создан <code>instanceA</code>, поэтому он уничтожается при переходе.</p>
+<p>В обратную сторону есть ограничение. Если прыгнуть вперёд через <code>int x = 42;</code> прямо к использованию <code>x</code>, компилятор не даст пропустить инициализацию. <a href="https://eel.is/c++draft/stmt.dcl">Правило про переходы и уничтожение объектов</a>.</p>
+<h2 id="исключения"><a class="header" href="#исключения">Исключения</a></h2>
+<pre><code class="language-cpp">try {
+    std::cout &lt;&lt; "Hello!\n";
+    throw 42;
+    std::cout &lt;&lt; "Bye!\n";
+} catch (...) {
+    std::cout &lt;&lt; "Ooops!\n";
+}
+</code></pre>
+<p><a href="https://godbolt.org/z/r9cjof37j">Выведется</a> <code>Hello!</code>, потом <code>Ooops!</code>. После <code>throw</code> ищем подходящий обработчик, к <code>Bye!</code> уже не возвращаемся. При выходе из блока по пути к обработчику локальные объекты тоже уничтожаются.</p>
+<p>А можно просто кинуть число? Да, и поймать его можно через <code>catch (int x)</code>. В <code>catch (...)</code> попадёт любое исключение, но имени для самого объекта у нас там нет. Такой обработчик пишут последним.</p>
+<p><a href="https://godbolt.org/z/Ye911Ga4b">Более полезный пример</a> — функция работает только со значениями из отрезка от <code>0</code> до <code>100</code>. Вместо случайных чисел подадим три конкретных.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int process_value(int x) {
+    if (x &lt; 0 || x &gt; 100) {
+        throw std::invalid_argument("out of range");
+    }
+    return 2 * x;
+}
+
+int main() {
+    int values[] = {3, -1, 42};
+    for (int x : values) {
+        try {
+            std::cout &lt;&lt; process_value(x) &lt;&lt; '\n';
+        } catch (const std::invalid_argument&amp; e) {
+            std::cout &lt;&lt; e.what() &lt;&lt; '\n';
+        }
+    }
+}
+// 6
+// out of range
+// 84
+</code></pre>
+<p>Ловим исключение по константной ссылке, текст ошибки достаём через <code>what()</code>. Почему успели обработать <code>42</code>? <code>try</code> расположен <strong>внутри</strong> цикла. Если обернуть в него весь цикл, на <code>-1</code> мы выйдем из цикла в обработчик.</p>
+<h2 id="часть-2-типы"><a class="header" href="#часть-2-типы">Часть 2. Типы</a></h2>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-02/main2.html">Вторая презентация</a> начинается в записи с <strong>1:46:52</strong>.</p>
+<h3 id="зачем-нам-вообще-тип"><a class="header" href="#зачем-нам-вообще-тип">Зачем нам вообще тип?</a></h3>
+<p>Положили в память четвёрку. Какие там будут биты? А мы положили <code>4</code> или <code>4.0f</code>? Тип определяет, как интерпретировать данные и какие операции с ними можно делать. Тип есть и у объекта, и у выражения, и у функции.</p>
+<p>На слайдах <a href="https://en.cppreference.com/w/cpp/language/types">фундаментальные типы</a> разделили на три группы.</p>
+<ul>
+<li><code>void</code> — например, функция ничего не возвращает. Объект типа <code>void</code> завести нельзя, а указатель <code>void*</code> можно.</li>
+<li><code>std::nullptr_t</code> — тип литерала <code>nullptr</code>.</li>
+<li>Арифметические типы — целочисленные (в том числе <code>bool</code> и символьные типы) и типы с плавающей точкой.</li>
+</ul>
+<p>У <code>bool</code> всего два значения, <code>true</code> и <code>false</code>. Но отдельно стоящий объект типа <code>bool</code> занимает как минимум один байт.</p>
+<h3 id="сколько-весит-int"><a class="header" href="#сколько-весит-int">Сколько весит int</a></h3>
+<p><code>sizeof</code> считает размер в байтах, <code>sizeof(char) == 1</code> по определению. Сколько бит в одном таком байте, говорит <code>CHAR_BIT</code> из <code>&lt;climits&gt;</code>. Обычно их восемь.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Тип</th><th style="text-align: right">Минимальная ширина в битах</th><th style="text-align: right">Типичный размер в байтах на 64-битных Linux и macOS</th></tr>
+</thead>
+<tbody>
+<tr><td><code>short</code></td><td style="text-align: right">16</td><td style="text-align: right">2</td></tr>
+<tr><td><code>int</code></td><td style="text-align: right">16</td><td style="text-align: right">4</td></tr>
+<tr><td><code>long</code></td><td style="text-align: right">32</td><td style="text-align: right">8</td></tr>
+<tr><td><code>long long</code></td><td style="text-align: right">64</td><td style="text-align: right">8</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>long</code> и <code>long int</code> — один тип. Приписали <code>unsigned</code>, размер не поменялся, зато поменялся диапазон. Например, у <code>std::int8_t</code> он от <code>-128</code> до <code>127</code>, у <code>std::uint8_t</code> — от <code>0</code> до <code>255</code>.</p>
+<p>Почему в таблице отдельно оговорили платформу? В модели <strong>LP64</strong> и <code>long</code>, и указатель занимают 64 бита. А в <strong>LLP64</strong> (64-битная Windows) указатель тоже 64-битный, при этом <code>long</code> остался 32-битным. Если важно получить ровно 64 бита, смотрим в сторону <code>std::int64_t</code> из <code>&lt;cstdint&gt;</code>.</p>
+<h3 id="как-записать-45-во-float"><a class="header" href="#как-записать-45-во-float">Как записать 4.5 во float</a></h3>
+<p>Разберём пример из дополнения к лекции. Для привычного формата <strong>IEEE 754 binary32</strong> есть 1 бит знака, 8 бит порядка и 23 бита дробной части мантиссы.</p>
+<ol>
+<li><code>4.5</code> — это <code>4 + 1/2</code>, т.е. в двоичной системе <code>100.1</code>.</li>
+<li>Двигаем точку влево на две позиции, получили <code>1.001 × 2²</code>.</li>
+<li>Число положительное, бит знака <code>0</code>. К порядку прибавляем смещение <code>127</code>. Получаем <code>129</code>, в двоичном виде <code>10000001</code>.</li>
+<li>У нормализованного числа первая единица и так известна. Записываем только то, что после точки, и дополняем справа нулями.</li>
+</ol>
+<pre><code class="language-text">0 | 10000001 | 00100000000000000000000
+↑       ↑                ↑
+знак  порядок       дробная часть
+</code></pre>
+<p>Можно <a href="https://www.h-schmidt.net/FloatConverter/IEEE754.html">потыкать биты руками</a>. У привычного <code>double</code> в формате binary64 распределение уже <code>1 + 11 + 52</code>. А вот представление <code>long double</code> зависит от платформы. Ещё в IEEE 754 есть <code>+∞</code>, <code>-∞</code>, <code>-0.0</code> и <code>NaN</code>.</p>
+<p>Как узнать границы типа у себя? Есть <a href="https://en.cppreference.com/w/cpp/types/numeric_limits"><code>std::numeric_limits</code></a> из <code>&lt;limits&gt;</code>.</p>
+<pre><code class="language-cpp">using D = std::numeric_limits&lt;double&gt;;
+
+std::cout &lt;&lt; D::max() &lt;&lt; '\n';    // наибольшее конечное
+std::cout &lt;&lt; D::min() &lt;&lt; '\n';    // наименьшее положительное нормализованное
+std::cout &lt;&lt; D::lowest() &lt;&lt; '\n'; // самое отрицательное конечное
+</code></pre>
+<p>Вот тут можно попасться. Для <code>int</code> вызовы <code>min()</code> и <code>lowest()</code> дают одно и то же. Для <code>double</code> они даже разных знаков.</p>
+<h3 id="char-signed-char-и-unsigned-char"><a class="header" href="#char-signed-char-и-unsigned-char">char, signed char и unsigned char</a></h3>
+<p>Допустим, у меня на платформе <code>char</code> знаковый. Правда ли тогда, что <code>char</code> и <code>signed char</code> — один и тот же тип?</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+int main() {
+    std::cout &lt;&lt; std::is_same_v&lt;char, signed char&gt;
+              &lt;&lt; std::is_same_v&lt;char, unsigned char&gt;; // 00
+}
+</code></pre>
+<p><code>std::is_same_v</code> проверяет на этапе компиляции, совпадают ли типы. Все три типа разные, а знаковость обычного <code>char</code> зависит от реализации.</p>
+<p>Один <code>char</code> не обязан вмещать одну букву. Например, в UTF-8 на <code>A</code> нужен один байт, а на <code>Я</code> — два. Для кодовых единиц UTF-8, UTF-16 и UTF-32 есть <code>char8_t</code> (с C++20), <code>char16_t</code> и <code>char32_t</code>. Размер <code>wchar_t</code> зависит от платформы. <a href="https://godbolt.org/z/M78YK7WoT">Пример с wchar_t</a>.</p>
+<p>А <code>unsigned char</code> ещё удобно использовать, чтобы смотреть на представление объекта по байтам. Возьмём вопрос с <strong>1:57:16</strong>. В каком из четырёх байтов <code>std::uint32_t</code> мы увидим нашу четвёрку?</p>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    std::uint32_t x = 4;
+    unsigned char bytes[sizeof(x)];
+    std::memcpy(bytes, &amp;x, sizeof(x));
+
+    for (unsigned char b : bytes) {
+        std::cout &lt;&lt; static_cast&lt;int&gt;(b) &lt;&lt; ' ';
+    }
+}
+</code></pre>
+<p>При восьмибитном байте на little-endian увидим <code>4 0 0 0</code>, на big-endian — <code>0 0 0 4</code>. Привели к <code>int</code>, чтобы увидеть числа, иначе поток попытался бы напечатать символы.</p>
+<p>А если у нас в структуре сначала лежит <code>int</code> на 4 байта, потом <code>char</code> на 1 байт, почему <code>sizeof</code> часто даёт 8? Представим массив таких структур. Если бы размер был 5, то следующий <code>int</code> начинался бы со смещением 5. При выравнивании <code>int</code> по 4 байтам это не подходит, поэтому в конце первой структуры остаются 3 байта <strong>padding</strong>. Подробнее в <a href="./lection_6.html">шестой лекции</a>.</p>
+<h3 id="литералы"><a class="header" href="#литералы">Литералы</a></h3>
+<p><strong>Литерал</strong> — как мы записываем в исходнике конкретное значение определённого типа. Иногда достаточно добавить одну букву, и тип уже другой.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Что написали</th><th>Какой тип получили</th></tr>
+</thead>
+<tbody>
+<tr><td><code>10</code>, <code>10u</code></td><td><code>int</code>, <code>unsigned int</code></td></tr>
+<tr><td><code>10L</code>, <code>10UL</code>, <code>10LL</code></td><td><code>long</code>, <code>unsigned long</code>, <code>long long</code></td></tr>
+<tr><td><code>12.2</code>, <code>12.2f</code>, <code>12.2L</code></td><td><code>double</code>, <code>float</code>, <code>long double</code></td></tr>
+<tr><td><code>'a'</code>, <code>"a"</code></td><td><code>char</code>, массив <code>const char[2]</code></td></tr>
+<tr><td><code>true</code>, <code>false</code></td><td><code>bool</code></td></tr>
+<tr><td><code>nullptr</code></td><td><code>std::nullptr_t</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Можно даже придумать свой суффикс. Пример со слайда чуть дополним, чтобы использовать длину, которую нам уже передали.</p>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+std::string operator""_x2(const char* s, std::size_t n) {
+    std::string str(s, n);
+    return str + str;
+}
+
+int main() {
+    std::cout &lt;&lt; "abc"_x2 &lt;&lt; '\n'; // abcabc
+}
+</code></pre>
+<h3 id="операторы"><a class="header" href="#операторы">Операторы</a></h3>
+<ul>
+<li><code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code> — сравнения. Один <code>=</code> — присваивание.</li>
+<li><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code> — арифметика. <code>5 / 2</code> даст <code>2</code>, <code>5 % 2</code> даст <code>1</code>, а <code>5 / 2.0</code> даст <code>2.5</code>.</li>
+<li><code>~</code>, <code>&amp;</code>, <code>|</code>, <code>^</code> — побитовые NOT, AND, OR и XOR. Например, <code>0b1100 &amp; 0b1010</code> даст <code>0b1000</code>. Через <code>&lt;&lt;</code> и <code>&gt;&gt;</code> сдвигаем биты.</li>
+<li><code>+=</code>, <code>-=</code>, <code>*=</code>, <code>&amp;=</code>, <code>&lt;&lt;=</code> и т.д. — составное присваивание. В <code>a[i++] += 2</code> левый операнд вычисляется один раз.</li>
+<li><code>!</code>, <code>&amp;&amp;</code>, <code>||</code> — логические операции. В отличие от побитового <code>&amp;</code>, встроенный <code>&amp;&amp;</code> может вообще не вычислить правую часть.</li>
+</ul>
+<pre><code class="language-cpp">int a = 10;
+int b = a++; // a == 11, b == 10
+
+int c = 10;
+int d = ++c; // c == 11, d == 11
+</code></pre>
+<p>У встроенного префиксного инкремента результат обозначает сам изменённый объект (<strong>lvalue</strong>), у постфиксного получаем старое значение (<strong>prvalue</strong>). Поэтому <code>++a = 42;</code> скомпилируется, а <code>a++ = 42;</code> уже нет. С <code>--</code> аналогично.</p>
+<h2 id="указатели"><a class="header" href="#указатели">Указатели</a></h2>
+<h3 id="как-поменять-переменную-зная-её-адрес"><a class="header" href="#как-поменять-переменную-зная-её-адрес">Как поменять переменную, зная её адрес</a></h3>
+<pre><code class="language-cpp">int x = 3;
+int* p = &amp;x;
+*p = 4; // теперь x == 4
+</code></pre>
+<ul>
+<li><code>int*</code> — тип «указатель на <code>int</code>».</li>
+<li><code>&amp;x</code> — взяли адрес объекта <code>x</code>.</li>
+<li><code>*p</code> — разыменовали указатель. Получили доступ к тому же <code>x</code>, поэтому присваивание меняет исходную переменную.</li>
+</ul>
+<p>На обычной 64-битной машине <code>sizeof(p)</code> может быть <code>8</code>, а <code>sizeof(*p)</code> — <code>4</code>. В первом случае спрашиваем размер самого указателя, во втором — размер <code>int</code>.</p>
+<h3 id="nullptr-висячий-указатель-и-void"><a class="header" href="#nullptr-висячий-указатель-и-void">nullptr, висячий указатель и void*</a></h3>
+<pre><code class="language-cpp">int* p = nullptr;
+if (p &amp;&amp; *p == 42) {
+    std::cout &lt;&lt; "found";
+}
+</code></pre>
+<p><code>nullptr</code> обозначает отсутствие объекта. Разыменовывать такой указатель нельзя. Здесь нас спасло ленивое вычисление <code>&amp;&amp;</code>, проверка <code>*p == 42</code> даже не запустилась. Это свойство <strong>встроенного</strong> <code>&amp;&amp;</code>, при перегрузке оператора такой гарантии нет.</p>
+<p>Почему на курсе пишем <code>nullptr</code> вместо <code>NULL</code>? <code>NULL</code> — макрос, который может оказаться целочисленным нулём. Для перегрузок <code>f(int)</code> и <code>f(int*)</code> вызов <code>f(0)</code> выберет первый вариант, а <code>f(nullptr)</code> — второй.</p>
+<pre><code class="language-cpp">int* bad() {
+    int i = 0;
+    return &amp;i; // к моменту использования i уже не будет
+}
+</code></pre>
+<p>Вот почему одной проверки <code>if (p)</code> мало. Когда время жизни локального <code>i</code> закончилось, указатель на него автоматически в <code>nullptr</code> не превратился. Обращение к объекту через такой <strong>dangling pointer</strong> — UB. Segmentation fault — один из возможных исходов, программа может и не упасть.</p>
+<p>Указатель на объект можно преобразовать в <code>void*</code>, сохраняя константность. Например, если некоторой функции нужно передать адрес, а тип объекта ей не важен.</p>
+<pre><code class="language-cpp">int i = 1;
+int* pi = &amp;i;
+void* raw = pi;
+int* back = static_cast&lt;int*&gt;(raw);
+*back = 42; // i == 42
+</code></pre>
+<p>Назад привели явно. Проверки «а правда ли там лежит <code>int</code>» у <code>static_cast</code> нет. Что было по этому адресу, мы должны знать сами. У <code>void</code> нет размера, поэтому <code>*raw</code> для доступа к значению и арифметика вроде <code>raw + 1</code> в стандартном C++ не работают.</p>
+<h3 id="к-чему-относится-const"><a class="header" href="#к-чему-относится-const">К чему относится const</a></h3>
+<p>Пусть у нас есть <code>int i = 32, j = 1;</code>. Хотим понять, какие из двух строчек разрешит компилятор.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Объявление</th><th style="text-align: center"><code>p = &amp;j;</code></th><th style="text-align: center"><code>*p = 100;</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>int* p = &amp;i;</code></td><td style="text-align: center">да</td><td style="text-align: center">да</td></tr>
+<tr><td><code>const int* p = &amp;i;</code></td><td style="text-align: center">да</td><td style="text-align: center">нет</td></tr>
+<tr><td><code>int* const p = &amp;i;</code></td><td style="text-align: center">нет</td><td style="text-align: center">да</td></tr>
+<tr><td><code>const int* const p = &amp;i;</code></td><td style="text-align: center">нет</td><td style="text-align: center">нет</td></tr>
+</tbody>
+</table>
+</div>
+<p>Удобно читать от имени переменной справа налево. В <code>int* const p</code> сам <code>p</code> константный, а через него мы можем менять <code>int</code>. В <code>const int* p</code> запрещено менять число <strong>через этот указатель</strong>. Само <code>i</code> как было обычным <code>int</code>, так и осталось, написать <code>i = 100;</code> можно.</p>
+<h3 id="почему-int-не-приводится-к-const-int"><a class="header" href="#почему-int-не-приводится-к-const-int">Почему <code>int**</code> не приводится к <code>const int**</code></a></h3>
+<p>Этот <a href="https://godbolt.org/z/M5svvY9W8">пример со слайдов</a> на <strong>2:25:30</strong> пропустили. Разберём его, потому что в <code>popZeros</code> на <a href="./seminar_2.html#2-array_utils">семинаре</a> нам как раз встретится <code>const int**</code>. На одном уровне всё работает, <code>int*</code> можно положить в <code>const int*</code>. Давайте представим, что разрешили то же самое и на двух уровнях.</p>
+<pre><code class="language-cpp">const int value = 100;
+int* thief = nullptr;
+
+const int** p = &amp;thief; // ошибка компиляции, допустим, что разрешили
+*p = &amp;value;            // тогда записали бы адрес value в thief
+*thief = 101;           // попытались бы изменить константный объект
+</code></pre>
+<p>В чём подвох? Присваиванием <code>*p = &amp;value;</code> мы могли бы записать адрес константы в обычный <code>int*</code>. Именно поэтому компилятор <a href="https://eel.is/c++draft/conv.qual">запрещает такое преобразование</a> ещё на строке с <code>&amp;thief</code>.</p>
+<p>А вот <code>const int* const* p = &amp;thief;</code> корректно. Теперь промежуточный указатель через <code>*p</code> менять нельзя, и трюк уже не пройдёт.</p>
+<h2 id="массивы"><a class="header" href="#массивы">Массивы</a></h2>
+<pre><code class="language-cpp">// внутри функции
+int a[3];             // элементы не инициализировали, читать пока нельзя
+int b[3] = {};        // 0 0 0
+int c[3] = {1, 2};    // 1 2 0
+int d[] = {1, 2, 3};  // размер вывели по инициализатору
+
+int m[3][2] = {{1, 2}, {3, 4}, {5, 6}};
+int x = m[1][0];      // 3
+</code></pre>
+<p><code>int d[3]</code> — три объекта типа <code>int</code> подряд. <code>m</code> — массив из трёх массивов, в каждом по два <code>int</code>. Размер встроенного массива здесь должен быть известен на этапе компиляции, а вот индекс при обращении вполне можно прочитать с клавиатуры.</p>
+<p>На занятии такие массивы называли статическими, имея в виду <strong>фиксированный размер</strong>. Время хранения — отдельный вопрос. У локального <code>int a[3];</code> оно автоматическое, у <code>static int a[3];</code> — статическое.</p>
+<h3 id="откуда-sizeof-знает-про-тройку"><a class="header" href="#откуда-sizeof-знает-про-тройку">Откуда sizeof знает про тройку?</a></h3>
+<p>Вопрос с <strong>2:36:09</strong>. Посмотрим на типы.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+
+int main() {
+    int a[] = {1, 2, 3};
+    int* p = a; // то же, что &amp;a[0]
+
+    std::cout &lt;&lt; sizeof(a) &lt;&lt; '\n'; // 3 * sizeof(int), обычно 12
+    std::cout &lt;&lt; sizeof(p) &lt;&lt; '\n'; // sizeof(int*), часто 8
+    std::cout &lt;&lt; std::size(a);      // 3
+}
+</code></pre>
+<p>У <code>a</code> тип <code>int[3]</code>, размер уже зашит в типе. Когда инициализируем <code>p</code>, срабатывает <strong>array-to-pointer decay</strong> — массив преобразуется в указатель на первый элемент. Сколько элементов после него, из <code>p</code> уже не достать.</p>
+<p>В <code>sizeof(a)</code> такого преобразования нет, поэтому и получаем размер <strong>всего</strong> массива. Количество элементов можно найти через <code>sizeof(a) / sizeof(a[0])</code> или с C++17 просто <code>std::size(a)</code>.</p>
+<p>А если написать <code>&amp;a</code>, получим указатель на весь массив, тип <code>int (*)[3]</code>. В этом примере <code>p + 1</code> сдвигается на один <code>int</code>, а <code>&amp;a + 1</code> — сразу на весь массив из трёх <code>int</code>.</p>
+<h3 id="c-строки"><a class="header" href="#c-строки">C-строки</a></h3>
+<pre><code class="language-cpp">const char* p = "hello";
+const char a[] = "hello";
+char b[] = "hello";
+b[0] = 'H'; // теперь в b лежит "Hello"
+</code></pre>
+<p>У самого литерала <code>"hello"</code> тип <a href="https://eel.is/c++draft/lex.string"><code>const char[6]</code></a>. Пять букв, а шестой элемент — завершающий нуль <code>'\0'</code>.</p>
+<pre><code class="language-text">индекс    0    1    2    3    4    5
+         'h'  'e'  'l'  'l'  'o'  '\0'
+</code></pre>
+<p>В <code>p</code> положили адрес первого символа литерала. А для <code>a</code> и <code>b</code> создали свои массивы и скопировали в них символы вместе с нулём. Поэтому у <code>b</code> можно убрать <code>const</code>. Написать <code>char* p = "hello";</code> в современном C++ нельзя.</p>
+<p>Что произойдёт, если поставить ещё один <code>'\0'</code> посреди строки, посмотрим на <a href="./seminar_2.html#strlen-и-sizeof">семинаре</a>.</p>
+<h3 id="арифметика-указателей"><a class="header" href="#арифметика-указателей">Арифметика указателей</a></h3>
+<pre><code class="language-cpp">int a[20]{};
+int* p = a + 3;
+int* q = a + 10;
+
+*p = 42; // a[3] == 42
+</code></pre>
+<p>Прибавили <code>3</code> к адресу начала массива. На сколько байт сдвинулись? На <code>3 * sizeof(int)</code>. Шагаем по <strong>элементам</strong>. Именно поэтому <code>a[i]</code> работает как <code>*(a + i)</code>. Отсюда же странный пример с лекции, <code>3[a]</code> тоже сработает, т.к. <code>*(3 + a)</code> даёт тот же элемент.</p>
+<p>Вопрос с <strong>2:43:21</strong>. Я только посчитал адрес за границей массива, даже не разыменовал. Уже UB?</p>
+<pre><code class="language-text">a - 1    a + 0    a + 1   ...   a + 19    a + 20    a + 21
+  ✗       [0]      [1]          [19]        end        ✗
+</code></pre>
+<ul>
+<li><code>a + 19</code> указывает на последний элемент.</li>
+<li><code>a + 20</code> получить <strong>можно</strong>. Это позиция сразу после массива, ака <strong>one past the end</strong>. С ней можно сравнивать указатель, но разыменовывать её нельзя.</li>
+<li>Если вычислить <code>a - 1</code> или <code>a + 21</code>, уже получим UB. Разыменование для этого не требуется. Отдельный объект для такой арифметики рассматривается как массив из одного элемента.</li>
+</ul>
+<p>В обратную сторону тоже работает. Если есть два указателя в одном массиве, можно спросить, на сколько элементов один отстоит от другого.</p>
+<pre><code class="language-cpp">std::ptrdiff_t diff = q - p; // 10 - 3 == 7
+std::ptrdiff_t back = p - q; // 3 - 10 == -7
+
+char s[] = "abcdefgh";
+std::cout &lt;&lt; s[diff]; // h
+</code></pre>
+<p>Вот и ответ на вопрос в конце лекции (<strong>2:48:11</strong>). В <code>diff</code> лежит семёрка. Взяли разность указателей на <code>int</code> и использовали её как смещение на семь <code>char</code>. <code>std::ptrdiff_t</code> из <code>&lt;cstddef&gt;</code> — знаковый целочисленный тип.</p>
+<p>Вычитать указатели на элементы разных массивов нельзя. Если разность не представима в <code>std::ptrdiff_t</code>, это тоже UB. <a href="https://eel.is/c++draft/expr.add">Правила для сложения и вычитания указателей</a>.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="seminar_1.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="seminar_2.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="seminar_1.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="seminar_2.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
