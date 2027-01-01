@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "ayu";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-521f787c.js";
+            window.path_to_searchindex_js = "searchindex-f7ff4eda.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-d0f5d541.js"></script>
+        <script src="toc-2f0389f8.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -706,6 +706,882 @@ int main() {
 <h3 id="сдача"><a class="header" href="#сдача">Сдача</a></h3>
 <p>Для первой дорешки нужен <code>Makefile</code> под <code>g++</code>. Названия целей берём из заготовки. Для консольного ввода и вывода используем <code>std::cin</code> и <code>std::cout</code>, лишние приглашения вроде <code>Enter a number</code> в вывод не добавляем.</p>
 <p>Пушим решение в основную ветку выданного репозитория и смотрим, как прошли тесты. Задачи в дорешке оценивают по отдельности. Если условие расходится с тестами, пишем преподавателю.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="лекция-2-fundamentals"><a class="header" href="#лекция-2-fundamentals">Лекция 2. Fundamentals</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-02/main.html">Слайды</a> · <a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-02/main2.html">Дополнение про типы</a> · <a href="#семинар-2-преобразования-типов-массивы-и-c-строки">Семинар 2</a> · 15.09.2026</p>
+<ul>
+<li><strong>До перерыва</strong> — <a href="#statements">блоки и static</a>, <a href="#selection-statements">if и switch</a>, <a href="#циклы">циклы</a>, <a href="#jump-statements">переходы</a>, <a href="#исключения">исключения</a>.</li>
+<li><strong>После перерыва</strong> — <a href="#часть-2-типы">типы</a>, <a href="#литералы">литералы</a>, <a href="#операторы">операторы</a>, <a href="#указатели">указатели</a>, <a href="#массивы">массивы</a>, <a href="#c-строки">C-строки</a>, <a href="#арифметика-указателей">арифметика указателей</a>.</li>
+</ul>
+<h2 id="statements"><a class="header" href="#statements">Statements</a></h2>
+<p>На <a href="#expression-и-statement">прошлом семинаре</a> мы пытались понять, где у нас заканчивается expression и начинается statement. Давайте возьмём совсем маленькую программу.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    int i = 0;      // declaration statement
+    std::cin &gt;&gt; i;  // expression statement
+    return i;       // jump statement
+}
+</code></pre>
+<p>В теле <code>main</code> три инструкции, ака <strong>statements</strong>. А если взять всё тело целиком вместе с фигурными скобками, то это тоже один statement — <strong>compound statement</strong>, он же блок. Именно поэтому после <code>if</code>, где по синтаксису ожидается одна инструкция, мы спокойно пишем целый блок.</p>
+<h3 id="block-scope-в-каком-порядке-вызовутся-деструкторы"><a class="header" href="#block-scope-в-каком-порядке-вызовутся-деструкторы">Block scope. В каком порядке вызовутся деструкторы?</a></h3>
+<p>Зачем нам ещё одни фигурные скобки посреди функции, если у нас там ни <code>if</code>, ни цикла? Допустим, мы завели какой-то объект и хотим, чтобы он уничтожился до конца функции. Как проверить, что так и произошло?</p>
+<p><a href="https://godbolt.org/z/oP64qPWoe">Пример с лекции</a> (<strong>20:35</strong>). Пока про классы достаточно знать, что при уничтожении объекта вызывается его деструктор. В нашем случае он просто печатает имя.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+#define LogAfterDelete(name) \
+    struct name { ~name() { std::cout &lt;&lt; #name &lt;&lt; '\n'; } } instance##name;
+
+int main() {
+    LogAfterDelete(INIT)
+    {
+        LogAfterDelete(A)
+        LogAfterDelete(B)
+    }
+    std::cout &lt;&lt; "[--- CHECKPOINT ---]\n";
+}
+</code></pre>
+<p>А что за <code>instance</code>? Это вообще ключевое слово? Посмотрим результат препроцессинга через <code>clang++ -E -P main.cpp</code>. Из строчки <code>LogAfterDelete(A)</code> получили примерно следующее.</p>
+<pre><code class="language-cpp">struct A {
+    ~A() { std::cout &lt;&lt; "A" &lt;&lt; '\n'; }
+} instanceA;
+</code></pre>
+<ul>
+<li><code>#name</code> превращает аргумент макроса в строковый литерал. Из <code>A</code> получилось <code>"A"</code>.</li>
+<li><code>instance##name</code> склеивает два токена. Получили имя переменной <code>instanceA</code>. Здесь мы заодно с определением структуры создали объект этой структуры.</li>
+</ul>
+<pre><code class="language-text">B
+A
+[--- CHECKPOINT ---]
+INIT
+</code></pre>
+<p>Почему сначала <code>B</code>, если <code>A</code> написали раньше? При выходе из блока обычные локальные объекты уничтожаются <strong>в порядке, обратном порядку создания</strong>. Внутренний блок закончился, поэтому сначала уничтожили <code>instanceB</code>, потом <code>instanceA</code>. А <code>instanceINIT</code> всё ещё жив, до его закрывающей скобки мы ещё не дошли.</p>
+<blockquote>
+<p><strong>Scope</strong> — где в коде нам видно имя. <strong>Lifetime</strong> — когда существует сам объект. На обычной локальной переменной легко решить, что это одно и то же. Посмотрим на <code>static</code>.</p>
+</blockquote>
+<h3 id="declaration-statement"><a class="header" href="#declaration-statement">Declaration statement</a></h3>
+<pre><code class="language-cpp">void foo() {
+    [[maybe_unused]] static bool const b = 32;
+}
+</code></pre>
+<p>Что мы тут понаписали ради одной переменной?</p>
+<ul>
+<li><code>[[maybe_unused]]</code> — стандартный атрибут с C++17. Подсказываем компилятору, что переменная может не использоваться. Удобно, если включён <code>-Werror</code>.</li>
+<li><code>bool const</code>, он же <code>const bool</code> — тип. Поменять значение <code>b</code> после инициализации нельзя.</li>
+<li><code>32</code> при приведении к <code>bool</code> даст <code>true</code>. Из целых чисел только <code>0</code> даст <code>false</code>.</li>
+<li><code>static</code> тут относится ко времени хранения. А что изменится, если его убрать?</li>
+</ul>
+<h3 id="локальный-static"><a class="header" href="#локальный-static">Локальный static</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+int f() {
+    static int i = 1;
+    return ++i;
+}
+
+int main() {
+    assert(f() == 2);
+    assert(f() == 3);
+}
+</code></pre>
+<p>Без <code>static</code> на каждом вызове <code>f</code> мы бы заново заводили <code>i</code>, записывали в неё единичку и возвращали двойку. Второй <code>assert</code> упал бы. <a href="https://godbolt.org/z/7bPoKWMYn">Можно проверить</a>.</p>
+<p>Со <code>static</code> из <code>f</code> вышли, а <code>i</code> со значением <code>2</code> никуда не делась. В следующий раз инкрементируем ту же самую переменную. При этом написать в <code>main</code> просто <code>std::cout &lt;&lt; i;</code> всё ещё нельзя, имя видно только внутри <code>f</code>.</p>
+<p>Если начальное значение приходится вычислять во время выполнения, <a href="https://eel.is/c++draft/stmt.dcl">динамическая инициализация</a> происходит при первом проходе через объявление. А константу вроде нашей единицы можно записать ещё до входа в <code>main</code>.</p>
+<p>Вопрос с лекции (<strong>35:15</strong>). Можно ли вернуть из функции указатель на такую локальную переменную?</p>
+<pre><code class="language-cpp">int* counter() {
+    static int n = 0;
+    return &amp;n;
+}
+
+int main() {
+    *counter() = 41;
+    ++*counter(); // меняем тот же n, теперь там 42
+}
+</code></pre>
+<p>Можно, объект переживает выход из функции. Если убрать <code>static</code>, уже к моменту обращения через указатель время жизни <code>n</code> закончится.</p>
+<p>А на <a href="#linkage-зачем-тогда-нужен-заголовочник">первой лекции</a> писали <code>static int private_access_token</code> <strong>вне функций</strong>. Там у переменной и так статическое время хранения, а <code>static</code> давал её имени internal linkage.</p>
+<h3 id="expression-statement"><a class="header" href="#expression-statement">Expression statement</a></h3>
+<pre><code class="language-cpp">int n = 1;
+n += 3;
+std::cout &lt;&lt; n &lt;&lt; '\n';
+; // null statement
+</code></pre>
+<p><code>n += 3</code> — выражение. У него есть побочный эффект, мы изменили <code>n</code>. При этом результат выражения тоже можно использовать, например <code>std::cout &lt;&lt; (n += 3);</code>. Если просто поставить после выражения <code>;</code>, получим <strong>expression statement</strong>. Результат отбросили, эффект остался.</p>
+<p>А что возвращает <code>std::cout &lt;&lt; n</code>? Ссылку на тот же поток. За счёт этого и получается писать цепочки.</p>
+<pre><code class="language-cpp">(std::cout &lt;&lt; n) &lt;&lt; '\n';
+</code></pre>
+<p>Само выражение перед <code>;</code> можно вообще опустить. Поэтому в <code>if (flag); do_work();</code> тело <code>if</code> пустое, а <code>do_work()</code> вызовется при любом <code>flag</code>.</p>
+<h3 id="в-каком-порядке-всё-вычисляется"><a class="header" href="#в-каком-порядке-всё-вычисляется">В каком порядке всё вычисляется?</a></h3>
+<p>Допустим, <code>foo()</code> и <code>bar()</code> что-то выводят в консоль. Как понять, чей вывод увидим первым? В записи это обсуждали с <strong>42:48</strong>. Для C++23 картина такая.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Что написали</th><th>Что знаем про порядок</th></tr>
+</thead>
+<tbody>
+<tr><td><code>foo() + bar()</code></td><td>Первой может вызваться любая из двух функций</td></tr>
+<tr><td><code>f(foo(), bar())</code></td><td>Какой аргумент вычислится первым, не задано. С C++17 вычисления этих аргументов не перемешиваются</td></tr>
+<tr><td><code>foo() = bar()</code></td><td>С C++17 сначала вычисляется правая часть, потом левая. Здесь <code>foo</code> должна вернуть, например, <code>int&amp;</code></td></tr>
+<tr><td><code>std::cout &lt;&lt; foo() &lt;&lt; bar()</code></td><td>С C++17 сначала <code>foo()</code>, потом <code>bar()</code></td></tr>
+<tr><td><code>foo() &amp;&amp; bar()</code></td><td>Для встроенного <code>&amp;&amp;</code> сначала <code>foo()</code>. Если получили <code>false</code>, на этом всё</td></tr>
+<tr><td><code>foo() || bar()</code></td><td>Для встроенного <code>||</code> сначала <code>foo()</code>. Если получили <code>true</code>, на этом всё</td></tr>
+</tbody>
+</table>
+</div>
+<p>Скобки в <code>(a + b) * c</code> говорят, что умножать будем результат сложения. Из этого не следует, что <code>c</code> обязаны вычислить в последнюю очередь.</p>
+<blockquote>
+<p>Можно отдельно посмотреть правила для <a href="https://eel.is/c++draft/expr.call">аргументов функции</a>, <a href="https://eel.is/c++draft/expr.assign">присваивания</a> и <a href="https://eel.is/c++draft/expr.shift"><code>&lt;&lt;</code></a>. Если от порядка вызовов зависит ответ, проще разнести их по строчкам.</p>
+</blockquote>
+<h2 id="selection-statements"><a class="header" href="#selection-statements">Selection statements</a></h2>
+<h3 id="сколько-всего-можно-написать-внутри-if"><a class="header" href="#сколько-всего-можно-написать-внутри-if">Сколько всего можно написать внутри if</a></h3>
+<pre><code class="language-cpp">if (int x = get_somehow()) {
+    std::cout &lt;&lt; x;  // попали сюда, если x != 0
+} else {
+    std::cout &lt;&lt; x;  // x здесь тоже виден и равен 0
+}
+// тут этого x уже нет
+</code></pre>
+<p>Где условие? Мы прямо в условии объявили переменную, проинициализировали и проверили её значение. Можно написать <code>if (int x{get_somehow()})</code>. А вот вариант с круглыми скобками <code>if (int x(get_somehow()))</code> из вопроса на <strong>54:09</strong> не скомпилируется. В таком объявлении нужны <code>=</code> или фигурные скобки.</p>
+<p>А если хочется проверить что-то посложнее, чем «ненулевой ли у нас <code>x</code>»? С C++17 есть <strong>init-statement</strong>.</p>
+<pre><code class="language-cpp">if (int x = get_somehow(); x &lt; 5) {
+    std::cout &lt;&lt; x;
+} else if (x == 5) {
+    std::cout &lt;&lt; "five";
+}
+</code></pre>
+<p>До <code>;</code> выполняем инициализацию, после неё проверяем условие. При <code>x == 0</code> в первом примере попадали в <code>else</code>, а здесь попадём в первую ветку. Переменная доступна во всей цепочке, включая <code>else if</code> и <code>else</code>.</p>
+<p>Удобный пример с лекции — найти элемент по ключу в <code>std::map</code>. Сам итератор в <code>bool</code> не приводится, надо сравнить его с <code>end()</code>.</p>
+<pre><code class="language-cpp">if (auto it = m.find(10); it != m.end()) {
+    std::cout &lt;&lt; it-&gt;second;
+}
+</code></pre>
+<p>А если написать <code>if (std::lock_guard lock(mx); shared_flag)</code>, то до проверки флага захватим мьютекс. Когда выйдем из всего <code>if</code>, деструктор <code>lock</code> его отпустит. Даже если флаг был ложным и в тело мы так и не зашли.</p>
+<h3 id="что-проверяет-optional"><a class="header" href="#что-проверяет-optional">Что проверяет optional</a></h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;optional&gt;
+
+int main() {
+    if (std::optional&lt;int&gt; x = 0) {
+        std::cout &lt;&lt; *x; // 0
+    }
+}
+</code></pre>
+<p>Почему мы вообще зашли в <code>if</code>? <code>std::optional&lt;int&gt;</code> может хранить число, а может быть пустым. В условии проверяется <strong>есть ли значение</strong>. Ноль — вполне себе значение. Если вместо <code>0</code> написать <code>std::nullopt</code>, в тело уже не попадём.</p>
+<h3 id="switch-и-метки"><a class="header" href="#switch-и-метки">switch и метки</a></h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+using State = int;
+constexpr State STOPPED = 0;
+constexpr State RUNNING = 1;
+
+void print_state(State state) {
+    switch (state) {
+        case STOPPED:
+            std::cout &lt;&lt; "stopped\n";
+            break;
+        case RUNNING:
+            std::cout &lt;&lt; "running\n";
+            break;
+        default:
+            std::cout &lt;&lt; "unknown\n";
+    }
+}
+</code></pre>
+<p>В <code>switch</code> вычисляем условие один раз и переходим на нужную <strong>метку</strong>. Подойдёт целочисленный тип, перечисление либо тип, который к ним приводится. Как и в <code>if</code>, можно добавить init-statement.</p>
+<ul>
+<li>Значения у <code>case</code> известны на этапе компиляции и не должны повторяться. Сам <code>state</code> вполне может стать известен только во время выполнения.</li>
+<li>Если ничего не совпало, идём в <code>default</code>. Если и его нет, выходим из <code>switch</code>.</li>
+<li><code>break</code> выводит из <code>switch</code>. Сама по себе очередная метка выполнение не останавливает.</li>
+</ul>
+<p>Что будет, если вызвать <code>print_state(STOPPED)</code> и убрать первый <code>break</code>? Получим и <code>stopped</code>, и <code>running</code>. Второе условие никто заново не проверял, мы просто пошли дальше по коду. Такой переход называется <strong>fallthrough</strong>. Если специально хотим провалиться в следующий <code>case</code>, можно написать <code>[[fallthrough]];</code>.</p>
+<p>А если внутри <code>switch</code> вообще нет ни <code>case</code>, ни <code>default</code>? Условие вычислится, но заходить в тело некуда. <a href="https://godbolt.org/z/48baW6GEn">Пример без меток</a> и <a href="https://godbolt.org/z/6qs5dMG5e">пример с состояниями</a>.</p>
+<p>В записи с <strong>1:07:37</strong> смотрели ассемблер. В одном варианте компилятор сравнивал значение с нулём, затем вычитал единицу и снова проверял на ноль. Если меток много и значения идут плотно, компилятор может сделать <strong>таблицу переходов</strong> и по индексу выбрать, куда прыгать. Конкретный способ зависит от кода и оптимизаций.</p>
+<h2 id="циклы"><a class="header" href="#циклы">Циклы</a></h2>
+<h3 id="while-и-do-while"><a class="header" href="#while-и-do-while">while и do while</a></h3>
+<pre><code class="language-cpp">char str[] = "Hello";
+int k = 0;
+while (char c = str[k++]) {
+    std::cout &lt;&lt; c;
+}
+// вывели Hello, k == 6
+</code></pre>
+<p>Почему <code>k</code> уже <code>6</code>, если напечатали пять букв? На последней проверке тоже взяли символ и увеличили <code>k</code>. Символом оказался завершающий <code>'\0'</code>, в <code>bool</code> он превратился в <code>false</code>, поэтому в тело мы не зашли.</p>
+<pre><code class="language-cpp">int j = 2;
+do {
+    j += 2;
+    std::cout &lt;&lt; j &lt;&lt; ' ';
+} while (j &lt; 9);
+// 4 6 8 10
+</code></pre>
+<p>В <code>do while</code> сначала выполнили тело и только потом проверили условие. Поэтому успели вывести десятку. Даже если начать с <code>j = 100</code>, один раз в тело всё равно зайдём.</p>
+<h3 id="обычный-for"><a class="header" href="#обычный-for">Обычный for</a></h3>
+<pre><code class="language-cpp">for (int i = 0, *p = &amp;i; i &lt; 9; i += 2) {
+    std::cout &lt;&lt; i &lt;&lt; ':' &lt;&lt; *p &lt;&lt; ' ';
+}
+// 0:0 2:2 4:4 6:6 8:8
+</code></pre>
+<p>В первой части объявили сразу две переменные. <code>i</code> имеет тип <code>int</code>, а <code>p</code> — <code>int*</code>. Мы ни разу не меняли <code>p</code>. Почему же меняется <code>*p</code>? Всё время смотрим по одному и тому же адресу, а лежит там наш счётчик.</p>
+<p>В условии <code>for</code> тоже можно объявлять переменную. Вот тот же проход по строке, что и в <code>while</code>.</p>
+<pre><code class="language-cpp">for (int i = 0; char c = str[i]; ++i) {
+    std::cout &lt;&lt; c;
+}
+</code></pre>
+<h3 id="range-based-for"><a class="header" href="#range-based-for">Range-based for</a></h3>
+<p>Вопрос с лекции (<strong>1:20:39</strong>). Если я поменяю <code>item</code>, поменяется ли элемент в массиве?</p>
+<pre><code class="language-cpp">int arr[] = {1, 2, 3, 4};
+
+for (int item : arr) {
+    ++item;
+    std::cout &lt;&lt; item &lt;&lt; ' '; // 2 3 4 5
+}
+// arr всё ещё {1, 2, 3, 4}
+
+for (int&amp; item : arr) {
+    ++item;
+}
+// а теперь arr == {2, 3, 4, 5}
+</code></pre>
+<p>В первом случае на каждой итерации создавали копию очередного элемента. Во втором <code>item</code> — ссылка на сам элемент. Если хочется читать по ссылке и запретить себе менять элемент через неё, пишем <code>const int&amp; item</code>.</p>
+<h2 id="jump-statements"><a class="header" href="#jump-statements">Jump statements</a></h2>
+<ul>
+<li><code>break</code> — выходим из ближайшего цикла или <code>switch</code>. Если <code>switch</code> лежит внутри цикла, <code>break</code> из него не закончит цикл.</li>
+<li><code>continue</code> — пропускаем остаток текущей итерации. В обычном <code>for</code> перед следующей проверкой всё равно выполним шаг, например <code>++i</code>.</li>
+<li><code>return</code> — выходим из функции.</li>
+<li><code>goto</code> — переходим к именованной метке в той же функции.</li>
+</ul>
+<h3 id="а-goto-пропустит-деструктор"><a class="header" href="#а-goto-пропустит-деструктор">А goto пропустит деструктор?</a></h3>
+<p>На <strong>1:25:03</strong> по этому поводу вышел спор. Возьмём макрос <code>LogAfterDelete</code> из начала лекции и <a href="https://godbolt.org/z/z4Ko1W1bY">пример со слайда</a>.</p>
+<pre><code class="language-cpp">int main() {
+    goto lblA;
+
+lblB:
+    std::cout &lt;&lt; "lblB\n";
+    return 0;
+
+lblA:
+    std::cout &lt;&lt; "lblA\n";
+    LogAfterDelete(A)
+    goto lblB;
+}
+</code></pre>
+<pre><code class="language-text">lblA
+A
+lblB
+</code></pre>
+<p>Обратите внимание, <code>A</code> напечаталась <strong>до</strong> <code>lblB</code>. До <code>return</code> мы ещё даже не дошли. Переход на <code>lblB</code> выводит нас из области, где уже создан <code>instanceA</code>, поэтому он уничтожается при переходе.</p>
+<p>В обратную сторону есть ограничение. Если прыгнуть вперёд через <code>int x = 42;</code> прямо к использованию <code>x</code>, компилятор не даст пропустить инициализацию. <a href="https://eel.is/c++draft/stmt.dcl">Правило про переходы и уничтожение объектов</a>.</p>
+<h2 id="исключения"><a class="header" href="#исключения">Исключения</a></h2>
+<pre><code class="language-cpp">try {
+    std::cout &lt;&lt; "Hello!\n";
+    throw 42;
+    std::cout &lt;&lt; "Bye!\n";
+} catch (...) {
+    std::cout &lt;&lt; "Ooops!\n";
+}
+</code></pre>
+<p><a href="https://godbolt.org/z/r9cjof37j">Выведется</a> <code>Hello!</code>, потом <code>Ooops!</code>. После <code>throw</code> ищем подходящий обработчик, к <code>Bye!</code> уже не возвращаемся. При выходе из блока по пути к обработчику локальные объекты тоже уничтожаются.</p>
+<p>А можно просто кинуть число? Да, и поймать его можно через <code>catch (int x)</code>. В <code>catch (...)</code> попадёт любое исключение, но имени для самого объекта у нас там нет. Такой обработчик пишут последним.</p>
+<p><a href="https://godbolt.org/z/Ye911Ga4b">Более полезный пример</a> — функция работает только со значениями из отрезка от <code>0</code> до <code>100</code>. Вместо случайных чисел подадим три конкретных.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;stdexcept&gt;
+
+int process_value(int x) {
+    if (x &lt; 0 || x &gt; 100) {
+        throw std::invalid_argument("out of range");
+    }
+    return 2 * x;
+}
+
+int main() {
+    int values[] = {3, -1, 42};
+    for (int x : values) {
+        try {
+            std::cout &lt;&lt; process_value(x) &lt;&lt; '\n';
+        } catch (const std::invalid_argument&amp; e) {
+            std::cout &lt;&lt; e.what() &lt;&lt; '\n';
+        }
+    }
+}
+// 6
+// out of range
+// 84
+</code></pre>
+<p>Ловим исключение по константной ссылке, текст ошибки достаём через <code>what()</code>. Почему успели обработать <code>42</code>? <code>try</code> расположен <strong>внутри</strong> цикла. Если обернуть в него весь цикл, на <code>-1</code> мы выйдем из цикла в обработчик.</p>
+<h2 id="часть-2-типы"><a class="header" href="#часть-2-типы">Часть 2. Типы</a></h2>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-02/main2.html">Вторая презентация</a> начинается в записи с <strong>1:46:52</strong>.</p>
+<h3 id="зачем-нам-вообще-тип"><a class="header" href="#зачем-нам-вообще-тип">Зачем нам вообще тип?</a></h3>
+<p>Положили в память четвёрку. Какие там будут биты? А мы положили <code>4</code> или <code>4.0f</code>? Тип определяет, как интерпретировать данные и какие операции с ними можно делать. Тип есть и у объекта, и у выражения, и у функции.</p>
+<p>На слайдах <a href="https://en.cppreference.com/w/cpp/language/types">фундаментальные типы</a> разделили на три группы.</p>
+<ul>
+<li><code>void</code> — например, функция ничего не возвращает. Объект типа <code>void</code> завести нельзя, а указатель <code>void*</code> можно.</li>
+<li><code>std::nullptr_t</code> — тип литерала <code>nullptr</code>.</li>
+<li>Арифметические типы — целочисленные (в том числе <code>bool</code> и символьные типы) и типы с плавающей точкой.</li>
+</ul>
+<p>У <code>bool</code> всего два значения, <code>true</code> и <code>false</code>. Но отдельно стоящий объект типа <code>bool</code> занимает как минимум один байт.</p>
+<h3 id="сколько-весит-int"><a class="header" href="#сколько-весит-int">Сколько весит int</a></h3>
+<p><code>sizeof</code> считает размер в байтах, <code>sizeof(char) == 1</code> по определению. Сколько бит в одном таком байте, говорит <code>CHAR_BIT</code> из <code>&lt;climits&gt;</code>. Обычно их восемь.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Тип</th><th style="text-align: right">Минимальная ширина в битах</th><th style="text-align: right">Типичный размер в байтах на 64-битных Linux и macOS</th></tr>
+</thead>
+<tbody>
+<tr><td><code>short</code></td><td style="text-align: right">16</td><td style="text-align: right">2</td></tr>
+<tr><td><code>int</code></td><td style="text-align: right">16</td><td style="text-align: right">4</td></tr>
+<tr><td><code>long</code></td><td style="text-align: right">32</td><td style="text-align: right">8</td></tr>
+<tr><td><code>long long</code></td><td style="text-align: right">64</td><td style="text-align: right">8</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>long</code> и <code>long int</code> — один тип. Приписали <code>unsigned</code>, размер не поменялся, зато поменялся диапазон. Например, у <code>std::int8_t</code> он от <code>-128</code> до <code>127</code>, у <code>std::uint8_t</code> — от <code>0</code> до <code>255</code>.</p>
+<p>Почему в таблице отдельно оговорили платформу? В модели <strong>LP64</strong> и <code>long</code>, и указатель занимают 64 бита. А в <strong>LLP64</strong> (64-битная Windows) указатель тоже 64-битный, при этом <code>long</code> остался 32-битным. Если важно получить ровно 64 бита, смотрим в сторону <code>std::int64_t</code> из <code>&lt;cstdint&gt;</code>.</p>
+<h3 id="как-записать-45-во-float"><a class="header" href="#как-записать-45-во-float">Как записать 4.5 во float</a></h3>
+<p>Разберём пример из дополнения к лекции. Для привычного формата <strong>IEEE 754 binary32</strong> есть 1 бит знака, 8 бит порядка и 23 бита дробной части мантиссы.</p>
+<ol>
+<li><code>4.5</code> — это <code>4 + 1/2</code>, т.е. в двоичной системе <code>100.1</code>.</li>
+<li>Двигаем точку влево на две позиции, получили <code>1.001 × 2²</code>.</li>
+<li>Число положительное, бит знака <code>0</code>. К порядку прибавляем смещение <code>127</code>. Получаем <code>129</code>, в двоичном виде <code>10000001</code>.</li>
+<li>У нормализованного числа первая единица и так известна. Записываем только то, что после точки, и дополняем справа нулями.</li>
+</ol>
+<pre><code class="language-text">0 | 10000001 | 00100000000000000000000
+↑       ↑                ↑
+знак  порядок       дробная часть
+</code></pre>
+<p>Можно <a href="https://www.h-schmidt.net/FloatConverter/IEEE754.html">потыкать биты руками</a>. У привычного <code>double</code> в формате binary64 распределение уже <code>1 + 11 + 52</code>. А вот представление <code>long double</code> зависит от платформы. Ещё в IEEE 754 есть <code>+∞</code>, <code>-∞</code>, <code>-0.0</code> и <code>NaN</code>.</p>
+<p>Как узнать границы типа у себя? Есть <a href="https://en.cppreference.com/w/cpp/types/numeric_limits"><code>std::numeric_limits</code></a> из <code>&lt;limits&gt;</code>.</p>
+<pre><code class="language-cpp">using D = std::numeric_limits&lt;double&gt;;
+
+std::cout &lt;&lt; D::max() &lt;&lt; '\n';    // наибольшее конечное
+std::cout &lt;&lt; D::min() &lt;&lt; '\n';    // наименьшее положительное нормализованное
+std::cout &lt;&lt; D::lowest() &lt;&lt; '\n'; // самое отрицательное конечное
+</code></pre>
+<p>Вот тут можно попасться. Для <code>int</code> вызовы <code>min()</code> и <code>lowest()</code> дают одно и то же. Для <code>double</code> они даже разных знаков.</p>
+<h3 id="char-signed-char-и-unsigned-char"><a class="header" href="#char-signed-char-и-unsigned-char">char, signed char и unsigned char</a></h3>
+<p>Допустим, у меня на платформе <code>char</code> знаковый. Правда ли тогда, что <code>char</code> и <code>signed char</code> — один и тот же тип?</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+int main() {
+    std::cout &lt;&lt; std::is_same_v&lt;char, signed char&gt;
+              &lt;&lt; std::is_same_v&lt;char, unsigned char&gt;; // 00
+}
+</code></pre>
+<p><code>std::is_same_v</code> проверяет на этапе компиляции, совпадают ли типы. Все три типа разные, а знаковость обычного <code>char</code> зависит от реализации.</p>
+<p>Один <code>char</code> не обязан вмещать одну букву. Например, в UTF-8 на <code>A</code> нужен один байт, а на <code>Я</code> — два. Для кодовых единиц UTF-8, UTF-16 и UTF-32 есть <code>char8_t</code> (с C++20), <code>char16_t</code> и <code>char32_t</code>. Размер <code>wchar_t</code> зависит от платформы. <a href="https://godbolt.org/z/M78YK7WoT">Пример с wchar_t</a>.</p>
+<p>А <code>unsigned char</code> ещё удобно использовать, чтобы смотреть на представление объекта по байтам. Возьмём вопрос с <strong>1:57:16</strong>. В каком из четырёх байтов <code>std::uint32_t</code> мы увидим нашу четвёрку?</p>
+<pre><code class="language-cpp">#include &lt;cstdint&gt;
+#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    std::uint32_t x = 4;
+    unsigned char bytes[sizeof(x)];
+    std::memcpy(bytes, &amp;x, sizeof(x));
+
+    for (unsigned char b : bytes) {
+        std::cout &lt;&lt; static_cast&lt;int&gt;(b) &lt;&lt; ' ';
+    }
+}
+</code></pre>
+<p>При восьмибитном байте на little-endian увидим <code>4 0 0 0</code>, на big-endian — <code>0 0 0 4</code>. Привели к <code>int</code>, чтобы увидеть числа, иначе поток попытался бы напечатать символы.</p>
+<p>А если у нас в структуре сначала лежит <code>int</code> на 4 байта, потом <code>char</code> на 1 байт, почему <code>sizeof</code> часто даёт 8? Представим массив таких структур. Если бы размер был 5, то следующий <code>int</code> начинался бы со смещением 5. При выравнивании <code>int</code> по 4 байтам это не подходит, поэтому в конце первой структуры остаются 3 байта <strong>padding</strong>. Подробнее в <a href="#лекция-6-classes-2">шестой лекции</a>.</p>
+<h3 id="литералы"><a class="header" href="#литералы">Литералы</a></h3>
+<p><strong>Литерал</strong> — как мы записываем в исходнике конкретное значение определённого типа. Иногда достаточно добавить одну букву, и тип уже другой.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Что написали</th><th>Какой тип получили</th></tr>
+</thead>
+<tbody>
+<tr><td><code>10</code>, <code>10u</code></td><td><code>int</code>, <code>unsigned int</code></td></tr>
+<tr><td><code>10L</code>, <code>10UL</code>, <code>10LL</code></td><td><code>long</code>, <code>unsigned long</code>, <code>long long</code></td></tr>
+<tr><td><code>12.2</code>, <code>12.2f</code>, <code>12.2L</code></td><td><code>double</code>, <code>float</code>, <code>long double</code></td></tr>
+<tr><td><code>'a'</code>, <code>"a"</code></td><td><code>char</code>, массив <code>const char[2]</code></td></tr>
+<tr><td><code>true</code>, <code>false</code></td><td><code>bool</code></td></tr>
+<tr><td><code>nullptr</code></td><td><code>std::nullptr_t</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Можно даже придумать свой суффикс. Пример со слайда чуть дополним, чтобы использовать длину, которую нам уже передали.</p>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+
+std::string operator""_x2(const char* s, std::size_t n) {
+    std::string str(s, n);
+    return str + str;
+}
+
+int main() {
+    std::cout &lt;&lt; "abc"_x2 &lt;&lt; '\n'; // abcabc
+}
+</code></pre>
+<h3 id="операторы"><a class="header" href="#операторы">Операторы</a></h3>
+<ul>
+<li><code>==</code>, <code>!=</code>, <code>&lt;</code>, <code>&gt;</code>, <code>&lt;=</code>, <code>&gt;=</code> — сравнения. Один <code>=</code> — присваивание.</li>
+<li><code>+</code>, <code>-</code>, <code>*</code>, <code>/</code>, <code>%</code> — арифметика. <code>5 / 2</code> даст <code>2</code>, <code>5 % 2</code> даст <code>1</code>, а <code>5 / 2.0</code> даст <code>2.5</code>.</li>
+<li><code>~</code>, <code>&amp;</code>, <code>|</code>, <code>^</code> — побитовые NOT, AND, OR и XOR. Например, <code>0b1100 &amp; 0b1010</code> даст <code>0b1000</code>. Через <code>&lt;&lt;</code> и <code>&gt;&gt;</code> сдвигаем биты.</li>
+<li><code>+=</code>, <code>-=</code>, <code>*=</code>, <code>&amp;=</code>, <code>&lt;&lt;=</code> и т.д. — составное присваивание. В <code>a[i++] += 2</code> левый операнд вычисляется один раз.</li>
+<li><code>!</code>, <code>&amp;&amp;</code>, <code>||</code> — логические операции. В отличие от побитового <code>&amp;</code>, встроенный <code>&amp;&amp;</code> может вообще не вычислить правую часть.</li>
+</ul>
+<pre><code class="language-cpp">int a = 10;
+int b = a++; // a == 11, b == 10
+
+int c = 10;
+int d = ++c; // c == 11, d == 11
+</code></pre>
+<p>У встроенного префиксного инкремента результат обозначает сам изменённый объект (<strong>lvalue</strong>), у постфиксного получаем старое значение (<strong>prvalue</strong>). Поэтому <code>++a = 42;</code> скомпилируется, а <code>a++ = 42;</code> уже нет. С <code>--</code> аналогично.</p>
+<h2 id="указатели"><a class="header" href="#указатели">Указатели</a></h2>
+<h3 id="как-поменять-переменную-зная-её-адрес"><a class="header" href="#как-поменять-переменную-зная-её-адрес">Как поменять переменную, зная её адрес</a></h3>
+<pre><code class="language-cpp">int x = 3;
+int* p = &amp;x;
+*p = 4; // теперь x == 4
+</code></pre>
+<ul>
+<li><code>int*</code> — тип «указатель на <code>int</code>».</li>
+<li><code>&amp;x</code> — взяли адрес объекта <code>x</code>.</li>
+<li><code>*p</code> — разыменовали указатель. Получили доступ к тому же <code>x</code>, поэтому присваивание меняет исходную переменную.</li>
+</ul>
+<p>На обычной 64-битной машине <code>sizeof(p)</code> может быть <code>8</code>, а <code>sizeof(*p)</code> — <code>4</code>. В первом случае спрашиваем размер самого указателя, во втором — размер <code>int</code>.</p>
+<h3 id="nullptr-висячий-указатель-и-void"><a class="header" href="#nullptr-висячий-указатель-и-void">nullptr, висячий указатель и void*</a></h3>
+<pre><code class="language-cpp">int* p = nullptr;
+if (p &amp;&amp; *p == 42) {
+    std::cout &lt;&lt; "found";
+}
+</code></pre>
+<p><code>nullptr</code> обозначает отсутствие объекта. Разыменовывать такой указатель нельзя. Здесь нас спасло ленивое вычисление <code>&amp;&amp;</code>, проверка <code>*p == 42</code> даже не запустилась. Это свойство <strong>встроенного</strong> <code>&amp;&amp;</code>, при перегрузке оператора такой гарантии нет.</p>
+<p>Почему на курсе пишем <code>nullptr</code> вместо <code>NULL</code>? <code>NULL</code> — макрос, который может оказаться целочисленным нулём. Для перегрузок <code>f(int)</code> и <code>f(int*)</code> вызов <code>f(0)</code> выберет первый вариант, а <code>f(nullptr)</code> — второй.</p>
+<pre><code class="language-cpp">int* bad() {
+    int i = 0;
+    return &amp;i; // к моменту использования i уже не будет
+}
+</code></pre>
+<p>Вот почему одной проверки <code>if (p)</code> мало. Когда время жизни локального <code>i</code> закончилось, указатель на него автоматически в <code>nullptr</code> не превратился. Обращение к объекту через такой <strong>dangling pointer</strong> — UB. Segmentation fault — один из возможных исходов, программа может и не упасть.</p>
+<p>Указатель на объект можно преобразовать в <code>void*</code>, сохраняя константность. Например, если некоторой функции нужно передать адрес, а тип объекта ей не важен.</p>
+<pre><code class="language-cpp">int i = 1;
+int* pi = &amp;i;
+void* raw = pi;
+int* back = static_cast&lt;int*&gt;(raw);
+*back = 42; // i == 42
+</code></pre>
+<p>Назад привели явно. Проверки «а правда ли там лежит <code>int</code>» у <code>static_cast</code> нет. Что было по этому адресу, мы должны знать сами. У <code>void</code> нет размера, поэтому <code>*raw</code> для доступа к значению и арифметика вроде <code>raw + 1</code> в стандартном C++ не работают.</p>
+<h3 id="к-чему-относится-const"><a class="header" href="#к-чему-относится-const">К чему относится const</a></h3>
+<p>Пусть у нас есть <code>int i = 32, j = 1;</code>. Хотим понять, какие из двух строчек разрешит компилятор.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Объявление</th><th style="text-align: center"><code>p = &amp;j;</code></th><th style="text-align: center"><code>*p = 100;</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>int* p = &amp;i;</code></td><td style="text-align: center">да</td><td style="text-align: center">да</td></tr>
+<tr><td><code>const int* p = &amp;i;</code></td><td style="text-align: center">да</td><td style="text-align: center">нет</td></tr>
+<tr><td><code>int* const p = &amp;i;</code></td><td style="text-align: center">нет</td><td style="text-align: center">да</td></tr>
+<tr><td><code>const int* const p = &amp;i;</code></td><td style="text-align: center">нет</td><td style="text-align: center">нет</td></tr>
+</tbody>
+</table>
+</div>
+<p>Удобно читать от имени переменной справа налево. В <code>int* const p</code> сам <code>p</code> константный, а через него мы можем менять <code>int</code>. В <code>const int* p</code> запрещено менять число <strong>через этот указатель</strong>. Само <code>i</code> как было обычным <code>int</code>, так и осталось, написать <code>i = 100;</code> можно.</p>
+<h3 id="почему-int-не-приводится-к-const-int"><a class="header" href="#почему-int-не-приводится-к-const-int">Почему <code>int**</code> не приводится к <code>const int**</code></a></h3>
+<p>Этот <a href="https://godbolt.org/z/M5svvY9W8">пример со слайдов</a> на <strong>2:25:30</strong> пропустили. Разберём его, потому что в <code>popZeros</code> на <a href="#2-array_utils">семинаре</a> нам как раз встретится <code>const int**</code>. На одном уровне всё работает, <code>int*</code> можно положить в <code>const int*</code>. Давайте представим, что разрешили то же самое и на двух уровнях.</p>
+<pre><code class="language-cpp">const int value = 100;
+int* thief = nullptr;
+
+const int** p = &amp;thief; // ошибка компиляции, допустим, что разрешили
+*p = &amp;value;            // тогда записали бы адрес value в thief
+*thief = 101;           // попытались бы изменить константный объект
+</code></pre>
+<p>В чём подвох? Присваиванием <code>*p = &amp;value;</code> мы могли бы записать адрес константы в обычный <code>int*</code>. Именно поэтому компилятор <a href="https://eel.is/c++draft/conv.qual">запрещает такое преобразование</a> ещё на строке с <code>&amp;thief</code>.</p>
+<p>А вот <code>const int* const* p = &amp;thief;</code> корректно. Теперь промежуточный указатель через <code>*p</code> менять нельзя, и трюк уже не пройдёт.</p>
+<h2 id="массивы"><a class="header" href="#массивы">Массивы</a></h2>
+<pre><code class="language-cpp">// внутри функции
+int a[3];             // элементы не инициализировали, читать пока нельзя
+int b[3] = {};        // 0 0 0
+int c[3] = {1, 2};    // 1 2 0
+int d[] = {1, 2, 3};  // размер вывели по инициализатору
+
+int m[3][2] = {{1, 2}, {3, 4}, {5, 6}};
+int x = m[1][0];      // 3
+</code></pre>
+<p><code>int d[3]</code> — три объекта типа <code>int</code> подряд. <code>m</code> — массив из трёх массивов, в каждом по два <code>int</code>. Размер встроенного массива здесь должен быть известен на этапе компиляции, а вот индекс при обращении вполне можно прочитать с клавиатуры.</p>
+<p>На занятии такие массивы называли статическими, имея в виду <strong>фиксированный размер</strong>. Время хранения — отдельный вопрос. У локального <code>int a[3];</code> оно автоматическое, у <code>static int a[3];</code> — статическое.</p>
+<h3 id="откуда-sizeof-знает-про-тройку"><a class="header" href="#откуда-sizeof-знает-про-тройку">Откуда sizeof знает про тройку?</a></h3>
+<p>Вопрос с <strong>2:36:09</strong>. Посмотрим на типы.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+
+int main() {
+    int a[] = {1, 2, 3};
+    int* p = a; // то же, что &amp;a[0]
+
+    std::cout &lt;&lt; sizeof(a) &lt;&lt; '\n'; // 3 * sizeof(int), обычно 12
+    std::cout &lt;&lt; sizeof(p) &lt;&lt; '\n'; // sizeof(int*), часто 8
+    std::cout &lt;&lt; std::size(a);      // 3
+}
+</code></pre>
+<p>У <code>a</code> тип <code>int[3]</code>, размер уже зашит в типе. Когда инициализируем <code>p</code>, срабатывает <strong>array-to-pointer decay</strong> — массив преобразуется в указатель на первый элемент. Сколько элементов после него, из <code>p</code> уже не достать.</p>
+<p>В <code>sizeof(a)</code> такого преобразования нет, поэтому и получаем размер <strong>всего</strong> массива. Количество элементов можно найти через <code>sizeof(a) / sizeof(a[0])</code> или с C++17 просто <code>std::size(a)</code>.</p>
+<p>А если написать <code>&amp;a</code>, получим указатель на весь массив, тип <code>int (*)[3]</code>. В этом примере <code>p + 1</code> сдвигается на один <code>int</code>, а <code>&amp;a + 1</code> — сразу на весь массив из трёх <code>int</code>.</p>
+<h3 id="c-строки"><a class="header" href="#c-строки">C-строки</a></h3>
+<pre><code class="language-cpp">const char* p = "hello";
+const char a[] = "hello";
+char b[] = "hello";
+b[0] = 'H'; // теперь в b лежит "Hello"
+</code></pre>
+<p>У самого литерала <code>"hello"</code> тип <a href="https://eel.is/c++draft/lex.string"><code>const char[6]</code></a>. Пять букв, а шестой элемент — завершающий нуль <code>'\0'</code>.</p>
+<pre><code class="language-text">индекс    0    1    2    3    4    5
+         'h'  'e'  'l'  'l'  'o'  '\0'
+</code></pre>
+<p>В <code>p</code> положили адрес первого символа литерала. А для <code>a</code> и <code>b</code> создали свои массивы и скопировали в них символы вместе с нулём. Поэтому у <code>b</code> можно убрать <code>const</code>. Написать <code>char* p = "hello";</code> в современном C++ нельзя.</p>
+<p>Что произойдёт, если поставить ещё один <code>'\0'</code> посреди строки, посмотрим на <a href="#strlen-и-sizeof">семинаре</a>.</p>
+<h3 id="арифметика-указателей"><a class="header" href="#арифметика-указателей">Арифметика указателей</a></h3>
+<pre><code class="language-cpp">int a[20]{};
+int* p = a + 3;
+int* q = a + 10;
+
+*p = 42; // a[3] == 42
+</code></pre>
+<p>Прибавили <code>3</code> к адресу начала массива. На сколько байт сдвинулись? На <code>3 * sizeof(int)</code>. Шагаем по <strong>элементам</strong>. Именно поэтому <code>a[i]</code> работает как <code>*(a + i)</code>. Отсюда же странный пример с лекции, <code>3[a]</code> тоже сработает, т.к. <code>*(3 + a)</code> даёт тот же элемент.</p>
+<p>Вопрос с <strong>2:43:21</strong>. Я только посчитал адрес за границей массива, даже не разыменовал. Уже UB?</p>
+<pre><code class="language-text">a - 1    a + 0    a + 1   ...   a + 19    a + 20    a + 21
+  ✗       [0]      [1]          [19]        end        ✗
+</code></pre>
+<ul>
+<li><code>a + 19</code> указывает на последний элемент.</li>
+<li><code>a + 20</code> получить <strong>можно</strong>. Это позиция сразу после массива, ака <strong>one past the end</strong>. С ней можно сравнивать указатель, но разыменовывать её нельзя.</li>
+<li>Если вычислить <code>a - 1</code> или <code>a + 21</code>, уже получим UB. Разыменование для этого не требуется. Отдельный объект для такой арифметики рассматривается как массив из одного элемента.</li>
+</ul>
+<p>В обратную сторону тоже работает. Если есть два указателя в одном массиве, можно спросить, на сколько элементов один отстоит от другого.</p>
+<pre><code class="language-cpp">std::ptrdiff_t diff = q - p; // 10 - 3 == 7
+std::ptrdiff_t back = p - q; // 3 - 10 == -7
+
+char s[] = "abcdefgh";
+std::cout &lt;&lt; s[diff]; // h
+</code></pre>
+<p>Вот и ответ на вопрос в конце лекции (<strong>2:48:11</strong>). В <code>diff</code> лежит семёрка. Взяли разность указателей на <code>int</code> и использовали её как смещение на семь <code>char</code>. <code>std::ptrdiff_t</code> из <code>&lt;cstddef&gt;</code> — знаковый целочисленный тип.</p>
+<p>Вычитать указатели на элементы разных массивов нельзя. Если разность не представима в <code>std::ptrdiff_t</code>, это тоже UB. <a href="https://eel.is/c++draft/expr.add">Правила для сложения и вычитания указателей</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="семинар-2-преобразования-типов-массивы-и-c-строки"><a class="header" href="#семинар-2-преобразования-типов-массивы-и-c-строки">Семинар 2. Преобразования типов, массивы и C-строки</a></h1>
+<p><a href="#лекция-2-fundamentals">Лекция 2</a> · <a href="https://github.com/cpp-practice/moderncpp-course-2627-public">Репозиторий курса</a> · В записи с <strong>2:48:30</strong></p>
+<p><a href="#что-могло-пойти-не-так-в-первой-дорешке">Ошибки в дорешке 1</a> · <a href="#преобразования-типов">Преобразования</a> · <a href="#массив-как-аргумент-функции">Массивы</a> · <a href="#c-строки-1">C-строки</a> · <a href="#дорешка-2">Дорешка 2</a> · <a href="#makefile-что-пересоберётся">Makefile</a></p>
+<h2 id="что-могло-пойти-не-так-в-первой-дорешке"><a class="header" href="#что-могло-пойти-не-так-в-первой-дорешке">Что могло пойти не так в первой дорешке</a></h2>
+<h3 id="неконсистентные-типы"><a class="header" href="#неконсистентные-типы">Неконсистентные типы</a></h3>
+<pre><code class="language-cpp">std::int64_t id(std::int64_t n) {
+    int tmp = n;
+    return n;
+}
+</code></pre>
+<p>Сразу хочется сказать, что функция вернёт что-то не то, если в неё передать большое число. А давайте посмотрим внимательнее. Возвращаем-то мы <code>n</code>, поэтому <strong>результат правильный</strong>. Переменную <code>tmp</code> мы завели, потенциально потеряли в ней часть информации и вообще ей не воспользовались. С <code>-Wall -Werror</code> получим ошибку из-за неиспользуемой переменной.</p>
+<p>А вот если заменить <code>return n;</code> на <code>return tmp;</code>, баг станет виден. Пусть <code>int</code> у нас 32-битный, а <code>n</code> равен <code>4'294'967'296</code>, т.е. 2<sup>32</sup>. В <code>tmp</code> при таком преобразовании в C++23 получится <code>0</code>. Обратно вернём уже 64-битный ноль. В этой функции проще вообще убрать <code>tmp</code>.</p>
+<h3 id="fizzbuzz-и-255"><a class="header" href="#fizzbuzz-и-255">FizzBuzz и 255</a></h3>
+<p><a href="#а-при-чём-тут-fizzbuzz">В прошлый раз</a> у нас зациклилась такая конструкция.</p>
+<pre><code class="language-cpp">for (std::uint8_t i = 1; i &lt;= n; ++i) {
+    // ...
+}
+</code></pre>
+<p>Если <code>n == 255</code>, то после <code>255</code> в <code>i</code> запишется <code>0</code>. Условие <code>0 &lt;= 255</code> снова истинно. Мы предлагали взять для счётчика <code>int</code>. На втором семинаре показали ещё один вариант.</p>
+<pre><code class="language-cpp">void fizzbuzz(std::uint8_t n) {
+    for (std::uint8_t i = 0; i &lt; n; ++i) {
+        std::uint8_t j = i + 1;
+        // проверяем кратность j
+        // если выводим число, то std::cout &lt;&lt; static_cast&lt;int&gt;(j);
+    }
+}
+</code></pre>
+<p>А здесь почему не переполнились? При <code>n == 255</code> в последний раз заходим в тело с <code>i == 254</code> и <code>j == 255</code>. Делаем <code>++i</code>, получаем <code>255</code>, проверка <code>255 &lt; 255</code> не проходит. Прибавлять единицу к <code>255</code> нам вообще не пришлось.</p>
+<h3 id="vla"><a class="header" href="#vla">VLA</a></h3>
+<pre><code class="language-cpp">void foo(std::uint8_t n) {
+    int answers[n]; // variable length array
+}
+</code></pre>
+<p><code>n</code> узнаём только во время выполнения. Некоторые компиляторы разрешают такое в качестве расширения, поэтому у себя можно и не заметить проблему. В стандартном C++ у встроенного массива в таком объявлении размер должен быть константным выражением. На курсе <strong>VLA не используем</strong>.</p>
+<p>Чтобы поймать это локально, можно собрать пример с <code>clang++ -std=c++23 -pedantic-errors -fsyntax-only main.cpp</code>. Если размер известен заранее, пишем, например, <code>constexpr int N = 10; int answers[N]{};</code>.</p>
+<h3 id="что-должно-лежать-в-хедере"><a class="header" href="#что-должно-лежать-в-хедере">Что должно лежать в хедере</a></h3>
+<p>Допустим, у нас в <code>header.hpp</code> объявлена одна функция. Нужен ли в нём <code>&lt;iostream&gt;</code>, если эта функция что-то печатает?</p>
+<pre><code class="language-cpp">// header.hpp
+#pragma once
+#include &lt;cstdint&gt;
+
+void foo(std::uint64_t times);
+</code></pre>
+<p>Для самого объявления нам нужен только <code>std::uint64_t</code>. А <code>&lt;iostream&gt;</code> подключим в <code>.cpp</code>, где будем пользоваться <code>std::cout</code>.</p>
+<p>Обратная проблема. Убрали <code>&lt;cstdint&gt;</code>, а оно всё ещё компилируется. Возможно, кто-то до нас уже заинклудил его через другой хедер. Уберём тот хедер или поменяем порядок инклудов — и всё отвалится. Хорошая проверка — включить свой заголовочник <strong>первым</strong> в <code>.cpp</code>.</p>
+<p><code>using namespace std;</code> в хедере тоже скажется на всех, кто его подключит. Лучше явно написать <code>std::uint64_t</code>.</p>
+<h3 id="include-guards-и-define"><a class="header" href="#include-guards-и-define">Include guards и define</a></h3>
+<p>Вместо <code>#pragma once</code> можно написать так.</p>
+<pre><code class="language-cpp">#ifndef PROJECT_HEADER_HPP
+#define PROJECT_HEADER_HPP
+
+#include &lt;cstdint&gt;
+void foo(std::uint64_t times);
+
+#endif
+</code></pre>
+<p>В первый раз макрос <code>PROJECT_HEADER_HPP</code> ещё не определён, заходим внутрь и определяем его. Во второй раз в этой же единице трансляции весь кусок пропустится. Если скопипастить guard в другой хедер и забыть поменять имя, можно случайно выкинуть из программы второй хедер целиком.</p>
+<p>А откуда ещё у препроцессора могут появиться макросы? Например, из команды сборки.</p>
+<pre><code class="language-cpp">// main.cpp
+#include &lt;iostream&gt;
+
+#ifndef SOME_ID
+#define SOME_ID 10
+#endif
+
+int main() {
+    std::cout &lt;&lt; SOME_ID &lt;&lt; '\n';
+}
+</code></pre>
+<pre><code class="language-bash">g++ main.cpp -o main
+./main                         # 10
+g++ -DSOME_ID=42 main.cpp -o main
+./main                         # 42
+</code></pre>
+<p>Во втором случае к началу обработки файла <code>SOME_ID</code> уже определён, поэтому до <code>#define SOME_ID 10</code> не дошли. <a href="https://godbolt.org/z/xEYqbox91">Пример на Godbolt</a>. Точно так же через <code>-DNDEBUG</code> мы <a href="#assert">отключали assert</a>.</p>
+<h2 id="преобразования-типов"><a class="header" href="#преобразования-типов">Преобразования типов</a></h2>
+<h3 id="мотивация-2"><a class="header" href="#мотивация-2">Мотивация</a></h3>
+<pre><code class="language-cpp">std::int32_t i = 4;
+float f = i;                         // 4.0f
+int n = static_cast&lt;int&gt;(42.24f);    // 42
+</code></pre>
+<p>На лекции смотрели, <a href="#как-записать-45-во-float">как устроен float</a>. У целой четвёрки и <code>4.0f</code> разные битовые представления. При <code>float f = i;</code> компилятор сам выполняет преобразование значения. Это <strong>implicit conversion</strong>.</p>
+<p>Во втором случае попросили сделать преобразование явно через <code>static_cast</code>. Дробная часть отбрасывается по направлению к нулю, поэтому <code>static_cast&lt;int&gt;(-42.9)</code> тоже даст <code>-42</code>. Если оставшаяся целая часть не помещается в <code>int</code>, получим UB. Сам <code>static_cast</code> не проверяет диапазон за нас.</p>
+<h3 id="почему-int64_t-не-спас-от-переполнения"><a class="header" href="#почему-int64_t-не-спас-от-переполнения">Почему int64_t не спас от переполнения</a></h3>
+<p>Вопрос с <strong>2:49:37</strong>. Хотим сложить два 32-битных числа. Под ответ даже взяли 64 бита, что ещё могло пойти не так?</p>
+<pre><code class="language-cpp">std::int32_t i = 2'000'000'000;
+std::int32_t j = 1'000'000'000;
+
+// std::int64_t a = i + j;                            // UB при 32-битном int
+// std::int64_t b = static_cast&lt;std::int64_t&gt;(i + j); // всё ещё поздно
+std::int64_t c = static_cast&lt;std::int64_t&gt;(i) + j;   // 3'000'000'000
+</code></pre>
+<p>На привычной платформе, где <code>std::int32_t</code> — это <code>int</code>, первые две строчки сначала складывают два <code>int</code>. Результат больше <code>2'147'483'647</code>, получаем знаковое переполнение уже <strong>внутри сложения</strong>.</p>
+<p>В рабочем варианте расширили один операнд <strong>до сложения</strong>. Второй по <a href="https://eel.is/c++draft/expr.arith.conv">правилам арифметических преобразований</a> тоже приведётся к 64-битному типу.</p>
+<p>С делением та же идея. <code>double x = 5 / 2;</code> даст <code>2.0</code>. К моменту записи в <code>double</code> дробную часть уже потеряли.</p>
+<h2 id="массив-как-аргумент-функции"><a class="header" href="#массив-как-аргумент-функции">Массив как аргумент функции</a></h2>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;iostream&gt;
+#include &lt;iterator&gt;
+
+void print(const int* a, std::size_t n) {
+    for (std::size_t i = 0; i &lt; n; ++i) {
+        std::cout &lt;&lt; a[i] &lt;&lt; ' ';
+    }
+}
+
+int main() {
+    int array[5] = {1, -3};
+    print(array, std::size(array)); // 1 -3 0 0 0
+}
+</code></pre>
+<p>Зачем отдельно передавать размер? В <code>main</code> мы ещё знаем, что <code>array</code> имеет тип <code>int[5]</code>. А в <code>print</code> у нас уже указатель на первый элемент. Вызов <code>sizeof(a)</code> даст размер указателя.</p>
+<p>Даже если написать в параметрах <code>void print(const int a[5], std::size_t n)</code>, тип параметра <a href="https://eel.is/c++draft/dcl.fct">всё равно скорректируется до указателя</a>. Гарантии, что нам передали именно пять элементов, так не появится.</p>
+<h3 id="как-посмотреть-адреса"><a class="header" href="#как-посмотреть-адреса">Как посмотреть адреса</a></h3>
+<p>В записи с <strong>2:54:02</strong> пробовали угадать, в каком порядке на стеке будут лежать две локальные переменные.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+int main() {
+    int a = 1, b = 2;
+    std::cout &lt;&lt; &amp;a &lt;&lt; ' ' &lt;&lt; &amp;b &lt;&lt; '\n';
+
+    int arr[] = {1, 2, 3};
+    std::cout &lt;&lt; &amp;arr[0] &lt;&lt; ' ' &lt;&lt; &amp;arr[1] &lt;&lt; ' ' &lt;&lt; &amp;arr[2] &lt;&lt; '\n';
+    std::cout &lt;&lt; &amp;arr[2] - &amp;arr[0] &lt;&lt; '\n'; // 2
+}
+</code></pre>
+<p>Для <code>a</code> и <code>b</code> никакого порядка по адресам нам не обещали. Даже если они случайно оказались соседями, вычитать <code>&amp;b - &amp;a</code> нельзя. А вот элементы <code>arr</code> лежат подряд. При <code>sizeof(int) == 4</code> соседние адреса будут отличаться на четыре байта, а <a href="#арифметика-указателей">разность указателей</a> даст расстояние в элементах.</p>
+<p>Как поменять локальную переменную из другой функции? Например, так.</p>
+<pre><code class="language-cpp">void reset(int* p) {
+    if (p) {
+        *p = 0;
+    }
+}
+
+int main() {
+    int x = 42;
+    reset(&amp;x);      // x == 0
+    reset(nullptr); // в if не заходим
+}
+</code></pre>
+<p>Сам указатель передали по значению. Если бы внутри <code>reset</code> мы просто написали <code>p = nullptr;</code>, поменяли бы локальную копию указателя, а до <code>x</code> так и не добрались.</p>
+<h2 id="c-строки-1"><a class="header" href="#c-строки-1">C-строки</a></h2>
+<pre><code class="language-cpp">char sa[] = "hi";  // то же, что {'h', 'i', '\0'}
+const char* sp = "hi";
+
+sa[0] = 'H'; // ок
+// sp[0] = 'H'; // ошибка компиляции
+</code></pre>
+<p>Когда выводим <code>std::cout &lt;&lt; sp;</code>, почему-то получаем <code>hi</code>, хотя выше в случае с <code>int*</code> видели адрес. Для <code>const char*</code> у потока есть отдельная перегрузка, которая печатает C-строку. Если интересен сам адрес, можно сделать <code>std::cout &lt;&lt; static_cast&lt;const void*&gt;(sp);</code>.</p>
+<h3 id="strlen-и-sizeof"><a class="header" href="#strlen-и-sizeof">strlen и sizeof</a></h3>
+<p>Вопрос на <strong>2:51:36</strong>. Сколько тут символов?</p>
+<pre><code class="language-cpp">#include &lt;cstring&gt;
+#include &lt;iostream&gt;
+
+int main() {
+    const char* s = "Hello\0, World";
+
+    std::cout &lt;&lt; s &lt;&lt; '\n';                        // Hello
+    std::cout &lt;&lt; std::strlen(s) &lt;&lt; '\n';           // 5
+    std::cout &lt;&lt; sizeof("Hello\0, World") &lt;&lt; '\n'; // 14
+    std::cout &lt;&lt; sizeof(s) &lt;&lt; '\n';                // размер указателя, часто 8
+}
+</code></pre>
+<pre><code class="language-text">индекс    0  1  2  3  4   5   6   7   8  9 10 11 12  13
+          H  e  l  l  o  \0   ,  ' '  W  o  r  l  d  \0
+                          ↑                           ↑
+                      написали сами          добавил компилятор
+</code></pre>
+<ul>
+<li><code>strlen</code> идёт до <strong>первого</strong> нуля, сам нуль не считает. Для неё строка закончилась уже после <code>Hello</code>.</li>
+<li><code>sizeof</code> от литерала даёт размер всего массива. Считаем 5 букв, наш нуль, запятую, пробел, ещё 5 букв и завершающий нуль. Итого 14.</li>
+<li><code>sizeof(s)</code> вообще не заглядывает по адресу, который хранится в <code>s</code>.</li>
+</ul>
+<p>Ещё в <code>&lt;cstring&gt;</code> есть <code>std::strcmp</code> для лексикографического сравнения, <code>std::strchr</code> для поиска символа и <code>std::strncat</code> для дописывания части строки. В последнем случае место под результат и завершающий нуль должны обеспечить мы сами. <a href="https://godbolt.org/z/P5xTGoE5c">Пример с представлением строк</a>.</p>
+<h2 id="дорешка-2"><a class="header" href="#дорешка-2">Дорешка 2</a></h2>
+<h3 id="1-string_utils"><a class="header" href="#1-string_utils">1. string_utils</a></h3>
+<p>В этой задаче <strong>нельзя использовать <code>&lt;cstring&gt;</code></strong>. Только что посмотрели, как работают библиотечные функции, а одну из них теперь надо написать руками.</p>
+<pre><code class="language-cpp">int myStrCmp(const char* s1, const char* s2);
+</code></pre>
+<p>Нужна семантика <a href="https://en.cppreference.com/w/cpp/string/byte/strcmp"><code>strcmp</code></a>. Идём до первого различающегося символа либо до конца строк. Сравниваем значения символов как <code>unsigned char</code>. Для результата важен знак.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Вызов</th><th>Что должно получиться</th><th>Почему</th></tr>
+</thead>
+<tbody>
+<tr><td><code>myStrCmp("abc", "abc")</code></td><td><code>0</code></td><td>Дошли до обоих нулей</td></tr>
+<tr><td><code>myStrCmp("ab", "abc")</code></td><td><code>&lt; 0</code></td><td>Сравнили <code>'\0'</code> с <code>'c'</code></td></tr>
+<tr><td><code>myStrCmp("ba", "az")</code></td><td><code>&gt; 0</code></td><td>Уже <code>'b'</code> больше <code>'a'</code></td></tr>
+<tr><td><code>myStrCmp("hi\0x", "hi\0y")</code></td><td><code>0</code></td><td>До <code>x</code> и <code>y</code> не доходим</td></tr>
+</tbody>
+</table>
+</div>
+<pre><code class="language-cpp">std::ptrdiff_t findNearestSame(const char* s, const char* c);
+</code></pre>
+<p><code>c</code> указывает на символ внутри строки <code>s</code>, причём не на <code>'\0'</code>. Ищем <strong>другое</strong> вхождение того же символа и возвращаем сдвиг от <code>c</code> до него. Если расстояния равны, выбираем положительный сдвиг. Если другого такого символа нет, возвращаем <code>0</code>.</p>
+<pre><code class="language-text">индекс    0  1  2  3  4  5  6
+          a  b  a  c  a  b  a
+          ↑     ↑     ↑
+         -2     c    +2
+</code></pre>
+<p>Для <code>c = s + 2</code> ответ <code>+2</code>. Для <code>c = s + 5</code> ищем уже букву <code>b</code>, ближайшая на позиции <code>1</code>, ответ <code>1 - 5 == -4</code>. Для <code>c = s + 3</code> ответ <code>0</code>.</p>
+<p>Почему возвращаем <code>std::ptrdiff_t</code>, а не <code>std::size_t</code>? Сдвиг может быть отрицательным. И аккуратно с поиском влево. Даже просто вычислить <code>s - 1</code> уже нельзя.</p>
+<h3 id="2-array_utils"><a class="header" href="#2-array_utils">2. array_utils</a></h3>
+<p>Массив передаём по указателю, для количества используем <code>std::size_t</code>, для самих чисел — <code>int</code>.</p>
+<ul>
+<li><code>sum</code> — вернуть сумму элементов массива. Для <code>{2, -3, 5}</code> получим <code>4</code>.</li>
+<li><code>countNumbers</code> — посчитать, сколько <strong>различных</strong> цифр встретилось. Все числа лежат от <code>0</code> до <code>9</code>. У <code>{0, 0, 2, 2, 9}</code> ответ <code>3</code>. Сколько отметок нам достаточно хранить, даже если на входе миллион чисел?</li>
+<li><code>popZeros</code> — сдвинуть в конец указатели на нулевые значения. Порядок остальных элементов сохранить. Нужно уложиться в <code>O(n)</code> по времени и обойтись без дополнительного массива.</li>
+</ul>
+<pre><code class="language-cpp">using const_int_pointer_t = const int*;
+
+void popZeros(const_int_pointer_t* a, std::size_t size);
+</code></pre>
+<p>Развернём <code>using</code>. Получили <code>const int** a</code>. Можно ли вообще тут что-нибудь менять? Да, можно менять <code>a[i]</code>, т.е. переставлять указатели в массиве. А вот писать в <code>*a[i]</code> нельзя.</p>
+<pre><code class="language-cpp">int i = 2, j = 0, k = -2;
+const int* a[] = {&amp;i, nullptr, &amp;j, &amp;k};
+
+popZeros(a, 4);
+// было    {&amp;i, nullptr, &amp;j, &amp;k}
+// стало   {&amp;i, nullptr, &amp;k, &amp;j}
+</code></pre>
+<p>Обратите внимание, <code>nullptr</code> остался перед <code>&amp;k</code>. Нулевой указатель и указатель на число <code>0</code> — две разные вещи. У <code>&amp;j</code> есть объект, значение которого можно проверить. У <code>nullptr</code> такого объекта нет. Порядок самих указателей на нули по условию можно менять.</p>
+<h3 id="3-ladder-combinations"><a class="header" href="#3-ladder-combinations">3. Ladder Combinations</a></h3>
+<p>Сколько способов попасть на ступеньку <code>n</code>, если за один раз можно подняться на одну либо на две ступеньки? По условию <code>0 &lt;= n &lt; 21</code>.</p>
+<p>На третью ступеньку можно попасть тремя способами. Либо <code>1 + 1 + 1</code>, либо <code>1 + 2</code>, либо <code>2 + 1</code>. Если смотреть только на <strong>последний шаг</strong>, мы пришли с <code>n - 1</code> или с <code>n - 2</code>. Отсюда <code>ways[n] = ways[n - 1] + ways[n - 2]</code> для <code>n &gt;= 2</code>. За один способ попасть на нулевую ступеньку считаем пустую последовательность шагов.</p>
+<p>Самое интересное, что произойдёт при нескольких вызовах <code>ladder_combinations</code> подряд.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Вызов</th><th>Что надо досчитать</th><th style="text-align: right">Ответ</th></tr>
+</thead>
+<tbody>
+<tr><td><code>ladder_combinations(4)</code></td><td>Если уже известны 0 и 1, считаем 2, 3, 4</td><td style="text-align: right">5</td></tr>
+<tr><td><code>ladder_combinations(2)</code></td><td>Ничего, ответ уже лежит в массиве</td><td style="text-align: right">2</td></tr>
+<tr><td><code>ladder_combinations(6)</code></td><td>Только 5 и 6</td><td style="text-align: right">13</td></tr>
+</tbody>
+</table>
+</div>
+<p>Нельзя каждый раз начинать сначала. Посчитать сразу все значения до <code>20</code> тоже нельзя, в условии просят <strong>ленивое вычисление</strong>. Тут пригодится <a href="#локальный-static">локальный static</a>. Между вызовами нужно сохранить и сам массив, и информацию о том, до какой ступеньки всё уже посчитано. Выносить массив в глобальную переменную нельзя.</p>
+<h2 id="makefile-что-пересоберётся"><a class="header" href="#makefile-что-пересоберётся">Makefile. Что пересоберётся?</a></h2>
+<p>В конце <code>.adoc</code> есть пример, где цель называется <code>all</code>, а команда создаёт файл <code>hello</code>. В чём неудобство? При следующем <code>make all</code> утилита будет искать файл <code>all</code>. Его нет, так что можно лишний раз запустить линковку, даже если объектники не менялись.</p>
+<p>Возьмём <a href="#компиляция">пример с hello из первой лекции</a>. Первой целью поставим сам исполняемый файл, чтобы для сборки хватило просто <code>make</code>. Флаги здесь из примера семинара.</p>
+<pre><code class="language-makefile">CXX = g++
+CXXFLAGS = -Wall -Werror -std=c++20
+
+hello: main.o hello.o
+	$(CXX) $(CXXFLAGS) main.o hello.o -o hello
+
+main.o: main.cpp hello.hpp
+	$(CXX) $(CXXFLAGS) -c main.cpp -o main.o
+
+hello.o: hello.cpp hello.hpp
+	$(CXX) $(CXXFLAGS) -c hello.cpp -o hello.o
+</code></pre>
+<p>Перед командами ставим таб. <code>make</code> смотрит на время последнего изменения файла, ака <strong>mtime</strong>. Если файла цели нет или какая-то зависимость новее, выполняется команда для этой цели.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Что изменили после сборки</th><th>Что сделает <code>make</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Ничего</td><td>Всё актуально</td></tr>
+<tr><td><code>hello.cpp</code></td><td>Пересоберёт <code>hello.o</code> и перелинкует <code>hello</code></td></tr>
+<tr><td><code>hello.hpp</code></td><td>Пересоберёт оба объектника и перелинкует <code>hello</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Почему важно явно указать <code>hello.hpp</code> у обеих целей? Если забыть его, можно поменять объявление функции и продолжить пользоваться старым объектником. Проверить, какие команды пойдут на выполнение, можно через <code>make -n</code>.</p>
+<p>В дорешке имена целей берём из заготовки. Запуск программы оставляем за пределами <code>Makefile</code>, собираем через <code>make</code> и отдельно вызываем исполняемый файл.</p>
+<div style="break-before: page; page-break-before: always;"></div>
+<h1 id="лекция-6-classes-2"><a class="header" href="#лекция-6-classes-2">Лекция 6. Classes-2</a></h1>
+<h2 id="aligment-padding"><a class="header" href="#aligment-padding">Aligment, Padding</a></h2>
+<h3 id="мотивация-3"><a class="header" href="#мотивация-3">Мотивация</a></h3>
+<p>У нас есть объявления классов, есть созданные объекты, а так же у нас есть указатель, который указывает на участок памяти, обычно он кратен какому-то числу. Оно положительно и равно степени двойки при этим минимальное равно 1.</p>
+<ul>
+<li>Для того что бы узнать данное число ака <strong>aligment</strong> можно использовать</li>
+</ul>
+<pre><code class="language-cpp">    std::cout &lt;&lt; alignof(int) &lt;&lt; std::endl; // 4
+
+    // Библиотечная обёртка над alignof в виде type trait
+    // для унификации шаблонного метапрограммирования
+    td::cout &lt;&lt; std::aligment_of&lt;int&gt;::value &lt;&lt; std::endl; 
+</code></pre>
+<ul>
+<li>Какая мотивация введения aligment:
+у нас во первых есть  различные архитектуры, например ARM там может произойти аппаратное исключение (Aligment Fault), можно прочитать <a href="https://developer.arm.com/-/media/Arm%20Developer%20Community/PDF/Learn%20the%20Architecture/Armv8-A%20memory%20model%20guide.pdf?revision=58b1dd0a-3800-4218-b21a-f95a0332034c">доку</a> по этому поводу
+,а во-вторых у нас может такое что объект может расположиться на двух кэш-линиях, а это потеря производительности.</li>
+</ul>
+<h3 id="пример"><a class="header" href="#пример">Пример</a></h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct T{
+    char a; // тут у нас есть padding = 3 между а и b
+    int32_t b;
+};
+
+int main(){
+    std::cout &lt;&lt; sizeof(T) &lt;&lt; " " &lt;&lt; alignof(T) &lt;&lt; std::endl; // 8 4
+}
+</code></pre>
+<p>В данном случае alignof(T) == 4 потому берется самое строгое и большое, а это <strong>int32_t</strong>.</p>
+<p>Можно использовать флаг <code>clang++ -Xclang -fdump-record-layouts</code></p>
+<pre><code class="language-cpp">*** Dumping AST Record Layout
+         0 | struct Device
+         0 |   (Device vtable pointer)
+         8 |   int id_
+        12 |   _Bool isOn_
+           | [sizeof=16, dsize=13, align=8,
+           |  nvsize=13, nvalign=8]
+</code></pre>
+<ul>
+<li><code>sizeof</code> - размер структуры</li>
+<li><code>dsize</code> - размер структуры без последнего падинга, исключение POD - структуры</li>
+<li><code>align</code> - aligment структры</li>
+</ul>
+<blockquote>
+<p><a href="https://itanium-cxx-abi.github.io/cxx-abi/abi.html">Itanium ABI</a> - интерфейс библиотеки на уровне бинарного когда</p>
+</blockquote>
+<p>POD (Plain Old Data) vs non-POD: <a href="https://godbolt.org/z/qbazMWjzc">godbolt</a></p>
+<p>Если вкратце про POD: это структуры, которые явно не объявляли свои конструкторы и виртуальные фунции, но данный терм уже устарел поэтому надо использовать <code>std::is_trivial</code> / <code>std::is_trivially_copyable</code>/ <code>std::is_standard_layout</code> для совместимости с С.
+Исключение потому что POD структуры можно копировать через <code>std::memcpy</code> и если бы в его padding лежало поле наследника мы бы его стерли.</p>
 
                     </main>
 
