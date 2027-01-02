@@ -1,0 +1,903 @@
+<!DOCTYPE HTML>
+<html lang="ru" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Лекция 7. Classes III - C++ Notes</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex-68fff133.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-e3148727.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">C++ Notes</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="лекция-7-classes-iii"><a class="header" href="#лекция-7-classes-iii">Лекция 7. Classes III</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-07/main.html">Слайды</a> · <a href="./seminar_7.html">Семинар 7</a> · 27.10.2026</p>
+<p><a href="#что-напечатают-g-и-p">Летучка</a> · <a href="#private-и-no-access">Доступ</a> · <a href="#кто-вызывает-конструктор-базы">Конструкторы</a> · <a href="#когда-меняется-vptr">vptr</a> · <a href="#множественное-наследование">Две базы</a> · <a href="#почему-адреса-разные-а-указатели-равны">Сравнение указателей</a> · <a href="#повторяющийся-предок">Две копии A</a> · <a href="#как-попасть-из-b-в-cg">Thunk</a></p>
+<h2 id="что-напечатают-g-и-p"><a class="header" href="#что-напечатают-g-и-p">Что напечатают G и P?</a></h2>
+<p>Вопрос с летучки (<strong>12:39</strong>). Есть две функции. Обе получают один и тот же аргумент, обе вызывают виртуальный метод <code>f</code>. Меняется только способ передачи параметра.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct G {
+    virtual char f() const { return 'G'; }
+    virtual ~G() = default;
+};
+
+struct P : G {
+    char f() const override { return 'P'; }
+};
+
+void by_value(G g)      { std::cout &lt;&lt; g.f(); }
+void by_ref(const G&amp; g) { std::cout &lt;&lt; g.f(); }
+
+int main() {
+    P p;
+    by_value(p);
+    by_ref(p);
+}
+</code></pre>
+<p>Ответ — <strong>GP</strong>. Разберём, какие объекты есть к моменту вызова <code>f</code>.</p>
+<pre><code class="language-text">by_value(p)     p  [ G | остальная часть P ]
+                     │ копирование
+                     ▼
+                g  [ G ]                         → G::f()
+
+by_ref(p)       p  [ G | остальная часть P ]     → P::f()
+                     ↑
+                     g
+</code></pre>
+<p>В первом случае конструктор копирования <code>G(const G&amp;)</code> получил базовую часть <code>p</code>. Параметр <code>g</code> стал самостоятельным объектом типа <code>G</code>. Произошла <strong>срезка</strong>. Виртуальный вызов работает и здесь. Просто у нового объекта динамический тип <code>G</code>.</p>
+<p>Во втором случае ссылка привязалась к базовому подобъекту внутри <code>p</code>. Сам <code>p</code> по-прежнему имеет тип <code>P</code>, поэтому вызовем <code>P::f</code>. У <code>P</code> в примере даже нет собственных полей. Уже по выбору метода видно, что в первом вызове потеряли информацию.</p>
+<h3 id="как-запретить-срезку"><a class="header" href="#как-запретить-срезку">Как запретить срезку?</a></h3>
+<p>Вопрос на <strong>17:05</strong>. Как сохранить возможность копировать <code>P</code> и запретить клиентскому коду случайно создать из него отдельный <code>G</code>?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct G {
+    virtual char f() const { return 'G'; }
+    virtual ~G() = default;
+
+protected:
+    G() = default;
+    G(const G&amp;) = default;
+    G&amp; operator=(const G&amp;) = default;
+};
+
+struct P : G {
+    char f() const override { return 'P'; }
+};
+
+int main() {
+    P p;
+    P copy = p;
+    G&amp; base = copy;
+    assert(base.f() == 'P');
+    // G sliced = p;    // нет доступа к G(const G&amp;)
+    // base = p;        // нет доступа к G::operator=
+}
+</code></pre>
+<p>Сгенерированный конструктор копирования <code>P</code> может вызвать защищённый конструктор базы. Если написать у <code>G</code> <code>G(const G&amp;) = delete;</code>, пропадёт и возможность так скопировать <code>P</code>. С присваиванием похожая история. Через <code>G&amp;</code> можно было бы переписать у готового наследника только базовую часть и оставить остальные поля прежними.</p>
+<h2 id="private-и-no-access"><a class="header" href="#private-и-no-access">private и no access</a></h2>
+<p>В <a href="./lection_6.html#что-видно-наследнику">таблице из лекции 6</a> при приватном наследовании одни члены становятся <code>private</code>, другие помечены как недоступные. Вопрос на <strong>19:14</strong> — какая между ними разница, если снаружи всё равно ничего не видно?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+class A {
+public:
+    int read() const { return value + extra; }
+protected:
+    int value = 2;
+private:
+    int extra = 3;
+};
+
+class B : private A {
+public:
+    using A::read;
+    void set(int n) {
+        value = n;
+        // extra = n;
+        A* base = this;
+        assert(base-&gt;read() == read());
+    }
+};
+
+int main() {
+    B b;
+    b.set(7);
+    assert(b.read() == 10);
+    // A&amp; a = b;
+    // b.value = 0;
+}
+</code></pre>
+<ul>
+<li><code>value</code> был <code>protected</code> в <code>A</code>. При <code>private</code> наследовании он доступен внутри <code>B</code>, поэтому <code>set</code> меняет его напрямую. Следующий наследник <code>B</code> такого доступа уже не получит.</li>
+<li><code>extra</code> был <code>private</code> уже в <code>A</code>. Внутри <code>B::set</code> доступа к нему нет. При этом поле никуда не делось, и <code>A::read</code> прибавляет тройку.</li>
+<li>Преобразование <code>B* → A*</code> разрешено внутри <code>B::set</code>. В <code>main</code> та же база недоступна.</li>
+<li><code>using A::read</code> в секции <code>public</code> открывает снаружи одно имя. Можно вызвать <code>b.read()</code>, хотя по-прежнему нельзя написать <code>A&amp; a = b</code>.</li>
+</ul>
+<p><a href="https://eel.is/c++draft/class.access.base">Правила доступа к базе</a> учитывают, <strong>где</strong> мы пишем выражение. По умолчанию у <code>struct B : A</code> наследование публичное, у <code>class B : A</code> приватное. В обоих случаях перед определением <code>B</code> нужно полное определение <code>A</code>. Объявления <code>class A;</code> хватило бы для поля-указателя <code>A*</code>.</p>
+<h2 id="кто-вызывает-конструктор-базы"><a class="header" href="#кто-вызывает-конструктор-базы">Кто вызывает конструктор базы?</a></h2>
+<p>На <strong>24:34</strong> обсуждают, что случится, если конструктор по умолчанию у <code>B</code> удалён. Попробуем одновременно ответить на вопрос с <strong>29:11</strong> про делегирование.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct B {
+    B() = delete;
+    explicit B(int x) { std::cout &lt;&lt; "B(" &lt;&lt; x &lt;&lt; ") "; }
+    ~B() { std::cout &lt;&lt; "~B "; }
+};
+
+struct D : B {
+    int value;
+
+    explicit D(int x) : B(x), value(x + 1) {
+        std::cout &lt;&lt; "D(" &lt;&lt; value &lt;&lt; ") ";
+    }
+    D() : D(32) {
+        std::cout &lt;&lt; "D() ";
+    }
+    ~D() { std::cout &lt;&lt; "~D "; }
+};
+
+int main() {
+    D d;
+}
+</code></pre>
+<pre><code class="language-text">B(32) D(33) D() ~D ~B
+</code></pre>
+<p><code>D()</code> передал всю работу <code>D(int)</code>. Тот сначала вызвал <code>B(32)</code>, затем проинициализировал <code>value</code> и выполнил своё тело. Вернулись в тело <code>D()</code> с уже построенным объектом. Конструкторов <code>D</code> отработало два, объект получился один. Поэтому и <code>~D</code> в выводе один.</p>
+<p>Что произойдёт, если поменять список инициализации?</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Запись внутри <code>D</code></th><th>Результат</th></tr>
+</thead>
+<tbody>
+<tr><td><code>D(int x) : value(x) {}</code></td><td>Понадобился удалённый <code>B()</code></td></tr>
+<tr><td><code>D(int x) : B(x), value(x) {}</code></td><td>База и поле инициализированы</td></tr>
+<tr><td><code>D() : D(32), value(0) {}</code></td><td>Ошибка, у делегирующего конструктора допустим только один инициализатор</td></tr>
+<tr><td><code>D() : D(32) { value = 0; }</code></td><td>Можно, в теле уже присваиваем существующему полю</td></tr>
+</tbody>
+</table>
+</div>
+<p>Для обычного наследования <a href="https://eel.is/c++draft/class.base.init">порядок инициализации</a> задают объявления. Сначала прямые базы слева направо, потом поля в порядке объявления, потом тело конструктора. При разрушении сначала выполняется тело деструктора, затем разрушаются поля и базы в обратном порядке.</p>
+<h3 id="и-снова-using"><a class="header" href="#и-снова-using">И снова using</a></h3>
+<p>На <strong>32:36</strong> возникает вопрос. Если <code>using A::read</code> пришлось положить в <code>public</code>, что будет с <code>using A::A</code> в <code>private</code>?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct A {
+    explicit A(int n) : n(n) {}
+    int n;
+};
+
+class B : public A {
+    using A::A;       // private
+public:
+    int extra = 42;
+};
+
+int main() {
+    B b(7);
+    assert(b.n == 7 &amp;&amp; b.extra == 42);
+}
+</code></pre>
+<p>Работает. Для <a href="https://en.cppreference.com/w/cpp/language/using_declaration.html#Inheriting_constructors">унаследованного конструктора</a> проверяется доступность выбранного <code>A(int)</code>. Секция, в которой написали <code>using A::A</code>, на эту проверку не влияет. Закрытый конструктор базы таким способом открыть тоже не получится. Остальные поля <code>B</code> <a href="https://eel.is/c++draft/class.inhctor.init">инициализируются по обычным правилам</a>. Поле <code>extra</code> получит значение 42 из своего объявления.</p>
+<h2 id="когда-меняется-vptr"><a class="header" href="#когда-меняется-vptr">Когда меняется vptr?</a></h2>
+<p>Вернёмся к <a href="./lection_6.html#а-теперь-положим-знаки-и-машины-в-один-вектор">машинам и дорожным знакам</a> (<strong>35:46</strong>). В цикле у нас есть только <code>GameObject* p</code>. Что вызовет <code>p-&gt;CalcShift()</code>?</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Что написали</th><th>Что произойдёт для дорожного знака</th></tr>
+</thead>
+<tbody>
+<tr><td>Обычный <code>GameObject::CalcShift</code> и одноимённый метод в <code>RoadSign</code></td><td>Через <code>p</code> вызовем <code>GameObject::CalcShift</code>. Имя в наследнике скрывает базовое при поиске в <code>RoadSign</code></td></tr>
+<tr><td><code>virtual</code> в базе и <code>override</code> в наследнике</td><td>Через <code>p</code> вызовем <code>RoadSign::CalcShift</code></td></tr>
+<tr><td><code>p-&gt;GameObject::CalcShift()</code></td><td>Явно выбрали реализацию базы даже для виртуальной функции</td></tr>
+</tbody>
+</table>
+</div>
+<p><code>override</code> заодно проверяет сигнатуру, <code>final</code> запрещает следующее переопределение. А запись <code>virtual void Render() = 0;</code> делает метод <strong>чисто виртуальным</strong>. На <strong>39:19</strong> обсуждают, можно ли дать ему тело. Можно, <a href="./lection_6.html#абстрактный-класс">вне определения класса</a>. Через <code>VisibleObject::Render()</code> наследник сможет использовать общую часть отрисовки. Сам <code>VisibleObject</code> останется абстрактным, даже если добавить ему поля.</p>
+<p>На <strong>47:34</strong> спросили, в какой момент <code>GameObject</code> начинает вести себя как <code>RoadSign</code>. Проверим, что происходит <strong>внутри</strong> конструкторов. Вынесем один и тот же вызов в отдельную функцию <code>call</code>.</p>
+<pre><code class="language-cpp">struct GameObject {
+    GameObject();
+    virtual void CalcShift();
+    int x;
+};
+
+struct RoadSign : GameObject {
+    RoadSign();
+    void CalcShift() override;
+    int y;
+};
+
+void call(GameObject&amp; obj) { obj.CalcShift(); }
+
+GameObject::GameObject() : x(32) { call(*this); }
+RoadSign::RoadSign() : y(42) { call(*this); }
+
+void GameObject::CalcShift() { ++x; }
+void RoadSign::CalcShift() { ++y; }
+
+int main() {
+    RoadSign sign;
+    return sign.x != 33 || sign.y != 43;
+}
+</code></pre>
+<p>Сначала увеличили <code>x</code>, затем <code>y</code>. В теле конструктора <code>GameObject</code> для вызова на строящемся объекте выбирается реализация <code>GameObject</code>. В теле конструктора <code>RoadSign</code> уже работает переопределение. Это <a href="https://eel.is/c++draft/class.cdtor">правило языка</a> действует и при косвенном вызове через <code>call</code>.</p>
+<p>Как это получилось в машинном коде? Сохраним пример в <code>sign.cpp</code>. Дальше в лекции для всех дампов используем Clang и одну целевую платформу x86-64 Linux. Раскладка объектов, регистры и устройство таблиц зависят от реализации.</p>
+<pre><code class="language-sh">clang++ -std=c++20 -target x86_64-unknown-linux-gnu -O0 -S -masm=intel sign.cpp
+</code></pre>
+<p>В <code>sign.s</code> найдём два конструктора. Оставим только операции с полями и вызовы, длинные имена заменим на читаемые. В регистре <code>rdi</code> при входе лежит <code>this</code>.</p>
+<pre><code class="language-text">GameObject::GameObject()
+    [this]      ← адрес таблицы GameObject + 16
+    [this + 8]  ← 32
+    call(*this)                                  x становится 33
+
+RoadSign::RoadSign()
+    GameObject::GameObject()                     всё, что выше
+    [this]      ← адрес таблицы RoadSign + 16
+    [this + 12] ← 42
+    call(*this)                                  y становится 43
+</code></pre>
+<p>В этой реализации <code>GameObject</code> начинается там же, где <code>RoadSign</code>. У обоих конструкторов <code>this</code> указывает на один адрес. По этому адресу хранится <strong>указатель на таблицу виртуальных функций</strong> (<code>vptr</code>). Сначала он указывает в таблицу базы. После возврата из конструктора базы и <strong>до инициализации <code>y</code></strong> конструктор знака записывает туда адрес из таблицы <code>RoadSign</code>. Содержимое самих таблиц при создании каждого нового знака не меняется.</p>
+<h3 id="откуда-взялись-16-и-ноль"><a class="header" href="#откуда-взялись-16-и-ноль">Откуда взялись 16 и ноль?</a></h3>
+<p>Вопрос про ноль в начале таблицы (<strong>1:03:40</strong>). Посмотрим на содержимое таблицы готового знака в этом примере.</p>
+<pre><code class="language-text">начало таблицы RoadSign
+  +0   offset_to_top = 0
+  +8   указатель на информацию о типе RoadSign (RTTI)
+ +16   адрес RoadSign::CalcShift                       ◀── vptr
+</code></pre>
+<p>Здесь два разных смещения. <strong>16</strong> отсчитываем в таблице. До первой функции в ней две восьмибайтовые записи. <strong>0</strong> относится к объекту. От начала подобъекта <code>GameObject</code> до начала всего знака нужно пройти ноль байт. Скоро во второй таблице на этом месте увидим отрицательное число.</p>
+<p>А что делает сама <code>call</code>? У неё есть адрес <code>GameObject</code>. По нему читаем <code>vptr</code>, затем берём первый адрес функции и вызываем её с тем же <code>this</code>.</p>
+<pre><code class="language-asm">mov  rax, qword ptr [rdi]
+call qword ptr [rax]
+</code></pre>
+<p>Почему один и тот же код <code>call</code> сработал по-разному? Между вызовами изменилось содержимое <code>[rdi]</code>. При оптимизации компилятор иногда может сразу определить нужную функцию и обойтись без этих чтений.</p>
+<h3 id="а-при-разрушении"><a class="header" href="#а-при-разрушении">А при разрушении?</a></h3>
+<p>На <strong>1:00:10</strong> вернулись к <a href="./lection_6.html#зачем-виртуальный-деструктор">примеру с <code>S* p = new T</code></a>. Через указатель на базу хотим уничтожить весь объект, включая поля наследника.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct S {
+    virtual void f() { std::cout &lt;&lt; "S "; }
+    virtual ~S() { f(); }
+};
+
+struct Field {
+    ~Field() { std::cout &lt;&lt; "~field "; }
+};
+
+struct T : S {
+    Field field;
+    void f() override { std::cout &lt;&lt; "T "; }
+    ~T() override { f(); }
+};
+
+int main() {
+    S* p = new T;
+    delete p;
+}
+</code></pre>
+<pre><code class="language-text">T ~field S
+</code></pre>
+<p>По виртуальному деструктору попали в <code>~T</code>. В его теле вызвали <code>T::f</code>. Затем уничтожили поле и перешли в <code>~S</code>. Там вызов <code>f()</code> попадает в <code>S::f</code>. Если убрать виртуальность у <code>~S</code> и <code>override</code> у <code>~T</code>, то <a href="https://eel.is/c++draft/expr.delete"><code>delete p</code> приведёт к UB</a>, даже при наличии виртуального <code>f</code>. В опыте с <code>RoadSign</code> выше объект жил в <code>main</code> и разрушался как <code>RoadSign</code>.</p>
+<h2 id="множественное-наследование"><a class="header" href="#множественное-наследование">Множественное наследование</a></h2>
+<p>На <strong>1:06:37</strong> переходим от повторения <a href="./lection_6.html#наследование">лекции 6</a> к множественному наследованию. На слайдах 2–39 разберём три случая.</p>
+<ol>
+<li>У <code>C</code> две разные базы <code>A</code> и <code>B</code>. Виртуальных функций нет.</li>
+<li>У обеих баз появился общий предок. Сколько раз он войдёт в объект?</li>
+<li>Снова две разные базы, но теперь у каждой есть виртуальная функция.</li>
+</ol>
+<h3 id="какой-this-получит-b"><a class="header" href="#какой-this-получит-b">Какой this получит B?</a></h3>
+<p>Первый <a href="https://godbolt.org/z/6ahdsd">пример со слайдов</a>. Вызовем <code>obj.f()</code>, хотя метод написан в <code>B</code>. Какой из трёх адресов напечатает четвёртая строка?</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct A { int a = 1; };
+struct B {
+    int b = 2;
+    void f() const { std::cout &lt;&lt; this &lt;&lt; '\n'; }
+};
+struct C : A, B { int c = 3; };
+
+int main() {
+    C obj;
+    C* pc = &amp;obj;
+    A* pa = pc;
+    B* pb = pc;
+    std::cout &lt;&lt; pc &lt;&lt; '\n';
+    std::cout &lt;&lt; pa &lt;&lt; '\n';
+    std::cout &lt;&lt; pb &lt;&lt; '\n';
+    obj.f();
+}
+</code></pre>
+<p>Для удобства примем адрес <code>obj</code> за <code>0x1000</code>. Подпишем справа, откуда взялась каждая строка.</p>
+<pre><code class="language-text">0x1000      pc
+0x1000      pa
+0x1004      pb
+0x1004      this в B::f
+
+           +0          +4          +8         +12
+           ┌───────────┬───────────┬───────────┐
+C obj      │ A::a = 1  │ B::b = 2  │ C::c = 3  │
+           └───────────┴───────────┴───────────┘
+           ↑           ↑
+           pc, pa      pb
+</code></pre>
+<p>У <code>B::f</code> может быть и другой вызывающий код. Например, <code>B b; b.f();</code>. Метод должен одинаково находить поле <code>b</code> и у самостоятельного <code>B</code>, и у базовой части <code>C</code>. Для этого в обоих случаях он получает адрес начала <strong>своего</strong> <code>B</code>. Внутри этого <code>const</code>-метода у <code>this</code> тип <code>const B*</code>.</p>
+<p>Откуда вызывающий код знает, сколько прибавлять (<strong>1:13:43</strong>)? У компилятора уже есть раскладка <code>C</code>. Для проверки оставим только определения классов и две функции. Определение <code>B::f</code> здесь специально уберём, чтобы увидеть сам вызов.</p>
+<pre><code class="language-cpp">// simple.cpp
+struct A { int a; };
+struct B { int b; void f() const; };
+struct C : A, B { int c; };
+
+B* up(C* pc) { return pc; }
+void use(C&amp; obj) { obj.f(); }
+</code></pre>
+<pre><code class="language-sh">clang++ -std=c++20 -target x86_64-unknown-linux-gnu -O2 -S -masm=intel \
+    -Xclang -fdump-record-layouts simple.cpp
+</code></pre>
+<pre><code class="language-text"> 0 | struct C
+ 0 |   struct A (base)
+ 0 |     int a
+ 4 |   struct B (base)
+ 4 |     int b
+ 8 |   int c
+   | [sizeof=12, dsize=12, align=4, ...]
+</code></pre>
+<p>В <code>simple.s</code> у <code>use</code> всего две существенные инструкции.</p>
+<pre><code class="language-asm">add  rdi, 4
+jmp  _ZNK1B1fEv@PLT
+</code></pre>
+<p>В <code>rdi</code> пришёл адрес <code>C</code>. Прибавили четыре байта и передали результат в <code>B::f() const</code>. Странная последовательность <code>_ZNK1B1fEv</code> — закодированное имя этой функции (<em>name mangling</em>). Вместо пары «вызвать и вернуться» компилятор здесь сделал один переход. Само <strong>смещение</strong> известно при компиляции. Конкретный <strong>адрес</strong> получили во время выполнения.</p>
+<h3 id="если-в-обеих-базах-есть-p"><a class="header" href="#если-в-обеих-базах-есть-p">Если в обеих базах есть p</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct A { int p = 0; };
+struct B { int p = 0; };
+struct C : A, B {};
+
+int main() {
+    C obj;
+    C* pc = &amp;obj;
+    // obj.p = 10;
+    obj.A::p = 10;
+    pc-&gt;B::p = 20;
+    assert(obj.A::p + obj.B::p == 30);
+}
+</code></pre>
+<p>У <code>A</code> и <code>B</code> по собственному объявлению <code>p</code>. Оба подходят при поиске имени. Уточнили класс и получили два независимых значения. Так же можно написать <code>obj.A::f()</code>, если каждая база объявила свой метод <code>f</code>.</p>
+<h2 id="почему-адреса-разные-а-указатели-равны"><a class="header" href="#почему-адреса-разные-а-указатели-равны">Почему адреса разные, а указатели равны?</a></h2>
+<p>Задача на <strong>1:18:34</strong>. В первом примере адреса <code>pc</code> и <code>pb</code> отличались на четыре байта. Что выдаст <code>operator==</code>?</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct A { int a; };
+struct B { int b; };
+struct C : A, B { int c; };
+
+int main() {
+    C obj{};
+    C* pc = &amp;obj;
+    B* pb = pc;
+    std::cout &lt;&lt; std::boolalpha
+              &lt;&lt; (pc == pb) &lt;&lt; '\n'
+              &lt;&lt; (static_cast&lt;B*&gt;(pc) == pb) &lt;&lt; '\n'
+              &lt;&lt; (static_cast&lt;void*&gt;(pc) == static_cast&lt;void*&gt;(pb)) &lt;&lt; '\n';
+}
+</code></pre>
+<pre><code class="language-text">true
+true
+false
+</code></pre>
+<p>Перед <a href="https://eel.is/c++draft/expr.eq">сравнением указателей</a> компилятор приводит операнды к <a href="https://eel.is/c++draft/expr.type">общему типу</a>. Для <code>C*</code> и <code>B*</code> это <code>B*</code>. Первые две строчки делают одно и то же.</p>
+<pre><code class="language-text">pc == pb          C* 0x1000  →  B* 0x1004  ==  B* 0x1004
+                  └── тот же переход, что в B* pb = pc
+
+через void*                     0x1000     !=     0x1004
+</code></pre>
+<p>В третьей строчке заранее преобразовали каждый указатель в <code>void*</code>. Сохранили адреса обоих объектов. Теперь оба операнда уже одного типа, перехода от <code>C</code> к его части <code>B</code> при сравнении нет.</p>
+<h3 id="вверх-вниз-и-вбок"><a class="header" href="#вверх-вниз-и-вбок">Вверх, вниз и вбок</a></h3>
+<p>На <strong>1:22:38</strong> из зала спрашивают, куда при переходе к <code>B*</code> делись <code>A</code> и собственные поля <code>C</code>. Проверим, что с ними можно сделать, если вернуться обратно.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct A { int a = 1; };
+struct B { int b = 2; };
+struct C : A, B { int c = 3; };
+
+int main() {
+    C obj;
+    B* pb = &amp;obj;                     // вверх
+    pb-&gt;b = 20;
+
+    // C* wrong = pb;
+    C* pc = static_cast&lt;C*&gt;(pb);      // вниз
+    assert(pc == &amp;obj &amp;&amp; pc-&gt;c == 3);
+
+    // A* left = static_cast&lt;A*&gt;(pb);
+    A* pa = static_cast&lt;C*&gt;(pb);      // через C в соседнюю базу
+    pa-&gt;a = 10;
+    assert(obj.a == 10 &amp;&amp; obj.b == 20 &amp;&amp; obj.c == 3);
+}
+</code></pre>
+<ul>
+<li><strong>Upcast</strong>. <code>C* → B*</code> разрешён неявно. База доступна и однозначна. Срезки нет, всё ещё работаем с частями одного <code>obj</code>.</li>
+<li><strong>Downcast</strong>. Для <code>B* → C*</code> понадобился явный <code>static_cast</code>. Мы знаем, что <code>pb</code> получили из <code>&amp;obj</code>. Компилятор этой истории не проверяет.</li>
+<li><strong>Cross-cast</strong>. У <code>B</code> и <code>A</code> нет отношения наследования друг с другом. Прямой <code>static_cast&lt;A*&gt;(pb)</code> не скомпилируется. В записи <code>A* pa = static_cast&lt;C*&gt;(pb)</code> второй шаг <code>C* → A*</code> происходит неявно.</li>
+</ul>
+<p>Что, если подменить <code>pb</code> прямо перед приведением вниз?</p>
+<pre><code class="language-cpp">B separate;
+pb = &amp;separate;
+// C* pc = static_cast&lt;C*&gt;(pb);   // UB уже здесь
+</code></pre>
+<p>У самостоятельного <code>B</code> нет окружающего его <code>C</code>. По <a href="https://eel.is/c++draft/expr.static.cast">правилам <code>static_cast</code></a> для UB в этой строке даже не нужно читать <code>pc-&gt;c</code>. Как проверять переход в полиморфной иерархии, разбираем <a href="./seminar_7.html#dynamic_cast">на семинаре 7</a>.</p>
+<h3 id="а-если-передать-nullptr"><a class="header" href="#а-если-передать-nullptr">А если передать nullptr?</a></h3>
+<p>Вернёмся к <code>up</code> из <code>simple.cpp</code> (<strong>1:25:37</strong>). Что получится, если к нулю прибавить четыре? Вышел бы адрес <code>0x4</code>. Между тем <code>up(nullptr)</code> обязан вернуть <a href="https://eel.is/c++draft/conv.ptr">нулевой указатель</a>.</p>
+<pre><code class="language-asm">lea    rax, [rdi + 4]
+test   rdi, rdi
+cmove  rax, rdi
+ret
+</code></pre>
+<p><code>lea</code> вычисляет адрес, чтения памяти по нему нет. Если исходный <code>rdi</code> был нулевым, <code>cmove</code> возвращает в <code>rax</code> исходный ноль. Для <code>use(C&amp;)</code> такой проверки в нашем дампе нет. У корректной ссылки уже есть объект. Если компилятор видит, что указатель заведомо ненулевой, проверка там тоже может исчезнуть.</p>
+<h2 id="повторяющийся-предок"><a class="header" href="#повторяющийся-предок">Повторяющийся предок</a></h2>
+<p>Второй случай (<strong>1:26:36</strong>). Теперь и <code>B</code>, и <code>C</code> наследуют <code>A</code>. Нарисуем рядом схему типов и то, что окажется внутри одного <code>D</code>.</p>
+<pre><code class="language-text">       A                     D
+      / \                    ├── B
+     B   C                   │   └── A  (первый)
+      \ /                    └── C
+       D                         └── A  (второй)
+</code></pre>
+<p>Слева имя <code>A</code> встретилось один раз. Справа два пути к нему дали <a href="https://eel.is/c++draft/class.mi">два базовых подобъекта</a>. Наследование на каждом шаге обычное, без <code>virtual</code>.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct A {
+    int a;
+    int f() const { return a; }
+};
+struct B : A { int b; };
+struct C : A { int c; };
+struct D : B, C { int d; };
+
+int main() {
+    D obj{};
+    D* p = &amp;obj;
+    p-&gt;B::a = 10;
+    p-&gt;C::a = 20;
+    // p-&gt;f();
+    // p-&gt;A::f();
+    assert(p-&gt;B::f() == 10);
+    assert(p-&gt;C::f() == 20);
+
+    A* left = static_cast&lt;B*&gt;(p);
+    A* right = static_cast&lt;C*&gt;(p);
+    assert(left != right);
+    assert(left-&gt;f() == 10 &amp;&amp; right-&gt;f() == 20);
+}
+</code></pre>
+<pre><code class="language-text">смещение    0          4          8         12         16         20
+            ┌──────────┬──────────┬──────────┬──────────┬──────────┐
+D           │ A::a=10  │ B::b     │ A::a=20  │ C::c     │ D::d     │
+            └──────────┴──────────┴──────────┴──────────┴──────────┘
+            └──────── B ─────────┘└──────── C ─────────┘
+            ↑                     ↑
+            left                  right
+</code></pre>
+<p>Сравним с примером про два поля <code>p</code>. Там у имени было два разных объявления. Здесь функция <code>A::f</code> объявлена ровно один раз. Вопрос теперь в том, <strong>какой <code>this</code> передать</strong>. Укажем <code>p-&gt;B::f()</code>, и метод прочитает десятку. Укажем <code>p-&gt;C::f()</code>, и тот же самый код прочитает двадцатку.</p>
+<h3 id="почему-caf-не-помогает"><a class="header" href="#почему-caf-не-помогает">Почему C::A::f не помогает?</a></h3>
+<p>Усложнение со слайдов 29–31 (<strong>1:29:31</strong>). Добавим в <code>C</code> собственную <code>f</code>, которая скрывает <code>A::f</code>. Как вызвать именно исходную функцию для правой части объекта?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct A {
+    int a;
+    int f() const { return a; }
+};
+struct B : A {};
+struct C : A {
+    int f() const { return 100; }
+};
+struct D : B, C {};
+
+int main() {
+    D obj{};
+    D* p = &amp;obj;
+    p-&gt;C::a = 20;
+    assert(p-&gt;C::f() == 100);
+    // p-&gt;C::A::f();                   // ошибка
+    C* right = p;
+    assert(right-&gt;A::f() == 20);
+    assert(static_cast&lt;C*&gt;(p)-&gt;A::f() == 20);
+}
+</code></pre>
+<p>Казалось бы, в <code>p-&gt;C::A::f()</code> мы выписали весь путь. Попробуем раскомментировать эту строку. Clang покажет, для какого именно преобразования есть два варианта.</p>
+<pre><code class="language-text">error: ambiguous conversion from derived class 'D' to base class 'A'
+    struct D -&gt; B -&gt; A
+    struct D -&gt; C -&gt; A
+</code></pre>
+<p>В <code>C::A::f</code> квалификатор <code>C::A</code> обозначает класс <code>A</code>. Имя функции мы нашли. По <a href="https://eel.is/c++draft/class.access#def:class,designating">правилу для обращения к члену класса</a> слева от стрелки нужен указатель, который можно неявно привести к указателю на этот класс. Слева всё ещё <code>D*</code>. Запись <code>C::A</code> сама по себе не превратила его в <code>C*</code>.</p>
+<p>У <code>right-&gt;A::f()</code> слева уже <code>C*</code>. Из него есть ровно один путь к <code>A</code>. Вот зачем понадобилась промежуточная переменная.</p>
+<h3 id="то-же-самое-с-указателем-на-метод"><a class="header" href="#то-же-самое-с-указателем-на-метод">То же самое с указателем на метод</a></h3>
+<p>На <strong>1:30:31</strong> предлагают мысленный эксперимент. Возьмём указатель на метод отдельно от объекта. Вернёмся к первому варианту, где собственная <code>f</code> есть только у <code>A</code>.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+
+struct A {
+    int a;
+    int f() const { return a; }
+};
+struct B : A {};
+struct C : A {};
+struct D : B, C {};
+
+int main() {
+    D obj{};
+    obj.C::a = 20;
+    auto method = &amp;C::A::f;
+    static_assert(std::is_same_v&lt;decltype(method), int (A::*)() const&gt;);
+
+    // (obj.*method)();                 // какой A?
+    C&amp; right = obj;
+    assert((right.*method)() == 20);
+
+    int (C::*via_c)() const = &amp;C::f;
+    assert((obj.*via_c)() == 20);
+}
+</code></pre>
+<p>В типе <code>method</code> нет упоминания <code>C</code>. Для применения <code>.*</code> к <code>obj</code> снова потребовалось бы однозначно выбрать <code>A</code>. В последнем случае мы явно задали тип указателя на метод <strong>класса <code>C</code></strong>. При инициализации <code>via_c</code> указатель на метод базы преобразовался к этому типу. У <code>obj</code> ровно один подобъект <code>C</code>.</p>
+<h3 id="а-как-вернуться-обратно-в-d"><a class="header" href="#а-как-вернуться-обратно-в-d">А как вернуться обратно в D?</a></h3>
+<p>Вопрос с <strong>1:34:39</strong>. Из обоих <code>A</code> хочется получить один и тот же <code>D</code>. Почему нельзя просто попросить <code>static_cast&lt;D*&gt;(right)</code>?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct A { int a; };
+struct B : A { int b; };
+struct C : A { int c; };
+struct D : B, C { int d; };
+
+int main() {
+    D obj{};
+    D* p = &amp;obj;
+    // A* a = p;
+    // A* a = static_cast&lt;A*&gt;(p);
+    A* left = static_cast&lt;B*&gt;(p);
+    A* right = static_cast&lt;C*&gt;(p);
+
+    // D* d = static_cast&lt;D*&gt;(right);
+    D* d1 = static_cast&lt;D*&gt;(static_cast&lt;B*&gt;(left));
+    D* d2 = static_cast&lt;D*&gt;(static_cast&lt;C*&gt;(right));
+    assert(d1 == p &amp;&amp; d2 == p);
+}
+</code></pre>
+<p>Подставим адреса из нашей раскладки. Пусть <code>D</code> начинается с 1000.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Что передали</th><th>Начало соответствующего <code>A</code></th><th>Что нужно сделать для возврата к <code>D</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>left</code></td><td>1000</td><td>Оставить адрес как есть</td></tr>
+<tr><td><code>right</code></td><td>1008</td><td>Вычесть 8 байт</td></tr>
+</tbody>
+</table>
+</div>
+<p>Ответ в обоих случаях 1000, но у компилятора есть только тип <code>A*</code>. Какое смещение выбрать? Для однозначного перехода указали промежуточную базу. При движении от <code>D</code> хватало одного явного преобразования, следующий переход вверх происходил сам. Здесь оба шага идут вниз. Если перепутать ветки, <code>static_cast</code> нас не защитит.</p>
+<h2 id="как-попасть-из-b-в-cg"><a class="header" href="#как-попасть-из-b-в-cg">Как попасть из B в C::g?</a></h2>
+<p>Третий случай (<strong>1:35:39</strong>). Убираем общего предка, добавляем по виртуальной функции в <code>A</code> и <code>B</code>. В <a href="https://godbolt.org/z/8aTsqTrqT">примере из Compiler Explorer</a> <code>C</code> оставляет <code>A::f</code> как есть и переопределяет <code>B::g</code>. Повторим эксперимент с локальным объектом.</p>
+<pre><code class="language-cpp">// thunk.cpp
+struct A { virtual void f() {} int a = 1; };
+struct B { virtual void g() {} int b = 2; };
+struct C : A, B {
+    void g() override;
+    int c = 3;
+};
+
+void C::g() { c = 42; }
+
+void call(B* pb) { pb-&gt;g(); }
+
+int main() {
+    C obj;
+    call(&amp;obj);
+    return obj.c != 42;
+}
+</code></pre>
+<p>В <code>call</code> попал <code>B*</code>. По нему выбрали <code>C::g</code>. У этого метода есть строка <code>c = 42</code>, а поле <code>c</code> принадлежит <code>C</code>. Как метод узнает, откуда отсчитывать смещение до <code>c</code>?</p>
+<pre><code class="language-sh">clang++ -std=c++20 -target x86_64-unknown-linux-gnu -O0 -S -masm=intel \
+    -Xclang -fdump-record-layouts -Xclang -fdump-vtable-layouts thunk.cpp
+</code></pre>
+<h3 id="сколько-vptr-в-объекте"><a class="header" href="#сколько-vptr-в-объекте">Сколько vptr в объекте?</a></h3>
+<pre><code class="language-text"> 0 | struct C
+ 0 |   struct A (primary base)
+ 0 |     (A vtable pointer)
+ 8 |     int a
+16 |   struct B (base)
+16 |     (B vtable pointer)
+24 |     int b
+28 |   int c
+   | [sizeof=32, dsize=32, align=8, ...]
+</code></pre>
+<p>Два. У <code>A</code> и <code>B</code> есть виртуальные методы, и обе базы должны поддерживать вызов через свой указатель. <code>C</code> использует тот же <code>vptr</code>, что и его первая база <code>A</code>. Отдельный третий указатель в этом примере не понадобился.</p>
+<p>Ещё одна деталь из <a href="./lection_6.html#почему-у-device-два-размера">лекции про выравнивание</a>. Самостоятельный <code>B</code> занимает 16 байт, а его данные заканчиваются после первых 12. Здесь в последние четыре байта, которые у отдельного <code>B</code> были бы хвостовым заполнением, компилятор поместил <code>C::c</code>. Получили <code>16 + 12 + 4 = 32</code> байта.</p>
+<h3 id="куда-смотрят-оба-указателя"><a class="header" href="#куда-смотрят-оба-указателя">Куда смотрят оба указателя?</a></h3>
+<p>С <strong>1:41:03</strong> в записи ищут две точки входа в одной группе таблиц. Вот что печатает Clang.</p>
+<pre><code class="language-text">Vtable for 'C' (7 entries).
+   0 | offset_to_top (0)
+   1 | C RTTI
+       -- (A, 0) vtable address --
+       -- (C, 0) vtable address --
+   2 | void A::f()
+   3 | void C::g()
+   4 | offset_to_top (-16)
+   5 | C RTTI
+       -- (B, 16) vtable address --
+   6 | void C::g()
+       [this adjustment: -16 non-virtual] method: void B::g()
+</code></pre>
+<pre><code class="language-text">объект C                                группа таблиц для C
++0   vptr в A  ────────────────────────▶ [2] A::f
++8   a                                   [3] C::g
+                                         [4] -16
+                                         [5] RTTI для C
++16  vptr в B  ────────────────────────▶ [6] переход к C::g с поправкой this
++24  b
++28  c
+</code></pre>
+<p>Из <code>A</code> до начала <code>C</code> нужно сдвинуться на ноль байт. Из <code>B</code> уже на <code>−16</code>. Вот откуда взялось ненулевое <code>offset_to_top</code>, которого не хватало в примере с дорожным знаком. Обе записи RTTI относятся к одному типу <code>C</code>.</p>
+<p>Для кода <code>pb-&gt;g()</code> метод <code>g</code> по-прежнему первый в таблице, на которую указывает <code>vptr</code> внутри <code>B</code>. С позиции этого указателя индекс равен нулю. Если считать от начала всей группы, попадаем в запись 6. Почему у неё есть пометка про поправку <code>this</code>, а у записи 3 нет?</p>
+<h3 id="non-virtual-thunk"><a class="header" href="#non-virtual-thunk">Non-virtual thunk</a></h3>
+<p>На <strong>1:44:32</strong> в ассемблере видим <code>non-virtual thunk to C::g()</code>. Это короткий фрагмент кода, который корректирует <code>this</code> перед переходом к методу. Проследим путь от вызова до записи в поле. Ниже упрощённые фрагменты трёх функций без работы со стеком.</p>
+<pre><code class="language-asm">_Z4callP1B:
+    mov  rax, qword ptr [rdi]
+    call qword ptr [rax]
+    ret
+
+_ZThn16_N1C1gEv:
+    add  rdi, -16
+    jmp  _ZN1C1gEv
+
+_ZN1C1gEv:
+    mov  rax, rdi
+    mov  dword ptr [rax + 28], 42
+    ret
+</code></pre>
+<p>Пусть <code>obj</code> снова начинается с адреса 1000. Все числа ниже десятичные.</p>
+<ol>
+<li>В <code>main</code> при передаче <code>&amp;obj</code> в <code>call(B*)</code> получили <code>1000 + 16 = 1016</code>. Это адрес <code>B</code>.</li>
+<li>В <code>call</code> по адресу 1016 взяли второй <code>vptr</code>. В первой доступной по нему записи нашли адрес <strong>thunk</strong>. В регистре <code>rdi</code> по-прежнему 1016.</li>
+<li>Thunk вычел 16 и перешёл в <code>C::g</code>. Теперь <code>this</code> равен 1000.</li>
+<li>В <code>C::g</code> поле <code>c</code> лежит по адресу <code>1000 + 28 = 1028</code>. Туда и записали 42.</li>
+</ol>
+<p>Если пропустить третий шаг, получится <code>1016 + 28 = 1044</code>. Это уже за концом объекта. Одного знания адреса функции для виртуального вызова оказалось мало.</p>
+<p>Почему в названии <code>non-virtual</code>, если метод виртуальный? Вызов через <code>pb</code> действительно виртуальный. Для перехода от этой <strong>невиртуальной базы</strong> <code>B</code> к <code>C</code> подходит фиксированная поправка. В <a href="https://itanium-cxx-abi.github.io/cxx-abi/abi.html#vcall">Itanium C++ ABI</a> описаны такие дополнительные точки входа. В нашем ассемблере число <code>−16</code> стоит прямо в инструкции <code>add</code>. Читать <code>offset_to_top</code> из таблицы при каждом таком вызове не пришлось.</p>
+<h3 id="проверка-для-себя"><a class="header" href="#проверка-для-себя">Проверка для себя</a></h3>
+<p>Что изменится, если в <code>main</code> вместо <code>call(&amp;obj)</code> написать один из этих вызовов?</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Вызов</th><th>Что получим</th></tr>
+</thead>
+<tbody>
+<tr><td><code>obj.g()</code></td><td>Вызовется <code>C::g</code>. Адрес <code>C</code> уже есть, <code>c</code> станет 42</td></tr>
+<tr><td><code>obj.B::g()</code></td><td>Явно вызовется пустая <code>B::g</code>. В <code>c</code> останется 3</td></tr>
+<tr><td><code>B&amp; b = obj; b.g();</code></td><td>Через базу снова выбирается <code>C::g</code>. В <code>c</code> окажется 42</td></tr>
+</tbody>
+</table>
+</div>
+<p>А если в примере с двумя <code>A</code> сделать <code>A::f</code> виртуальной, сколько будет полей <code>a</code>? По-прежнему два. Виртуальность функции влияет на выбор реализации. Число базовых подобъектов определяется тем, как классы наследуются друг от друга.</p>
+<p>На <strong>1:48:02</strong> лекция останавливается на слайде 39. Как получить один общий <code>A</code> с помощью виртуального наследования, в каком порядке тогда строить объект и где пригодится RTTI, оставили до следующего занятия. На <a href="./seminar_7.html#адреса-базовых-подобъектов">семинаре 7</a> можно проверить адреса баз и попробовать <code>dynamic_cast</code> в обе стороны.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="seminar_6.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="seminar_7.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="seminar_6.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="seminar_7.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

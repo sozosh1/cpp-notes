@@ -1,6 +1,6 @@
 # Семинар 7. Приведения типов, управление памятью и variant
 
-[Репозиторий курса](https://github.com/cpp-practice/moderncpp-course-2627-public) · [Наследование](./lection_6.md#наследование) · [Вектор и время жизни элементов](./seminar_6.md#что-есть-между-size-и-capacity) · 17.11.2026
+[Лекция 7](./lection_7.md) · [Репозиторий курса](https://github.com/cpp-practice/moderncpp-course-2627-public) · [Наследование](./lection_6.md#наследование) · [Вектор и время жизни элементов](./seminar_6.md#что-есть-между-size-и-capacity) · 17.11.2026
 
 [Приведения](#что-делает-cast) · [Адреса баз](#адреса-базовых-подобъектов) · [Свой operator new](#свой-operator-new) · [Placement new](#placement-new) · [Union](#union) · [Variant](#stdvariant) · [JsonValue](#1-jsonvalue) · [LeakDetector](#2-leakdetector)
 

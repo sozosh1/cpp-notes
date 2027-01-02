@@ -1,0 +1,537 @@
+<!DOCTYPE HTML>
+<html lang="ru" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Семинар 8. STL, итераторы и шаблонные алгоритмы - C++ Notes</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex-68fff133.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-e3148727.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">C++ Notes</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="семинар-8-stl-итераторы-и-шаблонные-алгоритмы"><a class="header" href="#семинар-8-stl-итераторы-и-шаблонные-алгоритмы">Семинар 8. STL, итераторы и шаблонные алгоритмы</a></h1>
+<p><a href="https://github.com/cpp-practice/moderncpp-course-2627-public">Материалы курса</a> · Самостоятельное изучение</p>
+<p><a href="#какой-контейнер-взять">Контейнеры</a> · <a href="#максимум-на-участке">Итераторы</a> · <a href="#что-умеет-итератор">Категории</a> · <a href="#куда-делись-чётные-числа">Алгоритмы</a> · <a href="#куча-на-отрезке">Куча</a> · <a href="#что-мы-потребовали-от-типа">Шаблоны</a> · <a href="#дорешка-8">Дорешка 8</a></p>
+<h2 id="какой-контейнер-взять"><a class="header" href="#какой-контейнер-взять">Какой контейнер взять?</a></h2>
+<p>Хотим найти самый большой элемент в массиве. Написали функцию для <code>int*</code>. Теперь нам дали <code>std::vector&lt;int&gt;</code>, потом список, потом попросили пропустить первый и последний элементы. Сколько версий функции придётся написать?</p>
+<p>В STL (Standard Template Library) удобно разделить задачу на три части. <strong>Контейнер</strong> хранит данные. <strong>Итератор</strong> позволяет добраться до элемента и перейти к следующему. <strong>Алгоритм</strong> работает с переданным ему диапазоном. Поэтому <code>std::max_element</code> не спрашивает, кто выделял память и как устроен список.</p>
+<p>На <a href="./seminar_6.html">семинаре 6</a> уже встречались вектор и два словаря. Добавим ещё несколько <a href="https://en.cppreference.com/w/cpp/container.html">контейнеров</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Что храним</th><th>Как добраться до элемента</th><th>Что делать дёшево</th></tr>
+</thead>
+<tbody>
+<tr><td><code>std::vector&lt;T&gt;</code></td><td>По индексу за O(1), элементы подряд для обычных <code>T</code></td><td>Добавлять в конец за амортизированное O(1)</td></tr>
+<tr><td><code>std::deque&lt;T&gt;</code></td><td>По индексу за O(1), память может быть разбита на блоки</td><td>Добавлять и удалять с обоих концов за O(1)</td></tr>
+<tr><td><code>std::list&lt;T&gt;</code></td><td>Идти по узлам вперёд или назад</td><td>Вставлять и удалять по известной позиции за O(1)</td></tr>
+<tr><td><code>std::forward_list&lt;T&gt;</code></td><td>Идти по узлам вперёд</td><td>Вставлять и удалять после известной позиции за O(1)</td></tr>
+<tr><td><code>std::map&lt;K, V&gt;</code>, <code>std::set&lt;K&gt;</code></td><td>По ключу за O(log n)</td><td>Обходить ключи в порядке сравнения</td></tr>
+<tr><td><code>std::unordered_map&lt;K, V&gt;</code></td><td>По ключу в среднем за O(1), в худшем случае O(n)</td><td>Искать по точному ключу</td></tr>
+</tbody>
+</table>
+</div>
+<p>У первых четырёх порядок определяем сами. У ассоциативных контейнеров за расположение отвечает правило сравнения или хеширование. В <code>set</code> сам элемент служит ключом, в <code>map</code> вместе с ключом лежит значение.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cstddef&gt;
+#include &lt;map&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::map&lt;std::string, std::size_t&gt; ages;
+    ages["Vasya"] = 19;
+    assert(ages.at("Vasya") == 19);
+    assert(ages.count("Petya") == 0);
+    assert(ages.size() == 1);
+}
+</code></pre>
+<p>Почему в таблице написано «по известной позиции»? Если нужно удалить из <code>list</code> сотый элемент, сначала до него придётся дойти. И даже у таких привычных методов, как <code>size()</code>, есть исключения. У <code>std::forward_list</code> есть <code>empty()</code>, но нет <code>size()</code>. Для подсчёта длины можно пройти от <code>begin()</code> до <code>end()</code>.</p>
+<h2 id="максимум-на-участке"><a class="header" href="#максимум-на-участке">Максимум на участке</a></h2>
+<p>Пусть есть массив <code>{99, 5, 8, 8, 1, 100}</code>. Договорились искать среди четырёх чисел в середине.</p>
+<pre><code class="language-text">индекс       0    1    2    3    4     5
+значение   [99]  [5]  [8]  [8]  [1]  [100]
+                  ↑    ↑               ↑
+                first  ответ          last
+</code></pre>
+<p>Указатель на <code>5</code> уже содержит всё, что надо для начала обхода. Указатель на <code>100</code> говорит, где остановиться. Ищем на <strong>полуинтервале [first, last)</strong>. Сам <code>last</code> в обработку не входит, даже если на него можно посмотреть в исходном массиве.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;forward_list&gt;
+#include &lt;vector&gt;
+
+template&lt;class It&gt;
+It maximum(It first, It last) {
+    if (first == last) return last;
+    It best = first;
+    while (++first != last) {
+        if (*best &lt; *first) best = first;
+    }
+    return best;
+}
+
+int main() {
+    int a[]{99, 5, 8, 8, 1, 100};
+    assert(maximum(a + 1, a + 5) == a + 2);
+    assert(maximum(a, a) == a);
+
+    std::vector&lt;int&gt; v{5, 8, 8, 1};
+    auto it = maximum(v.begin(), v.end());
+    *it = 42;
+    assert(v[1] == 42 &amp;&amp; v[2] == 8);
+
+    std::forward_list&lt;int&gt; list{5, 8, 8, 1};
+    assert(*maximum(list.begin(), list.end()) == 8);
+}
+</code></pre>
+<p>При равных значениях условие <code>*best &lt; *first</code> ложно. Поэтому запомнили первую восьмёрку. В пустом диапазоне нет максимума, вернули <code>last</code>. Разыменовывать такой результат нельзя. В стандартной библиотеке это <a href="https://en.cppreference.com/w/cpp/algorithm/max_element.html"><code>std::max_element</code></a>.</p>
+<p>Зачем возвращать позицию? Можно изменить найденный элемент, как в примере. Ещё нам не понадобилось копировать сам элемент, конструировать «значение минус бесконечность» или тащить за собой отдельный флаг «нашли».</p>
+<h3 id="а-что-такое-end"><a class="header" href="#а-что-такое-end">А что такое end()?</a></h3>
+<pre><code class="language-cpp">std::vector&lt;int&gt; v{1, 2, 3};
+std::vector&lt;int&gt;::iterator it = v.begin();
+++it;              // теперь на двойке
+*it = 4;           // v == {1, 4, 3}
+it += 2;           // позиция сразу после тройки
+assert(it == v.end());
+</code></pre>
+<p>Из <code>v.end()</code> нельзя прочитать четвёртый элемент. Запас памяти у вектора, даже если он есть, здесь ничего не меняет. Вспомним <a href="./seminar_6.html#что-есть-между-size-и-capacity">разницу между size и capacity</a>.</p>
+<p>Для обхода без изменения элементов есть <code>v.cbegin()</code> и <code>v.cend()</code>. Что именно защищено у <code>const auto it = v.begin()</code>? Сам итератор. Нельзя написать <code>++it</code>, а <code>*it = 7</code> для неконстантного вектора допустимо. У <code>auto it = v.cbegin()</code> ровно наоборот.</p>
+<h2 id="что-умеет-итератор"><a class="header" href="#что-умеет-итератор">Что умеет итератор?</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Категория</th><th>На что рассчитываем</th><th>Пример</th></tr>
+</thead>
+<tbody>
+<tr><td>Input</td><td>Можно читать и идти вперёд. Второй проход не гарантирован</td><td><code>std::istream_iterator&lt;int&gt;</code></td></tr>
+<tr><td>Output</td><td>Можно записывать очередное значение</td><td><code>std::back_insert_iterator</code></td></tr>
+<tr><td>Forward</td><td>Можно сохранить позицию и независимо двигать копию, повторять обход</td><td><code>std::forward_list&lt;int&gt;::iterator</code></td></tr>
+<tr><td>Bidirectional</td><td>Добавился шаг назад <code>--it</code></td><td>Итераторы <code>list</code>, <code>map</code></td></tr>
+<tr><td>Random access</td><td>Прыжок <code>it + n</code> и разность двух позиций за O(1)</td><td>Итераторы <code>deque</code>, <code>vector&lt;int&gt;</code></td></tr>
+<tr><td>Contiguous</td><td>Дополнительно гарантировано расположение соседних объектов подряд</td><td>Указатель на элемент массива, итератор <code>vector&lt;int&gt;</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Умение записывать рассматриваем отдельно. Например, <code>const int*</code> годится для произвольного доступа к массиву, но записывать через него нельзя. <a href="https://en.cppreference.com/w/cpp/iterator.html">Категории и концепты итераторов</a>.</p>
+<p>Какая минимальная категория нужна нашему <code>maximum</code>? Кажется, что input, мы же идём только вперёд. Но мы сохранили <code>best</code> и потом, продвинув <code>first</code>, снова читаем <code>*best</code>. Для такого алгоритма нужен <strong>forward</strong>. У итератора потока копии связаны с одним источником данных.</p>
+<h3 id="как-прыгнуть-на-пять-элементов"><a class="header" href="#как-прыгнуть-на-пять-элементов">Как прыгнуть на пять элементов?</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;iterator&gt;
+#include &lt;list&gt;
+#include &lt;vector&gt;
+
+template&lt;class Cont&gt;
+auto sixth(const Cont&amp; c) {
+    auto it = c.begin();
+    std::advance(it, 5);
+    return it;
+}
+
+int main() {
+    std::vector&lt;int&gt; v{0, 1, 2, 3, 4, 5};
+    std::list&lt;int&gt; l(v.begin(), v.end());
+    assert(*sixth(v) == 5);
+    assert(*sixth(l) == 5);
+}
+</code></pre>
+<p>Мы договорились, что в контейнере хотя бы шесть элементов и он живёт дольше возвращённого итератора. <code>std::advance</code> умеет выбрать способ продвижения. Для вектора достаточно прибавить смещение, у списка пять раз придётся перейти по ссылке. <code>std::distance</code> по той же причине для двух итераторов вектора обычно сводится к вычитанию, для списка требует обхода.</p>
+<p>В <a href="https://godbolt.org/z/xYYc68v5e">примере на Godbolt</a> рядом стоят два способа обобщить код. При вызове <code>p-&gt;print()</code> через базовый указатель выбор виртуальной функции зависит от объекта. У <code>std::count(v.begin(), v.end(), 5)</code> и <code>std::count(l.begin(), l.end(), 5)</code> компилятор подставляет разные типы итераторов в один шаблон. Это <strong>статический полиморфизм</strong>.</p>
+<h3 id="куда-записывает-back_inserter"><a class="header" href="#куда-записывает-back_inserter">Куда записывает back_inserter?</a></h3>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cassert&gt;
+#include &lt;iterator&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v;
+    auto out = std::back_inserter(v);
+    *out = 7;
+    ++out;
+    *out = 8;
+    std::fill_n(out, 3, 42);
+    assert((v == std::vector&lt;int&gt;{7, 8, 42, 42, 42}));
+}
+</code></pre>
+<p>В начале <code>v.begin() == v.end()</code>. Куда положили семёрку? В <a href="https://en.cppreference.com/w/cpp/iterator/back_insert_iterator.html"><code>back_insert_iterator</code></a> присваивание вызывает <code>push_back</code>. Само продвижение этого адаптера ничего добавлять не обязано.</p>
+<p>Для сравнения, <code>std::fill_n(v.begin(), 3, 42)</code> требует три уже существующих элемента. Одного <code>v.reserve(3)</code> не хватит. Для пустого вектора ещё надо указать тип, из записи <code>std::vector v;</code> компилятору его вывести неоткуда.</p>
+<h2 id="куда-делись-чётные-числа"><a class="header" href="#куда-делись-чётные-числа">Куда делись чётные числа?</a></h2>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cassert&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v{1, 2, 3, 4, 5, 6};
+    auto bound = std::remove_if(v.begin(), v.end(),
+                                [](int x) { return x % 2 == 0; });
+    assert(v.size() == 6);
+    assert(bound == v.begin() + 3);
+    v.erase(bound, v.end());
+    assert((v == std::vector&lt;int&gt;{1, 3, 5}));
+}
+</code></pre>
+<pre><code class="language-text">до                 [1] [2] [3] [4] [5] [6]
+после remove_if    [1] [3] [5] [?] [?] [?]
+                                ↑ bound
+после erase        [1] [3] [5]
+</code></pre>
+<p><a href="https://en.cppreference.com/w/cpp/algorithm/remove.html"><code>remove_if</code></a> получил пару итераторов. Он сдвинул подходящие для сохранения элементы вперёд, сохранил их относительный порядок и вернул новый логический конец. Вопросительные знаки обозначают существующие элементы, на конкретные значения которых мы не рассчитываем. Там вполне может ещё раз встретиться пятёрка.</p>
+<p>Сам вектор уменьшили только на второй строчке. Это <strong>erase-remove idiom</strong>. С C++20 для вектора можно вместо этих двух шагов написать <code>std::erase_if(v, [](int x) { return x % 2 == 0; });</code>. У <code>std::list</code> есть свой <code>remove_if</code>, который умеет удалять узлы.</p>
+<h2 id="куча-на-отрезке"><a class="header" href="#куча-на-отрезке">Куча на отрезке</a></h2>
+<p>В <a href="./lection_3.html#куча">лекции 3</a> словом heap обозначали область для динамического выделения памяти. Сейчас <strong>двоичная куча</strong> — способ упорядочить элементы диапазона. Можем сделать её даже в локальном массиве.</p>
+<p>Для индекса <code>i</code> дети живут на позициях <code>2*i + 1</code> и <code>2*i + 2</code>, если эти позиции входят в диапазон. Родитель при <code>i &gt; 0</code> находится на <code>(i - 1) / 2</code>. Для обычной максимальной кучи каждый родитель не меньше своих детей.</p>
+<pre><code class="language-text">одна возможная куча       [9, 5, 4, 1, 2, 3]
+
+                  9
+              /       \
+             5         4
+           /   \      /
+          1     2    3
+</code></pre>
+<p>Где второй по величине элемент? Среди детей корня. Обязательно ли слева? Нет. Поэтому точный порядок всего массива после <code>make_heap</code> проверять не стоит.</p>
+<pre><code class="language-cpp">#include &lt;algorithm&gt;
+#include &lt;cassert&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector&lt;int&gt; v{3, 2, 4, 1, 5, 9};
+    std::make_heap(v.begin(), v.end());
+    assert(v.front() == 9 &amp;&amp; std::is_heap(v.begin(), v.end()));
+
+    std::pop_heap(v.begin(), v.end());
+    assert(v.size() == 6 &amp;&amp; v.back() == 9);
+    assert(std::is_heap(v.begin(), v.end() - 1));
+
+    std::sort_heap(v.begin(), v.end() - 1);
+    assert((v == std::vector&lt;int&gt;{1, 2, 3, 4, 5, 9}));
+}
+</code></pre>
+<p>Ловушка в примере из семинара. После <code>pop_heap</code> максимум оказался <strong>на последней позиции</strong>. Кучей остался префикс длины пять. У <code>sort_heap</code> есть <a href="https://eel.is/c++draft/alg.heap.operations">предусловие</a> — переданный диапазон уже должен быть кучей. Поэтому в последнем вызове вычли единицу из <code>end()</code>. Если хочется совсем удалить девятку, делаем <code>pop_back()</code> и тогда уже передаём весь оставшийся вектор.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Операция</th><th>Что ей передаём</th><th>Сложность по числу сравнений</th></tr>
+</thead>
+<tbody>
+<tr><td><code>make_heap</code></td><td>Произвольный диапазон</td><td>O(n)</td></tr>
+<tr><td><code>push_heap</code></td><td>Куча и приписанный в конец элемент</td><td>O(log n)</td></tr>
+<tr><td><code>pop_heap</code></td><td>Непустая куча</td><td>O(log n)</td></tr>
+<tr><td><code>sort_heap</code></td><td>Куча</td><td>O(n log n)</td></tr>
+</tbody>
+</table>
+</div>
+<p>Зачем алгоритмам <a href="https://en.cppreference.com/w/cpp/named_req/RandomAccessIterator.html">random access</a>? На каждом шаге прыгаем от узла к родителю или ребёнку по индексу. Подойдут массив, <code>vector</code>, <code>deque</code>. У <code>list</code> нет таких прыжков. Требование непрерывности памяти здесь было бы лишним.</p>
+<h2 id="что-мы-потребовали-от-типа"><a class="header" href="#что-мы-потребовали-от-типа">Что мы потребовали от типа?</a></h2>
+<pre><code class="language-cpp">template&lt;class T&gt;
+void foo(T v) {
+    ++v;
+    int i = v;
+    std::min(v, T{});
+}
+</code></pre>
+<p>Попробуем назвать все допущения. Аргументом надо суметь инициализировать параметр по значению. При передаче lvalue может понадобиться копирование. Затем нужны префиксный инкремент, неявное преобразование к <code>int</code>, возможность создать <code>T{}</code> и сравнить два значения для <code>std::min</code>. Если <code>i</code> нам вообще не нужен, мы только что зря исключили целый набор типов.</p>
+<p>У шаблона можно спросить, какие типы объявлены внутри контейнера. Исправим пример из семинара для константного контейнера.</p>
+<pre><code class="language-cpp">template&lt;class Cont&gt;
+void check(const Cont&amp; c) {
+    using Element = typename Cont::value_type;
+    using It = typename Cont::const_iterator;
+    static_assert(std::is_same_v&lt;Element, std::iter_value_t&lt;It&gt;&gt;);
+    if (c.empty()) return;
+    It it = c.begin();
+    assert(c.front() == *it);
+}
+</code></pre>
+<p>Слово <code>typename</code> подсказывает, что зависимое имя обозначает тип. У константного контейнера <code>begin()</code> даёт константный итератор. Сравниваем первый элемент и результат разыменования. Весь контейнер с одним элементом сравнивать не надо. В C++20 часть требований можно <a href="https://en.cppreference.com/w/cpp/language/constraints.html">записать явно</a>, например <code>template&lt;std::forward_iterator It&gt;</code>.</p>
+<h3 id="частичная-специализация"><a class="header" href="#частичная-специализация">Частичная специализация</a></h3>
+<p><a href="https://godbolt.org/z/fsqsT8n74">Заготовка для is_pointer</a>. Как отличить указатель от обычного типа, даже не создавая объектов?</p>
+<pre><code class="language-cpp">#include &lt;type_traits&gt;
+
+template&lt;class T&gt;
+struct IsPointer : std::false_type {};
+
+template&lt;class U&gt;
+struct IsPointer&lt;U*&gt; : std::true_type {};
+
+template&lt;class T&gt;
+constexpr bool is_pointer = IsPointer&lt;std::remove_cv_t&lt;T&gt;&gt;::value;
+
+static_assert(!is_pointer&lt;int&gt;);
+static_assert(is_pointer&lt;const int*&gt;);
+static_assert(is_pointer&lt;int* const&gt;);
+static_assert(!is_pointer&lt;int*&amp;&gt;);
+</code></pre>
+<p>Для <code>const int*</code> параметр <code>U</code> равен <code>const int</code>. У <code>int* const</code> константен сам указатель, поэтому сначала сняли внешние квалификаторы. Ссылку на указатель оставили ссылкой. Готовая версия — <code>std::is_pointer_v&lt;T&gt;</code>.</p>
+<p>Специализация может поменять даже способ хранения данных. У <code>std::vector&lt;bool&gt;</code> реализация может упаковывать несколько значений в один байт. У отдельного бита нет обычного адреса <code>bool*</code>, поэтому результат <code>v[i]</code> у изменяемого вектора может быть объектом-посредником. Похожую идею видели в <a href="./seminar_5.html#почему-нельзя-вернуть-char">CharWrapper</a>.</p>
+<h2 id="дорешка-8"><a class="header" href="#дорешка-8">Дорешка 8</a></h2>
+<p>Решения в <code>namespace cls08</code>. Шаблоны помещаем в заголовки, чтобы в месте инстанцирования были видны определения.</p>
+<h3 id="1-fibonaccinumber"><a class="header" href="#1-fibonaccinumber">1. FibonacciNumber</a></h3>
+<p>В <code>src/task_1/fibonacci.hpp</code> нужно получить константу <code>FibonacciNumber&lt;N&gt;::value</code>. Параметр <code>N</code> имеет тип <code>std::size_t</code>. Сначала выпишем, на что ссылается одно вычисление.</p>
+<pre><code class="language-text">F&lt;4&gt; = F&lt;3&gt; + F&lt;2&gt; = 2 + 1 = 3
+F&lt;3&gt; = F&lt;2&gt; + F&lt;1&gt; = 1 + 1 = 2
+F&lt;2&gt; = F&lt;1&gt; + F&lt;0&gt; = 1 + 0 = 1
+</code></pre>
+<p>У основного шаблона <code>static constexpr std::uint64_t value</code> складывает результаты для <code>N - 1</code> и <code>N - 2</code>. Для 0 и 1 задаём полные специализации со значениями 0 и 1. Зачем нужны обе? Если остановиться только на нуле, при <code>N == 1</code> попробуем инстанцировать шаблон для <code>1 - 2</code> в беззнаковой арифметике.</p>
+<pre><code class="language-cpp">static_assert(cls08::FibonacciNumber&lt;0&gt;::value == 0);
+static_assert(cls08::FibonacciNumber&lt;1&gt;::value == 1);
+static_assert(cls08::FibonacciNumber&lt;50&gt;::value == 12'586'269'025ULL);
+</code></pre>
+<p>Последнее значение не помещается в 32 бита. А чтобы проверить именно вычисление на этапе компиляции, в тестах результат дополнительно передают в качестве нетипового параметра другого шаблона.</p>
+<h3 id="2-четыре-алгоритма"><a class="header" href="#2-четыре-алгоритма">2. Четыре алгоритма</a></h3>
+<p>В описании <code>functions.hpp</code> фигурируют указатели. В тестах есть ещё <code>std::forward_list</code>, обратные итераторы и <code>std::back_inserter</code>. Что общего достаточно от них потребовать?</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Функция</th><th>Действие на очередном шаге</th><th>Что легко сломать</th></tr>
+</thead>
+<tbody>
+<tr><td><code>fill</code></td><td><code>*first = value</code></td><td>Скопировать некопируемое значение при передаче в функцию</td></tr>
+<tr><td><code>generate</code></td><td><code>*first = generator()</code></td><td>Вызвать генератор один раз на весь диапазон</td></tr>
+<tr><td><code>copy</code></td><td><code>*dest = *first</code>, затем <code>++dest</code></td><td>Заставить вход и выход иметь один тип итератора</td></tr>
+<tr><td><code>for_each</code></td><td><code>f(*first)</code></td><td>Вызвать функцию на копии элемента и потерять изменения</td></tr>
+</tbody>
+</table>
+</div>
+<p>Везде достаточно <code>first != last</code> и <code>++first</code>. Для пустого диапазона не должно быть ни одного вызова функтора. Как проверить сразу несколько требований?</p>
+<pre><code class="language-cpp">std::forward_list&lt;int&gt; a{0, 0, 0};
+int next = 7;
+cls08::generate(a.begin(), a.end(), [&amp;] { return next++; });
+cls08::for_each(a.begin(), a.end(), [](int&amp; x) { x *= 2; });
+std::vector&lt;long&gt; b;
+cls08::copy(a.begin(), a.end(), std::back_inserter(b));
+// b == {14, 16, 18}
+</code></pre>
+<p>Особенно показателен тест с типами <code>Src</code> и <code>Dst</code>. У обоих удалили копирующие конструкторы и обычное копирующее присваивание. Зато у <code>Dst</code> есть <code>operator=(const Src&amp;)</code>. Строчка <code>*dest = *first</code> корректна. Стоит вставить перед ней <code>auto tmp = *first;</code>, и программа уже не соберётся.</p>
+<h3 id="3-priority_queue"><a class="header" href="#3-priority_queue">3. priority_queue</a></h3>
+<p>В <code>src/task_3/priority_queue.hpp</code> нужна очередь, в которой следующим выйдет элемент с наибольшим приоритетом. В обычной <a href="./seminar_9.html#дорешка-9">FIFO-очереди следующего семинара</a> первым вышел бы тот, кто раньше пришёл.</p>
+<pre><code class="language-text">push(3), push(9), push(4)
+с приоритетами    9 → 4 → 3
+FIFO              3 → 9 → 4
+</code></pre>
+<p>Храним контейнер с произвольным доступом и объект <code>Compare</code>. Для <code>push(const T&amp;)</code> дописываем значение в конец и вызываем <code>std::push_heap</code>. Для <code>pop()</code> сначала <code>std::pop_heap</code>, потом <code>pop_back</code>. В обоих вызовах используем один и тот же компаратор.</p>
+<p>Почему даже у изменяемой очереди <code>front()</code> отдаёт <code>const T&amp;</code>? Если разрешить <code>q.front() = -100</code>, максимум может перестать быть максимумом, а очередь ничего не узнает. Достаточно одного метода <code>const T&amp; front() const</code>. Размер узнаём через <code>std::size_t size() const</code>.</p>
+<h4 id="какой-компаратор-даст-минимум"><a class="header" href="#какой-компаратор-даст-минимум">Какой компаратор даст минимум?</a></h4>
+<p>У <code>std::less&lt;int&gt;</code> родитель не должен быть меньше ребёнка. Сверху окажется максимум. У <code>std::greater&lt;int&gt;</code> всё наоборот. Тот же принцип у <a href="https://en.cppreference.com/w/cpp/container/priority_queue.html"><code>std::priority_queue</code></a>, только там метод доступа называется <code>top</code>.</p>
+<p>В <code>test_custom_comparator.cpp</code> у строк сравнивают вторые буквы. Для <code>"foo"</code>, <code>"bar"</code> и <code>"buz"</code> это <code>'o'</code>, <code>'a'</code> и <code>'u'</code>. Если сравнение имеет вид <code>x[1] &lt; y[1]</code>, первой выйдет <code>"buz"</code>. В тестовых данных строки достаточно длинные.</p>
+<p>Последний опыт. Одна очередь сравнивает вторые буквы, другая — целые строки в обратном порядке. Делаем <code>q3 = q2</code> и добавляем ещё слово. Если скопировали только контейнер, следующее просеивание применит к готовой куче чужой порядок. Поэтому состояние компаратора тоже входит в состояние очереди.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="seminar_7.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="lection_9.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="seminar_7.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="lection_9.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

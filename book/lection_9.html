@@ -1,0 +1,663 @@
+<!DOCTYPE HTML>
+<html lang="ru" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Лекция 9. Value Categories. Move Semantics. - C++ Notes</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex-68fff133.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-e3148727.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">C++ Notes</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="лекция-9-value-categories-move-semantics"><a class="header" href="#лекция-9-value-categories-move-semantics">Лекция 9. Value Categories. Move Semantics.</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-09/main.html">Слайды</a> · <a href="./seminar_9.html">Семинар 9</a> · <a href="./seminar_10.html">Семинар 10</a> · 08.12.2026</p>
+<p><a href="#int-или-int">Тип и категория</a> · <a href="#почему-на-картинке-пять-названий">Диаграмма</a> · <a href="#двойной-амперсанд">Ссылки</a> · <a href="#почему-fg1-работает">Время жизни</a> · <a href="#зачем-вектору-два-присваивания">Перемещение</a> · <a href="#что-сделал-stdmove">std::move</a> · <a href="#писать-ли-move-в-return">Возврат из функции</a></p>
+<h2 id="int-или-int"><a class="header" href="#int-или-int">int или int&amp;?</a></h2>
+<p>Начнём с вопроса из записи (<strong>14:07</strong>). Если мы пишем <code>int&amp; ref = i;</code>, какой тип у выражения <code>ref</code>? В аудитории предложили и <code>int</code>, и <code>int&amp;</code>. Давайте попробуем получить оба ответа от компилятора.</p>
+<pre><code class="language-cpp">#include &lt;type_traits&gt;
+
+int main() {
+    int i = 42;
+    int&amp; ref = i;
+    auto copy = ref;
+
+    static_assert(std::is_same_v&lt;decltype(ref), int&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype(copy), int&gt;);
+    static_assert(std::is_same_v&lt;decltype((i)), int&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype((ref)), int&amp;&gt;);
+}
+</code></pre>
+<p>Сколько объектов <code>int</code>? Два, <code>i</code> и <code>copy</code>. Ссылка <code>ref</code> дала первое число под ещё одним именем. У выражений <code>i</code> и <code>ref</code> одинаковый тип <code>int</code>, оба обозначают один и тот же объект. А объявили мы <code>i</code> и <code>ref</code> по-разному.</p>
+<p>Полезно сразу разделить три вопроса.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Вопрос</th><th>Ответ для <code>int&amp; ref = i;</code></th></tr>
+</thead>
+<tbody>
+<tr><td>Как объявили переменную <code>ref</code>?</td><td><code>int&amp;</code></td></tr>
+<tr><td>Какой тип у выражения <code>ref</code> после стандартной корректировки ссылочного типа?</td><td><code>int</code></td></tr>
+<tr><td>Какая у этого выражения категория значения?</td><td>lvalue</td></tr>
+</tbody>
+</table>
+</div>
+<p>У <a href="https://eel.is/c++draft/dcl.type.decltype"><code>decltype</code></a> специальное правило для имени без дополнительных скобок. <code>decltype(ref)</code> даёт объявленный тип. <code>decltype((ref))</code> позволяет узнать про выражение, причём категорию результата он кодирует ссылкой. Пока ответы совпали. Чуть ниже увидим случай, когда одна пара скобок всё меняет.</p>
+<h2 id="объекты-и-значения"><a class="header" href="#объекты-и-значения">Объекты и значения</a></h2>
+<pre><code class="language-cpp">int i = 2;
+int j = 2;
+</code></pre>
+<p>У нас одинаковые значения. А если написать <code>++i</code>, поменяется ли <code>j</code>? Нет, это два разных объекта. Когда вычисляем <code>i</code>, можем выяснить, <strong>какой именно объект</strong> имелся в виду. Когда написали <code>2</code>, нам нужно значение для инициализации.</p>
+<p>В первой части лекции (<strong>18:02</strong>) выражения делят на две группы.</p>
+<ul>
+<li><strong>glvalue</strong> (generalized lvalue). Результат вычисления позволяет определить, какой объект или функцию обозначает выражение. Например, <code>i</code>, <code>*ptr</code>, вызов функции, возвращающей <code>int&amp;</code>.</li>
+<li><strong>prvalue</strong> (pure rvalue). Выражение вычисляет значение операнда или инициализирует объект. Например, <code>2</code>, <code>i + j</code>, <code>T{42}</code>, вызов обычной функции, возвращающей <code>T</code> по значению. У вызова функции с результатом <code>void</code> тоже категория prvalue, хотя забирать оттуда нечего.</li>
+</ul>
+<p>Почему не надо запускать отладчик и искать, лежит ли двойка в регистре или на стеке? Мы обсуждаем свойства выражений на уровне языка. Компилятор вполне может вычислить всё заранее и вообще не выделить отдельную ячейку под <code>i</code>, если её существование невозможно заметить.</p>
+<h3 id="в-каком-месте-значение-стало-объектом"><a class="header" href="#в-каком-месте-значение-стало-объектом">В каком месте значение стало объектом?</a></h3>
+<pre><code class="language-cpp">struct T { int i; };
+
+T makeT() { return T{1}; }
+
+T global{2};
+T&amp; globalT() { return global; }
+
+void example() {
+    T t{10};
+    t = makeT();
+    t = globalT();
+}
+</code></pre>
+<p>Разберём пример со слайда (<strong>22:03</strong>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Выражение</th><th>Тип</th><th>Что получили</th></tr>
+</thead>
+<tbody>
+<tr><td><code>t</code></td><td><code>T</code></td><td>Доступ к локальному объекту</td></tr>
+<tr><td><code>makeT()</code></td><td><code>T</code></td><td>prvalue, функция возвращает по значению</td></tr>
+<tr><td><code>globalT()</code></td><td><code>T</code></td><td>lvalue, функция вернула ссылку на <code>global</code></td></tr>
+<tr><td><code>globalT().i</code></td><td><code>int</code></td><td>lvalue, поле уже существующего объекта</td></tr>
+<tr><td><code>t = globalT()</code></td><td><code>T</code></td><td>lvalue, неявный оператор присваивания вернул <code>T&amp;</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>А если хочется сослаться на результат <code>makeT()</code>?</p>
+<pre><code class="language-cpp">const T&amp; r = makeT();
+</code></pre>
+<p>Когда для привязки ссылки нужен объект, <a href="https://eel.is/c++draft/conv.rval">материализуется временный объект</a>. Результат этого преобразования — xvalue, обозначающий созданный объект. В примере время его жизни продлевается до конца жизни <code>r</code>. С <code>T t = makeT();</code> начиная с C++17 результат можно строить прямо в <code>t</code>. Картина «создали отдельный объект на каждом <code>return</code>, потом всё по дороге скопировали» здесь не нужна.</p>
+<h2 id="почему-на-картинке-пять-названий"><a class="header" href="#почему-на-картинке-пять-названий">Почему на картинке пять названий?</a></h2>
+<p>С <strong>24:02</strong> появляется ещё один вопрос. Если выражение обозначает объект, можно ли использовать его ресурсы для другого объекта? Например, забрать у временного вектора уже выделенный буфер.</p>
+<pre><code class="language-text">       ┌──── glvalue ────┐
+       │                 │
+    lvalue            xvalue            prvalue
+                         │                 │
+                         └──── rvalue ─────┘
+</code></pre>
+<p>На схеме важно, что <code>xvalue</code> входит сразу в обе группы. Удобнее сначала выбрать одну из трёх основных категорий, а потом уже посмотреть, какие общие свойства у неё есть.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Категория</th><th style="text-align: center">Входит в glvalue</th><th style="text-align: center">Входит в rvalue</th><th>Пример</th></tr>
+</thead>
+<tbody>
+<tr><td>lvalue</td><td style="text-align: center">да</td><td style="text-align: center">нет</td><td><code>s</code></td></tr>
+<tr><td>xvalue (expiring value)</td><td style="text-align: center">да</td><td style="text-align: center">да</td><td><code>std::move(s)</code></td></tr>
+<tr><td>prvalue</td><td style="text-align: center">нет</td><td style="text-align: center">да</td><td><code>std::string{}</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><code>xvalue</code> обозначает конкретный объект и позволяет выбрать перегрузку, которая может забрать его ресурсы. Имя «истекающее значение» иногда мешает. Мы сами можем написать <code>std::move(s)</code> в середине функции, а <code>s</code> будет жить до закрывающей скобки.</p>
+<p>Получается два способа сгруппировать одни и те же три категории (<strong>27:26</strong>).</p>
+<pre><code class="language-text">glvalue = lvalue + xvalue
+rvalue  = xvalue + prvalue
+</code></pre>
+<p><a href="https://eel.is/c++draft/basic.lval">Определения в стандарте</a>. Проверка «могу ли я взять адрес через <code>&amp;</code>?» полезна только для простых примеров. Например, xvalue обозначает объект, но встроенный унарный <code>&amp;</code> к <code>std::move(s)</code> неприменим. У битового поля тоже может быть категория lvalue, хотя взять его адрес нельзя.</p>
+<h3 id="l--слева-r--справа"><a class="header" href="#l--слева-r--справа">L — слева, R — справа?</a></h3>
+<p>Исторически названия действительно связаны со сторонами присваивания. Попробуем угадать категорию только по положению относительно <code>=</code> (<strong>29:03</strong>).</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;tuple&gt;
+#include &lt;utility&gt;
+
+int main() {
+    const int c = 10;
+    int a = c;
+    int b = 0;
+    // c = 7;                           // нельзя
+    std::tie(a, b) = std::make_pair(1, 2);
+    assert(a == 1 &amp;&amp; b == 2);
+}
+</code></pre>
+<p><code>c</code> — lvalue, хотя менять константный объект нельзя. Справа в <code>int a = c</code> тоже стоит lvalue. А слева в последнем присваивании вызов <code>std::tie(a, b)</code> возвращает по значению временный кортеж ссылок. Это prvalue. У кортежа есть оператор присваивания, который записал числа в <code>a</code> и <code>b</code>. Сторона знака равенства сама по себе ничего не доказывает.</p>
+<h2 id="двойной-амперсанд"><a class="header" href="#двойной-амперсанд">Двойной амперсанд</a></h2>
+<p>Вспомним <a href="./lection_3.html#ссылки">ссылки из лекции 3</a> и добавим ещё один способ сослаться на объект (<strong>32:03</strong>).</p>
+<pre><code class="language-cpp">int i = 10;
+int&amp; a = i;
+const int&amp; b = 20;
+int&amp;&amp; c = 30;
+// int&amp;&amp; d = i;         // ошибка
+int&amp;&amp; e = static_cast&lt;int&amp;&amp;&gt;(i);
+</code></pre>
+<p><code>T&amp;</code> называют lvalue-ссылкой, <code>T&amp;&amp;</code> — rvalue-ссылкой. <code>const int&amp; b</code> и <code>int&amp;&amp; c</code> в этом примере продлевают жизнь двух разных временных объектов. Через <code>c</code> можно ещё и поменять значение. А <code>e</code> привязалась к уже существующему <code>i</code>. У него не появилось второго времени жизни.</p>
+<p>Для одного и того же объектного типа <code>T</code> без дополнительных преобразований получаем такую таблицу.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Выражение</th><th style="text-align: center"><code>T&amp;</code></th><th style="text-align: center"><code>const T&amp;</code></th><th style="text-align: center"><code>T&amp;&amp;</code></th><th style="text-align: center"><code>const T&amp;&amp;</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>t</code>, изменяемый объект</td><td style="text-align: center">да</td><td style="text-align: center">да</td><td style="text-align: center">нет</td><td style="text-align: center">нет</td></tr>
+<tr><td><code>ct</code>, константный объект</td><td style="text-align: center">нет</td><td style="text-align: center">да</td><td style="text-align: center">нет</td><td style="text-align: center">нет</td></tr>
+<tr><td><code>T{}</code></td><td style="text-align: center">нет</td><td style="text-align: center">да</td><td style="text-align: center">да</td><td style="text-align: center">да</td></tr>
+<tr><td><code>std::move(t)</code></td><td style="text-align: center">нет</td><td style="text-align: center">да</td><td style="text-align: center">да</td><td style="text-align: center">да</td></tr>
+<tr><td><code>std::move(ct)</code></td><td style="text-align: center">нет</td><td style="text-align: center">да</td><td style="text-align: center">нет</td><td style="text-align: center">да</td></tr>
+</tbody>
+</table>
+</div>
+<p>Почему уточнили «без дополнительных преобразований»? В <code>double&amp;&amp; r = i;</code> при <code>int i</code> можно создать временный <code>double</code> из числа. Тогда ссылка привяжется к нему, и изменения <code>r</code> на <code>i</code> не отразятся.</p>
+<h3 id="какая-категория-у-имени-rvalue-ссылки"><a class="header" href="#какая-категория-у-имени-rvalue-ссылки">Какая категория у имени rvalue-ссылки?</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+int main() {
+    int&amp;&amp; r = 10;
+    static_assert(std::is_same_v&lt;decltype(r), int&amp;&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype((r)), int&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype(std::move(r)), int&amp;&amp;&gt;);
+
+    int&amp; a = r;
+    // int&amp;&amp; b = r;                  // ошибка
+    int&amp;&amp; b = std::move(r);
+    ++a;
+    assert(&amp;a == &amp;b &amp;&amp; &amp;b == &amp;r &amp;&amp; r == 11);
+}
+</code></pre>
+<p>Вот и случай с разными ответами у <code>decltype</code>. Переменную <code>r</code> объявили с типом <code>int&amp;&amp;</code>. Выражение из её имени — <strong>lvalue</strong> (<strong>37:03</strong>). Именно поэтому <code>int&amp; a = r</code> компилируется. Чтобы ещё раз передать тот же объект как rvalue, написали <code>std::move(r)</code>.</p>
+<p>Три имени, одна и та же одиннадцатка. Ни одна из этих строк не переносила число на другой адрес. <a href="https://godbolt.org/z/E8cj3dzGP">Поэкспериментировать со ссылками</a>.</p>
+<h2 id="почему-fg1-работает"><a class="header" href="#почему-fg1-работает">Почему f(g(1)) работает?</a></h2>
+<p>Теперь есть две перегрузки. Первая согласна просто посмотреть на аргумент. Вторая готова распорядиться ресурсами изменяемого rvalue. Пока вместо настоящей работы будем возвращать номер выбранной функции (<strong>44:06</strong>).</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;utility&gt;
+
+int f(const int&amp;) { return 1; }
+int f(int&amp;&amp;) { return 2; }
+
+int&amp;&amp; g(int&amp;&amp; x) {
+    return static_cast&lt;int&amp;&amp;&gt;(x);
+}
+
+int main() {
+    int i = 10;
+    const int c = 20;
+    assert(f(i) == 1);
+    assert(f(1) == 2);
+    assert(f(static_cast&lt;int&amp;&amp;&gt;(i)) == 2);
+    assert(f(g(1)) == 2);
+    assert(f(std::move(c)) == 1);
+}
+</code></pre>
+<p>В <code>f(1)</code> обе функции применимы. При привязке изменяемого rvalue к этим двум ссылкам предпочтительнее <code>int&amp;&amp;</code>. А в <code>f(std::move(c))</code> аргумент имеет тип <code>const int</code> и категорию xvalue. Обычная <code>int&amp;&amp;</code> отбросила бы <code>const</code>, остаётся первая перегрузка.</p>
+<p>У <code>g</code> сразу два двойных амперсанда.</p>
+<ul>
+<li>В параметре <code>int&amp;&amp; x</code> задаёт, какой аргумент функция примет.</li>
+<li>В результате <code>int&amp;&amp;</code> означает, что выражение вызова <code>g(1)</code> будет xvalue. Функция вернула ссылку на тот же объект.</li>
+</ul>
+<p>В теле <code>g</code> имя <code>x</code> — lvalue. Для наглядности на слайде написали явное приведение. У самого <code>return</code> есть ещё <a href="https://eel.is/c++draft/class.copy.elision">правила неявного перемещения</a>, которые менялись между версиями языка. В частности, в C++23 для такого параметра здесь сработает и <code>return x;</code>. Это не меняет время жизни аргумента.</p>
+<h3 id="а-если-сохранить-результат"><a class="header" href="#а-если-сохранить-результат">А если сохранить результат?</a></h3>
+<pre><code class="language-cpp">int&amp;&amp; direct = 32;
+int&amp;&amp; via_function = g(32);
+// std::cout &lt;&lt; via_function;      // UB
+</code></pre>
+<p>Похожую ловушку с <code>as_is</code> уже разбирали <a href="./lection_3.html#куда-делась-двойка">на третьей лекции</a>. Смотрим, <strong>какая ссылка привязалась к временному объекту первой</strong> и какие правила продления здесь применимы (<strong>50:28</strong>).</p>
+<pre><code class="language-text">f(g(1));                  временный int жив во время обоих вызовов
+       ↑                  конец полного выражения, int уничтожен
+
+int&amp;&amp; r = g(32);          ссылку вернули, r успела привязаться
+               ↑          конец полного выражения, int уничтожен
+std::cout &lt;&lt; r;           обращение к объекту, жизнь которого закончилась
+</code></pre>
+<p>Временный аргумент, связанный с параметром-ссылкой, <a href="https://eel.is/c++draft/class.temporary">живёт до конца полного выражения с вызовом</a>. Возврат ссылки наружу не продлевает жизнь ещё раз. Висячая ссылка осталась после точки с запятой, неопределённое поведение в примере возникает при попытке прочитать значение.</p>
+<p>А если написать <code>int saved = g(32);</code>? Успеваем прочитать число до уничтожения временного объекта. Дальше у <code>saved</code> своё время жизни.</p>
+<h2 id="зачем-вектору-два-присваивания"><a class="header" href="#зачем-вектору-два-присваивания">Зачем вектору два присваивания?</a></h2>
+<p>С <strong>54:02</strong> переходим от <code>int</code> к случаю, где есть что передавать. Упрощённый <code>Vector&lt;T&gt;</code> хранит указатель на массив, число живых элементов и вместимость.</p>
+<pre><code class="language-cpp">Vector&lt;int&gt; createAnyVector();
+
+Vector&lt;int&gt; v;
+v = createAnyVector();
+</code></pre>
+<p>Если есть только <code>operator=(const Vector&amp; other)</code>, временный результат тоже к нему подходит. У <code>v</code> пока нет буфера. Придётся выделить память и скопировать элементы. После точки с запятой временный вектор уничтожит собственные элементы и освободит свой буфер. А что, если их там миллион?</p>
+<pre><code class="language-text">перед присваиванием
+v           [ nullptr | 0 | 0 ]
+временный   [   A     | 3 | 4 ] ──▶ [10][20][30][  ]
+
+после передачи буфера
+v           [   A     | 3 | 4 ] ──▶ [10][20][30][  ]
+временный   [ nullptr | 0 | 0 ]
+</code></pre>
+<p>Нам достаточно передать три поля. Добавим перегрузку <code>Vector&amp; operator=(Vector&amp;&amp; other)</code>. Для <code>v = createAnyVector()</code> выберут её, а для <code>v = other_vector</code> с именованным вектором останется версия от <code>const Vector&amp;</code>. <a href="https://godbolt.org/z/WbY685">Пример со слайдов</a>.</p>
+<h3 id="а-куда-делся-старый-буфер"><a class="header" href="#а-куда-делся-старый-буфер">А куда делся старый буфер?</a></h3>
+<p>Первый набросок в записи (<strong>57:36</strong>) выглядит примерно так.</p>
+<pre><code class="language-cpp">buf_ = std::exchange(other.buf_, nullptr);
+</code></pre>
+<p><code>std::exchange</code> вернул старое значение <code>other.buf_</code> и положил туда <code>nullptr</code>. На первый взгляд всё передали. Разберём три случая.</p>
+<ol>
+<li>В <code>buf_</code> уже был адрес B. Мы только что затёрли его адресом A. Кто освободит B?</li>
+<li>В <code>other</code> оставили <code>size_ == 3</code> и <code>cap_ == 4</code>. Если теперь позвать <code>other.front()</code>, куда он полезет?</li>
+<li>Сделали <code>v = std::move(v)</code>. Что будет, если сначала освободить собственную память, а потом попытаться её же у себя забрать?</li>
+</ol>
+<p>Для запуска возьмём более простой класс, который владеет массивом из <code>n</code> целых. Ёмкость здесь всегда равна размеру. Копирование специально запретим, чтобы было видно, где работает перемещение.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cstddef&gt;
+#include &lt;utility&gt;
+
+class Buffer {
+    int* data_ = nullptr;
+    std::size_t n_ = 0;
+
+public:
+    explicit Buffer(std::size_t n) : data_(new int[n]{}), n_(n) {}
+    ~Buffer() { delete[] data_; }
+
+    Buffer(const Buffer&amp;) = delete;
+    Buffer&amp; operator=(const Buffer&amp;) = delete;
+
+    Buffer(Buffer&amp;&amp; other) noexcept
+        : data_(std::exchange(other.data_, nullptr)),
+          n_(std::exchange(other.n_, 0)) {}
+
+    Buffer&amp; operator=(Buffer&amp;&amp; other) noexcept {
+        if (this != &amp;other) {
+            delete[] data_;
+            data_ = std::exchange(other.data_, nullptr);
+            n_ = std::exchange(other.n_, 0);
+        }
+        return *this;
+    }
+
+    int* data() { return data_; }
+    const int* data() const { return data_; }
+    std::size_t size() const { return n_; }
+};
+
+int main() {
+    Buffer a(3);
+    int* original = a.data();
+    a.data()[1] = 42;
+    Buffer b(std::move(a));
+    assert(a.size() == 0 &amp;&amp; a.data() == nullptr);
+
+    Buffer c(100);
+    c = std::move(b);
+    assert(b.size() == 0 &amp;&amp; b.data() == nullptr);
+    assert(c.data() == original &amp;&amp; c.data()[1] == 42);
+
+    Buffer&amp; alias = c;
+    c = std::move(alias);
+    assert(c.size() == 3 &amp;&amp; c.data() == original);
+}
+</code></pre>
+<p>Почему конструктор короче оператора присваивания? У создаваемого <code>b</code> ещё нет старого массива. У <code>c</code> к моменту присваивания есть сто целых. Их память надо вернуть. И ещё вернули <code>*this</code>, чтобы работала цепочка присваиваний.</p>
+<p>Здесь перемещение указателя и числа не бросает исключений, поэтому написали <code>noexcept</code>. Для контейнера, который при росте переносит свои элементы и хочет сохранить старые при ошибке, это важное свойство. У типа с потенциально бросающим перемещением и доступной копией контейнер может выбрать копирование.</p>
+<h3 id="а-обязательно-обнулять-источник"><a class="header" href="#а-обязательно-обнулять-источник">А обязательно обнулять источник?</a></h3>
+<p>Для нашего <code>Buffer</code> именно такое поведение выбрали и проверили. Вариант из аудитории (<strong>59:00</strong>) — обменять поля двух объектов. Тогда источник может получить старый буфер приёмника. Ресурс не потеряется, но момент его освобождения поменяется.</p>
+<p>У объектов стандартной библиотеки после перемещения обычно гарантировано <a href="https://eel.is/c++draft/lib.types.movedfrom">valid but unspecified state</a>, если у конкретной операции нет более сильного обещания. Объект можно уничтожить, присвоить ему новое значение, вызвать метод с выполненными предусловиями. Например, у строки можно спросить <code>empty()</code>. Рассчитывать заранее на ответ <code>true</code> или без проверки брать <code>front()</code> нельзя.</p>
+<p>Для сравнения, у <a href="./seminar_9.html#как-переместить-очередь">очереди из дорешки 9</a> есть конкретное требование из тестов. После перемещения в другой объект у источника проверяют <code>size() == 0</code>.</p>
+<h2 id="что-сделал-stdmove"><a class="header" href="#что-сделал-stdmove">Что сделал std::move?</a></h2>
+<p>Ещё один вопрос со слайдов (<strong>1:04:01</strong>). Функция приняла вектор по rvalue-ссылке. Какая перегрузка присваивания сработает внутри?</p>
+<pre><code class="language-cpp">void consume(Vector&lt;int&gt;&amp;&amp; vec) {
+    Vector&lt;int&gt; v;
+    v = vec;
+}
+</code></pre>
+<p>Справа стоит имя <code>vec</code>. Это lvalue, выбрали копирование. Если копирование у нашего класса удалено, такая строчка даже не скомпилируется. Для передачи ресурсов напишем одну из двух строк.</p>
+<pre><code class="language-cpp">v = static_cast&lt;Vector&lt;int&gt;&amp;&amp;&gt;(vec);
+v = std::move(vec);                    // та же идея
+</code></pre>
+<p>Сравним на типе, у которого все операции посчитаны.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;utility&gt;
+
+struct Counter {
+    static inline int copies = 0, moves = 0;
+
+    Counter() = default;
+    Counter(const Counter&amp;) { ++copies; }
+    Counter(Counter&amp;&amp;) noexcept { ++moves; }
+};
+
+int main() {
+    Counter x;
+    Counter&amp;&amp; alias = std::move(x);
+    assert(Counter::copies == 0 &amp;&amp; Counter::moves == 0);
+
+    Counter a(alias);
+    Counter b(std::move(alias));
+    const Counter c;
+    Counter d(std::move(c));
+    assert(Counter::copies == 2 &amp;&amp; Counter::moves == 1);
+}
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Строка</th><th>Что вызвалось</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Counter&amp;&amp; alias = std::move(x)</code></td><td>Только привязали ссылку к <code>x</code></td></tr>
+<tr><td><code>Counter a(alias)</code></td><td>Копирующий конструктор</td></tr>
+<tr><td><code>Counter b(std::move(alias))</code></td><td>Перемещающий конструктор</td></tr>
+<tr><td><code>Counter d(std::move(c))</code></td><td>Копирующий конструктор, так как <code>c</code> константный</td></tr>
+</tbody>
+</table>
+</div>
+<p>Сама <a href="https://en.cppreference.com/w/cpp/utility/move.html"><code>std::move</code></a> меняет категорию выражения, сохраняет <code>const</code> и возвращает ссылку. Дальше ресурсы может забрать выбранная перегрузка. Как сделать такую функцию для разных типов и чем она отличается от <code>std::forward</code>, разберём на <a href="./seminar_10.html">семинаре 10</a>.</p>
+<h2 id="писать-ли-move-в-return"><a class="header" href="#писать-ли-move-в-return">Писать ли move в return?</a></h2>
+<p>С <strong>1:09:19</strong> в записи разбирают примеры сверх последних слайдов. Хотим вернуть строку из функции без лишнего копирования. Давайте сначала буквально посчитаем вызовы.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+struct Trace {
+    Trace() { std::cout &lt;&lt; "create "; }
+    Trace(const Trace&amp;) { std::cout &lt;&lt; "copy "; }
+    Trace(Trace&amp;&amp;) noexcept { std::cout &lt;&lt; "move "; }
+};
+
+Trace direct() { return Trace{}; }
+
+Trace named() {
+    Trace result;
+    return result;
+}
+
+Trace forced() {
+    Trace result;
+    return std::move(result);    // специально мешаем NRVO
+}
+
+int main() {
+    direct();
+    std::cout &lt;&lt; '\n';
+    named();
+    std::cout &lt;&lt; '\n';
+    forced();
+    std::cout &lt;&lt; '\n';
+}
+</code></pre>
+<p>Сохраним в <code>trace.cpp</code> и соберём дважды.</p>
+<pre><code class="language-sh">clang++ -std=c++20 -O0 trace.cpp -o trace &amp;&amp; ./trace
+clang++ -std=c++20 -O0 -fno-elide-constructors trace.cpp -o trace &amp;&amp; ./trace
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Функция</th><th>Обычная сборка Clang</th><th>С <code>-fno-elide-constructors</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>direct()</code></td><td><code>create</code></td><td><code>create</code></td></tr>
+<tr><td><code>named()</code></td><td><code>create</code></td><td><code>create move</code></td></tr>
+<tr><td><code>forced()</code></td><td><code>create move</code></td><td><code>create move</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>В <code>direct</code> с C++17 результат нужного типа строится непосредственно на месте. В <code>named</code> компилятору разрешено считать локальный <code>result</code> и возвращаемый объект одним объектом. Это <strong>NRVO</strong>, named return value optimization. В нашем запуске он этим воспользовался. Даже когда отключили необязательную оптимизацию, для <code>return result;</code> выбралось перемещение.</p>
+<p>В <code>forced</code> возвращаемое выражение стало вызовом функции. Условия NRVO для имени локальной переменной больше не выполнены. Clang даже подсказывает это предупреждением <code>-Wpessimizing-move</code>. Вручную добавили «оптимизацию» и получили лишний вызов конструктора.</p>
+<h3 id="а-когда-move-в-return-полезен"><a class="header" href="#а-когда-move-в-return-полезен">А когда move в return полезен?</a></h3>
+<p>Вопрос из записи (<strong>1:13:28</strong>). У нас есть буфер и метод, который достаёт из него строку. Что означает <code>&amp;&amp;</code> <strong>после</strong> скобок метода?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Message {
+    std::string data_;
+public:
+    explicit Message(std::string text) : data_(std::move(text)) {}
+
+    std::string extract() const &amp; { return data_; }
+    std::string extract() &amp;&amp; { return std::move(data_); }
+};
+
+int main() {
+    Message m("hello");
+    auto first = m.extract();
+    auto second = std::move(m).extract();
+    auto third = Message("bye").extract();
+    assert(first == "hello" &amp;&amp; second == "hello" &amp;&amp; third == "bye");
+}
+</code></pre>
+<p>У первого вызова именованный объект, вернули копию. Два других вызова могут отдать содержимое. Квалификатор <code>&amp;&amp;</code> относится к объекту, на котором вызываем метод. Даже внутри такого метода <code>*this</code> — lvalue. Поле <code>data_</code> само по себе тоже lvalue, и это поле объекта, а не локальная переменная для NRVO. Вот здесь <code>std::move(data_)</code> помогает.</p>
+<p>Отдельно посмотрим на конструктор (<strong>1:16:57</strong>). Параметр <code>text</code> передаётся по значению. При вызове с именованной строкой её скопируют в параметр, при вызове с rvalue возможны перемещение или прямое создание параметра. Внутри конструктора строка уже наша, можно передать её содержимое полю.</p>
+<h3 id="а-если-строка-static"><a class="header" href="#а-если-строка-static">А если строка static?</a></h3>
+<p>Последний опыт (<strong>1:19:37</strong>). Что вернёт второй вызов?</p>
+<pre><code class="language-cpp">std::string take_cache() {
+    static std::string cache = "data";
+    return std::move(cache);
+}
+</code></pre>
+<p>Статическая переменная инициализируется один раз. У неё нет NRVO, и после первого вызова она остаётся жить в состоянии после перемещения. Второй раз запись <code>= "data"</code> не выполнится. Какое конкретно содержимое у строки, мы не знаем.</p>
+<p>Если по договорённости после выдачи кэш должен стать пустым, можно прямо выразить это через <code>return std::exchange(cache, std::string{});</code>. А если функция должна каждый раз возвращать копию кэша, достаточно <code>return cache;</code>. Сначала решаем, кому ещё нужны данные после вызова, и только потом выбираем способ передачи.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="seminar_8.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="seminar_9.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="seminar_8.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="seminar_9.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

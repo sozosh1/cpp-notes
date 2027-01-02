@@ -1,0 +1,687 @@
+<!DOCTYPE HTML>
+<html lang="ru" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Семинар 11. Пакеты параметров, кортежи и функторы - C++ Notes</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex-68fff133.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-e3148727.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">C++ Notes</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="семинар-11-пакеты-параметров-кортежи-и-функторы"><a class="header" href="#семинар-11-пакеты-параметров-кортежи-и-функторы">Семинар 11. Пакеты параметров, кортежи и функторы</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-11/main.html">Слайды лекции 11</a> · <a href="https://godbolt.org/z/xsoaTcsKG">Примеры с занятия</a> · 22.12.2026</p>
+<p><a href="#сколько-аргументов-у-фабрики">Пакеты</a> · <a href="#all-и-any">Свёртки</a> · <a href="#auto-decltype-и-скобки">Вывод типов</a> · <a href="#от-пары-к-кортежу">Кортежи</a> · <a href="#как-обойти-кортеж">Индексы</a> · <a href="#1-логгер">Логгер</a> · <a href="#2-event">События</a> · <a href="#3-tuple_utils">tuple_utils</a> · <a href="#4-join">join</a></p>
+<h2 id="сколько-аргументов-у-фабрики"><a class="header" href="#сколько-аргументов-у-фабрики">Сколько аргументов у фабрики?</a></h2>
+<p>В <a href="./seminar_10.html#дорешка-10">дорешке 10</a> фабрике умных указателей надо было передать в конструктор ноль, один или два аргумента. Сколько перегрузок придётся добавить для трёх и четырёх? Если объявить <strong>пакет параметров</strong>, ни одной.</p>
+<p><a href="https://godbolt.org/z/xo9Gh64z5">Заготовка</a> и <a href="https://godbolt.org/z/x98x5xoWo">пример с занятия</a>. Сразу добавим проверку, что выбралась нужная перегрузка.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;memory&gt;
+#include &lt;utility&gt;
+
+struct Foo {
+    int which;
+    Foo() : which(0) {}
+    Foo(int&amp;) : which(1) {}
+    Foo(int&amp;&amp;) : which(2) {}
+    Foo(int&amp;, char) : which(3) {}
+};
+
+template&lt;class T, class... Args&gt;
+std::unique_ptr&lt;T&gt; make(Args&amp;&amp;... args) {
+    return std::unique_ptr&lt;T&gt;(new T(std::forward&lt;Args&gt;(args)...));
+}
+
+int main() {
+    int x = 42;
+    assert(make&lt;Foo&gt;()-&gt;which == 0);
+    assert(make&lt;Foo&gt;(x)-&gt;which == 1);
+    assert(make&lt;Foo&gt;(42)-&gt;which == 2);
+    assert(make&lt;Foo&gt;(x, 'a')-&gt;which == 3);
+}
+</code></pre>
+<p>Разберём последний вызов. <code>Args</code> — пакет типов <code>int&amp;, char</code>. <code>args</code> — два параметра функции. В <code>sizeof...(Args)</code> получим число 2. Многоточие в самом конце <code>std::forward&lt;Args&gt;(args)...</code> разворачивает целиком выражение слева от него.</p>
+<pre><code class="language-cpp">new Foo(std::forward&lt;int&amp;&gt;(arg0), std::forward&lt;char&gt;(arg1));
+</code></pre>
+<p>У каждого аргумента свой <code>std::forward</code> и свой тип. А если заменить всё на <code>new T(args...)</code>? Имена параметров — lvalue, поэтому в вызове <code>make&lt;Foo&gt;(42)</code> конструктор от <code>int&amp;</code> победит вместо <code>int&amp;&amp;</code>. <a href="./seminar_10.html#как-передать-аргумент-дальше">Почему так происходит</a>.</p>
+<h2 id="all-и-any"><a class="header" href="#all-и-any">all и any</a></h2>
+<p>Хочется получить одно логическое значение для произвольного числа аргументов. Можно было бы рекурсивно отделять первый от остальных. С C++17 для этого есть <a href="https://en.cppreference.com/w/cpp/language/fold.html">fold expression</a>, выражение свёртки.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;memory&gt;
+#include &lt;optional&gt;
+#include &lt;utility&gt;
+
+template&lt;class... Args&gt;
+constexpr bool all(Args&amp;&amp;... args) {
+    return (static_cast&lt;bool&gt;(std::forward&lt;Args&gt;(args)) &amp;&amp; ...);
+}
+
+template&lt;class... Args&gt;
+constexpr bool any(Args&amp;&amp;... args) {
+    return (static_cast&lt;bool&gt;(std::forward&lt;Args&gt;(args)) || ...);
+}
+
+int main() {
+    static_assert(all());
+    static_assert(!any());
+    static_assert(all(42, true, -1));
+    static_assert(!any(0, false, nullptr));
+
+    auto p = std::make_unique&lt;int&gt;(0);
+    assert(all(p, std::optional&lt;int&gt;{0}));
+    assert(!any(std::optional&lt;int&gt;{}, nullptr));
+}
+</code></pre>
+<p>Для трёх аргументов у <code>all</code> в упрощённой записи получится <code>bool(a) &amp;&amp; (bool(b) &amp;&amp; bool(c))</code>. Зачем приводить к <code>bool</code>? Среди аргументов может оказаться <code>unique_ptr</code> с явным преобразованием. Заодно гарантируем встроенные логические операторы, даже если у класса перегружен свой <code>operator&amp;&amp;</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Вызов</th><th>Результат</th><th>Почему</th></tr>
+</thead>
+<tbody>
+<tr><td><code>all()</code></td><td><code>true</code></td><td>У <code>&amp;&amp;</code> нейтральный элемент <code>true</code></td></tr>
+<tr><td><code>any()</code></td><td><code>false</code></td><td>У `</td></tr>
+<tr><td><code>any("")</code></td><td><code>true</code></td><td>Указатель на начало массива из одного нулевого символа ненулевой</td></tr>
+<tr><td><code>all(std::optional&lt;int&gt;{0})</code></td><td><code>true</code></td><td>Внутри есть значение, хотя оно равно нулю</td></tr>
+<tr><td><code>all(std::make_unique&lt;int&gt;(0))</code></td><td><code>true</code></td><td>Указатель владеет объектом</td></tr>
+</tbody>
+</table>
+</div>
+<p>А отработает ли <code>expensive()</code> в <code>any(true, expensive())</code>? Отработает, аргументы надо вычислить до входа в функцию. Короткое замыкание внутри свёртки может пропустить само преобразование второго аргумента к <code>bool</code>. Чтобы отложить вызов, можно было бы передать лямбду и вызывать её уже внутри свёртки.</p>
+<h2 id="auto-decltype-и-скобки"><a class="header" href="#auto-decltype-и-скобки">auto, decltype и скобки</a></h2>
+<pre><code class="language-cpp">#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+int main() {
+    int x = 42;
+    const int&amp; r = x;
+    auto a = r;
+    auto&amp; b = r;
+    auto&amp;&amp; c = x;
+    auto&amp;&amp; d = 42;
+    decltype(auto) e = r;
+
+    static_assert(std::is_same_v&lt;decltype(a), int&gt;);
+    static_assert(std::is_same_v&lt;decltype(b), const int&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype(c), int&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype(d), int&amp;&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype((d)), int&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype(e), const int&amp;&gt;);
+}
+</code></pre>
+<p>В <code>auto a = r</code> выводим тип по значению. У копии нет внешнего <code>const</code>, она не ссылка. У <code>auto&amp; b</code> есть явно написанная ссылка, а константность объекта сохраняется. В <code>auto&amp;&amp; c = x</code> работают те же правила, что для универсальной ссылки. Исключения бывают, например, при выводе из списка в фигурных скобках.</p>
+<p>У <code>decltype</code> два режима. Для имени или доступа к полю без дополнительных скобок получаем объявленный тип. Для остальных выражений смотрим на <a href="./lection_9.html#int-или-int">категорию значения</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Категория выражения типа <code>T</code></th><th>Результат <code>decltype((expr))</code></th></tr>
+</thead>
+<tbody>
+<tr><td>lvalue</td><td><code>T&amp;</code></td></tr>
+<tr><td>xvalue</td><td><code>T&amp;&amp;</code></td></tr>
+<tr><td>prvalue</td><td><code>T</code></td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="скопировали-ли-мы-u"><a class="header" href="#скопировали-ли-мы-u">Скопировали ли мы u?</a></h3>
+<pre><code class="language-cpp">template&lt;class U&gt;
+void foo(U&amp;&amp; u) {
+    decltype(u) copy = u;
+}
+</code></pre>
+<p>Для <code>int x = 42; foo(x);</code> вывели <code>U = int&amp;</code>. Значит, <code>decltype(u)</code> даёт <code>int&amp;</code>. Переменная с красивым именем <code>copy</code> просто сослалась на <code>x</code>.</p>
+<p>Для <code>foo(42)</code> вывели <code>U = int</code>. Получается <code>int&amp;&amp; copy = u;</code>. А справа именованное lvalue. Такой вызов не скомпилируется. Если нужна независимая величина и тип допускает создание из переданного аргумента, пишем <code>auto copy = std::forward&lt;U&gt;(u);</code>. Если нужна ссылка на параметр, в обоих случаях подойдёт <code>auto&amp; alias = u;</code>.</p>
+<h3 id="что-вернёт-decltypeauto"><a class="header" href="#что-вернёт-decltypeauto">Что вернёт decltype(auto)?</a></h3>
+<p><a href="https://godbolt.org/z/cGz4WoaPT">Пример к семинару</a>. Вставим одну пару скобок в <code>return</code>.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+
+struct Box { int value; };
+
+decltype(auto) by_value(Box&amp; b) { return b.value; }
+decltype(auto) by_ref(Box&amp; b) { return (b.value); }
+
+int main() {
+    Box b{42};
+    static_assert(std::is_same_v&lt;decltype(by_value(b)), int&gt;);
+    static_assert(std::is_same_v&lt;decltype(by_ref(b)), int&amp;&gt;);
+    by_ref(b) = 24;
+    assert(by_value(b) == 24);
+}
+</code></pre>
+<p>В первом случае применилось правило для имени поля, во втором — для lvalue-выражения. Вот почему <code>decltype(auto)</code> полезен для обёрток, которые обязаны вернуть в точности результат чужой функции. За временем жизни всё равно следим сами. Если бы <code>b</code> был локальной переменной внутри <code>by_ref</code>, у вызывающего кода осталась бы висячая ссылка.</p>
+<p>Тип результата можно указать и после параметров, например <code>auto add(int i, int j) -&gt; decltype(i + j)</code>. В этой точке имена <code>i</code> и <code>j</code> уже известны.</p>
+<h2 id="от-пары-к-кортежу"><a class="header" href="#от-пары-к-кортежу">От пары к кортежу</a></h2>
+<pre><code class="language-cpp">std::pair&lt;int, char&gt; p{42, 'a'};
+auto q = std::make_pair(42, 'a');
+std::pair r{42, 'a'};                // C++17
+</code></pre>
+<p>У всех трёх тип <code>std::pair&lt;int, char&gt;</code>. В последней строке использовали <a href="https://en.cppreference.com/w/cpp/language/class_template_argument_deduction.html">вывод аргументов шаблона класса, CTAD</a>. Правила вывода (<em>deduction guides</em>) помогают сопоставить аргументы конструктора с параметрами шаблона.</p>
+<p>Интересное отличие проявляется со ссылками.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;functional&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+int main() {
+    int x = 1;
+    auto a = std::make_pair(std::ref(x), 2);
+    std::pair b{std::ref(x), 2};
+    static_assert(std::is_same_v&lt;decltype(a.first), int&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype(b.first), std::reference_wrapper&lt;int&gt;&gt;);
+    a.first = 10;
+    assert(b.first.get() == 10);
+}
+</code></pre>
+<p>У <code>make_pair</code> после преобразований типа распаковывается <code>reference_wrapper</code>. Пара с выводом типов хранит здесь саму обёртку. <a href="https://godbolt.org/z/TM9jP6exP">Разбор типов в Godbolt</a>.</p>
+<h3 id="а-если-полей-четыре"><a class="header" href="#а-если-полей-четыре">А если полей четыре?</a></h3>
+<pre><code class="language-cpp">using Data = std::tuple&lt;int, std::string, char, std::vector&lt;int&gt;&gt;;
+Data t{42, "foo", 'a', std::vector&lt;int&gt;{24}};
+std::string&amp; word = std::get&lt;1&gt;(t);
+word += "bar";
+</code></pre>
+<p>Можно было бы вложить пары друг в друга. Тогда третий элемент доставали бы через <code>t.second.second.first</code>. А если число элементов заранее неизвестно? Разделим типы на голову пакета и хвост.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cstddef&gt;
+#include &lt;string&gt;
+
+template&lt;class... Ts&gt;
+struct Tuple;
+
+template&lt;&gt;
+struct Tuple&lt;&gt; {};
+
+template&lt;class Head, class... Tail&gt;
+struct Tuple&lt;Head, Tail...&gt; {
+    Head head;
+    Tuple&lt;Tail...&gt; tail;
+
+    template&lt;std::size_t I&gt;
+    decltype(auto) get() &amp; {
+        static_assert(I &lt; 1 + sizeof...(Tail));
+        if constexpr (I == 0)
+            return (head);
+        else
+            return tail.template get&lt;I - 1&gt;();
+    }
+};
+
+int main() {
+    Tuple&lt;int, std::string, char&gt; t{42, {"foo", {'a', {}}}};
+    t.get&lt;1&gt;() += "bar";
+    assert(t.get&lt;1&gt;() == "foobar");
+    assert(t.get&lt;2&gt;() == 'a');
+}
+</code></pre>
+<p><a href="https://godbolt.org/z/681brWMqW">Заготовка</a> и <a href="https://godbolt.org/z/xsoaTcsKG">версия с занятия</a>. Здесь для краткости сделали только доступ к изменяемому lvalue. Как дошли до буквы?</p>
+<pre><code class="language-text">Tuple&lt;int, string, char&gt;.get&lt;2&gt;()
+    Tuple&lt;string, char&gt;.get&lt;1&gt;()
+        Tuple&lt;char&gt;.get&lt;0&gt;()  →  ссылка на head
+</code></pre>
+<p>Специализация <code>Tuple&lt;&gt;</code> заканчивает цепочку полей. <code>if constexpr</code> выбирает одну ветку ещё при инстанцировании. В <code>tail.template get&lt;I - 1&gt;()</code> тип <code>tail</code> зависит от параметров шаблона. Слово <code>template</code> подсказывает компилятору, что дальше идут аргументы шаблона. Скобки в <code>return (head)</code> оставили специально, чтобы вернуть ссылку.</p>
+<h3 id="почему-нельзя-написать-обычный-цикл"><a class="header" href="#почему-нельзя-написать-обычный-цикл">Почему нельзя написать обычный цикл?</a></h3>
+<pre><code class="language-cpp">std::tuple&lt;int, char, int&gt; t{42, 'a', 24};
+int i = 1;
+// auto&amp; value = std::get&lt;i&gt;(t);   // ошибка
+auto&amp; [a, b, c] = t;
+a = 24;
+</code></pre>
+<p>При <code>i == 0</code> нужен <code>int&amp;</code>, при <code>i == 1</code> нужен <code>char&amp;</code>. Тип результата каждого вызова должен быть известен во время компиляции. С <code>constexpr std::size_t i = 1</code> пример с <code>std::get&lt;i&gt;</code> сработает. По типу можно обратиться через <code>std::get&lt;char&gt;(t)</code>, а <code>std::get&lt;int&gt;(t)</code> неоднозначен, таких элементов два.</p>
+<p>В <a href="https://en.cppreference.com/w/cpp/language/structured_binding.html">структурном связывании</a> <code>auto&amp; [a, b, c]</code> получили имена для элементов исходного кортежа. Если убрать <code>&amp;</code>, в этом примере будем менять локальную копию.</p>
+<h2 id="как-обойти-кортеж"><a class="header" href="#как-обойти-кортеж">Как обойти кортеж?</a></h2>
+<p>Нужны индексы 0, 1, 2, причём каждый должен попасть в отдельное <code>std::get&lt;I&gt;</code>. Тип <code>std::make_index_sequence&lt;3&gt;</code> — это <code>std::index_sequence&lt;0, 1, 2&gt;</code>. Передадим объект такого типа во вспомогательную функцию, которая выведет весь пакет <code>I...</code>.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cstddef&gt;
+#include &lt;functional&gt;
+#include &lt;sstream&gt;
+#include &lt;tuple&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+template&lt;class Tuple, class F, std::size_t... I&gt;
+void each_impl(Tuple&amp;&amp; t, F&amp; f, std::index_sequence&lt;I...&gt;) {
+    (static_cast&lt;void&gt;(std::invoke(f, std::get&lt;I&gt;(std::forward&lt;Tuple&gt;(t)))), ...);
+}
+
+template&lt;class Tuple, class F&gt;
+void each(Tuple&amp;&amp; t, F&amp;&amp; f) {
+    constexpr auto n = std::tuple_size_v&lt;std::remove_cvref_t&lt;Tuple&gt;&gt;;
+    each_impl(std::forward&lt;Tuple&gt;(t), f, std::make_index_sequence&lt;n&gt;{});
+}
+
+int main() {
+    std::ostringstream out;
+    each(std::tuple{42, 'a', 24}, [&amp;](const auto&amp; x) { out &lt;&lt; x &lt;&lt; ' '; });
+    assert(out.str() == "42 a 24 ");
+
+    int a = 1, b = 2;
+    each(std::tie(a, b), [](int&amp; x) { ++x; });
+    assert(a == 2 &amp;&amp; b == 3);
+}
+</code></pre>
+<p>Здесь свёртка по встроенной запятой. Для кортежа из трёх элементов логика сводится к последовательности <code>f(get&lt;0&gt;(t))</code>, <code>f(get&lt;1&gt;(t))</code>, <code>f(get&lt;2&gt;(t))</code>. Приведение к <code>void</code> позволяет отбросить результат каждого вызова и исключить перегруженную запятую. У пустого пакета ни одного вызова не будет.</p>
+<p>Почему по-разному передали <code>t</code> и <code>f</code>? У кортежа каждый раз берём <strong>новый элемент</strong>, сохраняя категорию доступа. Функтор один на все вызовы. Если он считает, сколько элементов уже увидел, хотим продолжать с прежнего состояния. Именно это проверяют в <code>task_0_for_each</code>.</p>
+<h3 id="из-пакета-в-кортеж-и-обратно"><a class="header" href="#из-пакета-в-кортеж-и-обратно">Из пакета в кортеж и обратно</a></h3>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Выражение</th><th>Что получится</th></tr>
+</thead>
+<tbody>
+<tr><td><code>std::make_tuple(x, y)</code></td><td>Обычно собственные значения, с особым случаем для <code>std::ref</code></td></tr>
+<tr><td><code>std::tie(x, y)</code></td><td>Кортеж lvalue-ссылок</td></tr>
+<tr><td><code>std::forward_as_tuple(x, 42)</code></td><td>Кортеж ссылок, у второго элемента тип <code>int&amp;&amp;</code></td></tr>
+<tr><td><code>std::apply(f, t)</code></td><td>Один вызов <code>f</code> со всеми элементами <code>t</code></td></tr>
+</tbody>
+</table>
+</div>
+<p><a href="https://eel.is/c++draft/tuple.creation"><code>std::forward_as_tuple</code></a> удобен для немедленной передачи аргументов. Что если сохранить <code>auto t = std::forward_as_tuple(42);</code> до следующей строки? К этому моменту временное число уже уничтожено. Для отложенного вызова надо либо владеть значениями, либо знать, что объекты по всем ссылкам доживут до вызова.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;memory&gt;
+#include &lt;tuple&gt;
+#include &lt;utility&gt;
+
+int main() {
+    auto t = std::make_tuple(std::make_unique&lt;int&gt;(42), 8);
+    int result = std::apply(
+        [](std::unique_ptr&lt;int&gt; p, int delta) { return *p + delta; },
+        std::move(t));
+    assert(result == 50);
+    assert(!std::get&lt;0&gt;(t));
+}
+</code></pre>
+<p>Если убрать <code>std::move(t)</code>, первый элемент передадим как lvalue. Для параметра по значению понадобится копировать <code>unique_ptr</code>, а это запрещено. Здесь <a href="https://eel.is/c++draft/tuple.apply"><code>std::apply</code></a> разворачивает кортеж в один вызов с двумя аргументами. У <code>each</code> с таким же кортежем было бы два отдельных вызова.</p>
+<h2 id="дорешка-11"><a class="header" href="#дорешка-11">Дорешка 11</a></h2>
+<p>Решения в <code>namespace cls11</code>. Разминка с <code>any</code>, <code>all</code> и <code>for_each</code> лежит в <code>task_0_any_all</code> и <code>task_0_for_each</code>. Дальше четыре задачи по 0,75 балла каждая. Почти в каждой важен вопрос, кто владеет аргументом и какие ссылки надо сохранить.</p>
+<h3 id="1-логгер"><a class="header" href="#1-логгер">1. Логгер</a></h3>
+<p>В <code>task_1_logger/logger.hpp</code> хотим получить функцию, которая печатает одну строку перед вызовом и другую после него. В описании дан пример с одним аргументом. В тестах есть ещё ноль аргументов и несколько, в том числе с передачей по ссылке.</p>
+<pre><code class="language-cpp">int y = 2;
+auto f = cls11::logging_wrapper(
+    [](int x, int&amp; y) {
+        std::cout &lt;&lt; '[' &lt;&lt; x &lt;&lt; ',' &lt;&lt; ++y &lt;&lt; ']';
+        return x + y;
+    }, "(begin)", "(end)");
+
+int r = f(1, y);   // печатает (begin)[1,3](end)
+// y == 3, r == 4
+</code></pre>
+<p>Во время создания <code>f</code> на экране ещё пусто. Обёртка должна сохранить переданный функтор и обе строки до вызова. Если захватить параметры фабрики по ссылке, то с временными строками <code>"(begin)"</code> и <code>"(end)"</code> ссылки повиснут. Если просто скопировать функтор, не пройдёт пример с лямбдой, которая захватила <code>unique_ptr</code>.</p>
+<p>Как вернуть результат? Первое, что хочется написать, выглядит так.</p>
+<pre><code class="language-cpp">auto result = f(args...);
+std::cout &lt;&lt; after;
+return result;
+</code></pre>
+<p>Какого типа <code>result</code>, если <code>f</code> возвращает <code>void</code>? А если она вернула <code>int&amp;</code>, почему мы вдруг сделали копию? Один из способов обойти оба вопроса — поручить печать в конце деструктору локального объекта.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;functional&gt;
+#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+template&lt;class F&gt;
+auto logged(F&amp;&amp; f, std::string before, std::string after) {
+    return [fn = std::forward&lt;F&gt;(f), before = std::move(before),
+            after = std::move(after)](auto&amp;&amp;... xs) mutable -&gt; decltype(auto) {
+        std::cout &lt;&lt; before;
+        struct Finish {
+            const std::string&amp; message;
+            ~Finish() { std::cout &lt;&lt; message; }
+        } finish{after};
+        return std::invoke(fn, std::forward&lt;decltype(xs)&gt;(xs)...);
+    };
+}
+
+int main() {
+    auto hello = logged([] { std::cout &lt;&lt; "hi"; }, "[", "]");
+    hello();
+    int x = 0;
+    auto get = logged([](int&amp; n) -&gt; int&amp; { return n; }, "&lt;", "&gt;");
+    get(x) = 42;
+    assert(x == 42);
+}
+</code></pre>
+<p>Вывод <code>[hi]&lt;&gt;</code>. Внутренний <code>return</code> с выражением типа <code>void</code> допустим у функции с результатом <code>void</code>. Для ссылки <code>decltype(auto)</code> сохранил тип, поэтому получилось присвоить 42. Во время выхода из функции результат уже сформирован, а <code>finish</code> успевает вывести закрывающую строку.</p>
+<p>У этого варианта есть договорённость. Закрывающая строка печатается и при раскрутке стека из-за исключения. Предполагаем, что вывод в деструкторе не бросает. Если требуется логировать только успешные вызовы, такую политику надо задать отдельно.</p>
+<h3 id="2-event"><a class="header" href="#2-event">2. Event</a></h3>
+<p>На первый взгляд <code>Event&lt;void(int&amp;)&gt;</code> получает один параметр, хотя у события есть и тип аргумента, и тип результата. Всё верно. Единственный параметр — <strong>тип функции</strong>. Разобрать его на части можно частичной специализацией.</p>
+<pre><code class="language-cpp">template&lt;class Signature&gt;
+class Event;
+
+template&lt;class R, class Arg&gt;
+class Event&lt;R(Arg)&gt; {
+    std::vector&lt;std::function&lt;R(Arg)&gt;&gt; callbacks_;
+    // subscribe и fire
+};
+</code></pre>
+<p><code>subscribe</code> добавляет очередной обработчик. В <code>fire</code> проходим в порядке подписки. Результаты игнорируем даже при <code>R = int</code>. Одна и та же функция может быть добавлена дважды, значит, вызовов тоже два.</p>
+<pre><code class="language-cpp">cls11::Event&lt;void(int&amp;)&gt; ev;
+ev.subscribe([](int&amp; x) { x = 100; });
+ev.subscribe([](int&amp; x) { x += 100; });
+ev.subscribe([](int&amp; x) { x += 100; });
+int n = 0;
+ev.fire(n);
+assert(n == 300);
+</code></pre>
+<p>Что было бы, если внутри <code>fire</code> сделать <code>auto copy = arg;</code>? Сами обработчики могли бы успешно довести число до 300, а вызывающий код увидел бы прежний ноль. Для <code>Arg = int&amp;</code> надо передавать одну и ту же ссылку.</p>
+<p>Отдельно подумайте об <code>Event&lt;void(std::string)&gt;</code>. В цикле первый же вызов с <code>std::move(arg)</code> может забрать текст. Тогда остальным придёт строка после перемещения. Если каждый должен получить одинаковое собственное значение, для первых подписчиков нужны копии, последнему можно передать исходную строку перемещением. Для совместного чтения естественный интерфейс — <code>Event&lt;void(const std::string&amp;)&gt;</code>.</p>
+<h3 id="3-tuple_utils"><a class="header" href="#3-tuple_utils">3. tuple_utils</a></h3>
+<h4 id="at_many"><a class="header" href="#at_many">at_many</a></h4>
+<pre><code class="language-cpp">std::map&lt;std::string, int&gt; counts{{"hello", 1}};
+std::map&lt;std::string, std::string&gt; words{{"hello", "привет"}};
+auto answer = cls11::at_many("hello", counts, words, counts);
+// (1, "привет", 1)
+</code></pre>
+<p>Ключ один, пакет контейнеров может быть неоднородным. Разворачиваем <code>containers.at(key)...</code> в аргументы кортежа. Почему именно <code>at</code>? Если в третьем словаре ключа нет, тест ждёт <code>std::out_of_range</code>. Вставлять новый элемент через <code>operator[]</code> было бы ошибкой. Для пустого набора в тестах предусмотрен вариант с пустым кортежем.</p>
+<h4 id="transformelements"><a class="header" href="#transformelements">transformElements</a></h4>
+<p>Каждый элемент обрабатываем отдельно. В тестах обнаруживается третья ветка, которая особенно важна для модифицирующих функций.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Можно вызвать <code>f(x)</code>?</th><th>Результат</th><th>Что положить на эту позицию</th></tr>
+</thead>
+<tbody>
+<tr><td>Нет</td><td>—</td><td>Исходный элемент</td></tr>
+<tr><td>Да</td><td><code>void</code></td><td>Вызвать функцию один раз и сохранить элемент с учётом изменений</td></tr>
+<tr><td>Да</td><td>Значение или ссылка</td><td>Результат вызова с его типом</td></tr>
+</tbody>
+</table>
+</div>
+<p>Как выбрать ветку при компиляции? Сначала проверяем <code>std::is_invocable_v&lt;F&amp;, Arg&gt;</code>. Только в ветке допустимого вызова можно спрашивать <code>std::invoke_result_t&lt;F&amp;, Arg&gt;</code>. Если сначала объявить этот тип для всех элементов, получим ошибку на первом же неподходящем аргументе.</p>
+<p>В <code>test_transform_elements.cpp</code> есть наглядный набор из четырёх типов. Функтор принимает <code>float</code>, <code>int*</code> или <code>char*</code>.</p>
+<pre><code class="language-text">int         → можно преобразовать во float → получим const char*
+int*        → подошла перегрузка для int*  → получим int
+char*       → изменили первый символ       → вернём тот же char*
+const int*  → ни одна не подошла           → оставим const int*
+</code></pre>
+<p>Ещё проверка со ссылками.</p>
+<pre><code class="language-cpp">int x = 0;
+double y = 1.5;
+auto t = cls11::transformElements(std::tie(x),
+    [&amp;](int&amp;) -&gt; double&amp; { return y; });
+static_assert(std::is_same_v&lt;decltype(t), std::tuple&lt;double&amp;&gt;&gt;);
+assert(&amp;std::get&lt;0&gt;(t) == &amp;y);
+</code></pre>
+<p>Если собрать результат обычным <code>std::make_tuple</code>, получим копию <code>double</code>. Поэтому для результата вызова нужен точный тип. Для нетронутого элемента учитываем, владел ли входной кортеж этим значением. Возвращать наружу ссылку на поле временного кортежа вместо самого значения нельзя.</p>
+<h4 id="apply"><a class="header" href="#apply">apply</a></h4>
+<p>Разворачиваем индексы, как в <code>each_impl</code>. Только многоточие теперь стоит <strong>внутри</strong> вызова <code>std::invoke</code>.</p>
+<pre><code class="language-cpp">template&lt;class F, class Tuple, std::size_t... I&gt;
+decltype(auto) apply_impl(F&amp;&amp; f, Tuple&amp;&amp; t, std::index_sequence&lt;I...&gt;) {
+    return std::invoke(std::forward&lt;F&gt;(f),
+                       std::get&lt;I&gt;(std::forward&lt;Tuple&gt;(t))...);
+}
+</code></pre>
+<p>Для пустого кортежа получим один вызов <code>f()</code>. Для кортежа со ссылками полезно выписать таблицу результатов <code>std::get</code>. Пусть <code>using T = std::tuple&lt;int, int&amp;, int&amp;&amp;&gt;;</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Аргумент</th><th>Элемент 0</th><th>Элемент 1</th><th>Элемент 2</th></tr>
+</thead>
+<tbody>
+<tr><td><code>T&amp;</code></td><td><code>int&amp;</code></td><td><code>int&amp;</code></td><td><code>int&amp;</code></td></tr>
+<tr><td><code>const T&amp;</code></td><td><code>const int&amp;</code></td><td><code>int&amp;</code></td><td><code>int&amp;</code></td></tr>
+<tr><td><code>T&amp;&amp;</code></td><td><code>int&amp;&amp;</code></td><td><code>int&amp;</code></td><td><code>int&amp;&amp;</code></td></tr>
+<tr><td><code>const T&amp;&amp;</code></td><td><code>const int&amp;&amp;</code></td><td><code>int&amp;</code></td><td><code>int&amp;&amp;</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Константность кортежа затрагивает собственное число в нулевой позиции. Объект, на который ссылается второе поле, от этого константным не становится. А при передаче кортежа как rvalue во втором столбце значений срабатывает свёртка <code>int&amp; &amp;&amp; → int&amp;</code>.</p>
+<h3 id="4-join"><a class="header" href="#4-join">4. join</a></h3>
+<p>Хотим собрать несколько функций в один объект и поручить выбор лучшей обычному <a href="./lection_4.html#перегрузка">разрешению перегрузки</a>. Начнём со случая, когда аргументы — разные лямбды.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;string&gt;
+#include &lt;type_traits&gt;
+#include &lt;variant&gt;
+
+template&lt;class... F&gt;
+struct Visitor : F... {
+    using F::operator()...;
+};
+
+int main() {
+    auto choose = Visitor{
+        [](int) { return 1; },
+        [](bool) { return 2; }
+    };
+    assert(choose(true) == 2);
+    assert(choose(42) == 1);
+    static_assert(!std::is_invocable_v&lt;decltype(choose), std::string&gt;);
+
+    auto show = Visitor{
+        [](int n) { return std::to_string(n); },
+        [](const std::string&amp; s) { return s; }
+    };
+    std::variant&lt;int, std::string&gt; v = 42;
+    assert(std::visit(show, v) == "42");
+    v = "hello";
+    assert(std::visit(show, v) == "hello");
+}
+</code></pre>
+<p>У каждой лямбды свой тип и свой <code>operator()</code>. Наследуемся от всех типов, через <code>using</code> вводим их функции в один набор перегрузок. В C++20 здесь срабатывает вывод параметров для агрегата.</p>
+<p>Почему не пройтись по функциям и не вызвать первую подходящую? В <code>choose(true)</code> перегрузка от <code>int</code> тоже подходит. Но перегрузка от <code>bool</code> лучше, потому что ей не нужно преобразование. В <code>best_appropriate</code> проверяют именно такой выбор.</p>
+<p>Что если ни одна перегрузка не подошла? Внутри проверки <code>std::is_invocable_v</code> хотим получить <code>false</code>. Безусловный шаблонный <code>operator()</code> с ошибкой в теле может сорвать компиляцию самой проверки. Лучше оставить выбор компилятору или ограничить участие обёртки в перегрузке через <code>requires</code>.</p>
+<p>Для полной версии из <code>task_4_join</code> остаются ещё интересные случаи.</p>
+<ul>
+<li>Оболочка должна уметь хранить лямбду с захваченным <code>unique_ptr</code>. Функтор при создании передаём с учётом его категории.</li>
+<li><code>join(join(f, g), h)</code> должен сохранить перегрузки внутреннего объекта. Если результатом вызова была ссылка, нельзя потерять её из-за возврата по <code>auto</code>.</li>
+<li>От указателя на свободную функцию наследоваться нельзя. Его можно поместить в класс с <code>operator()</code>, повторяющим сигнатуру функции. Для нескольких одинаковых типов баз пригодятся обёртки с отдельными индексами. Одинаково хорошие перегрузки для <strong>вызванной</strong> сигнатуры всё равно будут неоднозначны.</li>
+</ul>
+<p>Последний пример с <a href="https://en.cppreference.com/w/cpp/utility/variant/visit.html"><code>std::visit</code></a> связывает семинар с <a href="./seminar_7.html#1-jsonvalue">задачей про JsonValue</a>. У <code>join</code> для разных аргументов могут быть разные результаты. Для обычного <code>std::visit(show, v)</code> все возможные вызовы должны согласоваться по типу и категории результата. Поэтому в обеих ветках <code>show</code> возвращаем <code>std::string</code>.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="seminar_10.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="seminar_10.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
