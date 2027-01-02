@@ -1,6 +1,6 @@
 # Семинар 10. Идеальная передача и умные указатели
 
-[Лекция 9](./lection_9.md) · [Слайды лекции 10](https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-10/main.html) · [Семинар 9](./seminar_9.md) · 15.12.2026
+[Лекция 10](./lection_10.md) · [Лекция 9](./lection_9.md) · [Слайды лекции 10](https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-10/main.html) · [Семинар 9](./seminar_9.md) · 15.12.2026
 
 [move](#кто-выбирает-копирование) · [forward](#как-передать-аргумент-дальше) · [decay](#что-сохранить-внутри) · [unique_ptr](#один-владелец) · [shared_ptr](#общий-блок-управления) · [weak_ptr](#почему-не-вызвался-ни-один-деструктор) · [Дорешка 10](#дорешка-10)
 

@@ -38,10 +38,10 @@
             const path_to_root = "";
             const default_light_theme = "ayu";
             const default_dark_theme = "ayu";
-            window.path_to_searchindex_js = "searchindex-68fff133.js";
+            window.path_to_searchindex_js = "searchindex-ffc966c8.js";
         </script>
         <!-- Start loading toc.js asap -->
-        <script src="toc-e3148727.js"></script>
+        <script src="toc-5408237d.js"></script>
     </head>
     <body>
     <div id="mdbook-help-container">
@@ -3207,8 +3207,715 @@ g++ test.o sum.o -o smoke_check_sum
 <p>В <code>sum.o</code> будет определённый символ (<code>T</code>), в <code>test.o</code> — пока неопределённый (<code>U</code>). Важно, чтобы имена совпали. Без <code>extern "C"</code> на Linux можно получить <code>T sum</code> с одной стороны и <code>U _Z3sumii</code> с другой. Все файлы по отдельности скомпилировались, а на этапе линковки нужного символа не нашлось.</p>
 <p>При переносе в <code>Makefile</code> остаётся вспомнить <a href="#makefile-что-пересоберётся">зависимости</a>. <code>smoke_check_sum</code> зависит от двух объектников. Каждый объектник зависит от своего исходника и общего <code>sum.h</code>. Файл на C компилируем через <code>gcc</code>, файл на C++ через <code>g++</code>, линковку делаем через <code>g++</code>. Запуск уже есть в команде проверки.</p>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="лекция-5-classes"><a class="header" href="#лекция-5-classes">Лекция 5. Classes</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-05/main.html">Слайды</a> · <a href="#семинар-5-классы-копирование-и-строки">Семинар 5</a> · 13.10.2026</p>
+<p><a href="#сколько-весит-пустой-класс">Классы</a> · <a href="#где-живёт-статическое-поле">static</a> · <a href="#какому-объекту-принадлежит-x">Методы</a> · <a href="#что-защищает-const">const</a> · <a href="#указатели-на-члены-класса">Указатели на члены</a> · <a href="#сколько-объектов-создали">Конструкторы</a> · <a href="#куда-делся-конструктор-копирования">Копирование</a> · <a href="#кто-уничтожит-поля">Деструктор</a></p>
+<h2 id="сколько-весит-пустой-класс"><a class="header" href="#сколько-весит-пустой-класс">Сколько весит пустой класс?</a></h2>
+<p>Первый вопрос на <strong>7:37</strong>. У класса нет ни одного поля. В аудитории предложили ноль байт, потом восемь. Что тогда получится, если создать массив из ста таких объектов?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+
+struct MyType {};
+
+int main() {
+    MyType objects[100];
+    std::cout &lt;&lt; sizeof(MyType) &lt;&lt; ' ' &lt;&lt; sizeof(objects) &lt;&lt; '\n';
+    assert(&amp;objects[0] != &amp;objects[1]);
+    assert(&amp;objects[0] + 1 == &amp;objects[1]);
+}
+</code></pre>
+<p>На нашей машине получится <code>1 100</code>. У двух соседних элементов должны быть разные адреса. Один байт для этого подходит, выделять под каждый элемент целый указатель незачем. Для <a href="https://eel.is/c++draft/intro.object">полного объекта класса</a> язык требует ненулевой размер. Конкретное значение <code>1</code> зависит от реализации.</p>
+<p>Здесь важно слово «полный». Когда такой класс станет базовой частью другого, компилятор в некоторых случаях сможет обойтись без дополнительного байта. К устройству объектов в памяти вернёмся на <a href="#alignment-и-padding">лекции 6</a>.</p>
+<h2 id="что-изменится-если-заменить-struct-на-class"><a class="header" href="#что-изменится-если-заменить-struct-на-class">Что изменится, если заменить struct на class?</a></h2>
+<pre><code class="language-cpp">struct Car {
+    using Weight = float;
+    int fuel = 1;
+    void start() { --fuel; }
+};
+
+void drive() {
+    Car car;
+    Car::Weight baggage = 10.5f;
+    car.start();
+    int left = car.fuel;
+}
+</code></pre>
+<p>У <code>Car</code> уже три разных вида членов. <code>fuel</code> хранит состояние, <code>start</code> выполняет действие, <code>Weight</code> даёт имя типу. Чтобы написать <code>Car::Weight</code>, не пришлось заводить автомобиль. А у выражения <code>car.fuel</code> вполне конкретный вопрос — сколько бензина осталось <strong>у этой машины</strong>?</p>
+<p>Заменим только <code>struct</code> на <code>class</code>. Объявление <code>Car car;</code> по-прежнему работает. На следующих трёх строках получим ошибки доступа. По умолчанию у <code>struct</code> члены открыты (<code>public</code>), у <code>class</code> закрыты (<code>private</code>). Такое же различие у <a href="#что-видно-наследнику">наследования по умолчанию</a>.</p>
+<h3 id="зачем-закрывать-поля"><a class="header" href="#зачем-закрывать-поля">Зачем закрывать поля?</a></h3>
+<p>В первом варианте можно снаружи написать <code>car.fuel = -100</code>. Да и сам <code>start</code> после двух вызовов оставит в баке минус один литр. Договоримся, что на пустом баке машина не заводится. Где это проверять?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+class Car {
+public:
+    using Weight = float;
+    enum class Status { started, empty };
+
+    Status start() {
+        if (fuel_ == 0)
+            return Status::empty;
+        --fuel_;
+        return Status::started;
+    }
+
+    int fuel() const { return fuel_; }
+
+private:
+    int fuel_ = 1;
+};
+
+int main() {
+    Car car;
+    assert(car.start() == Car::Status::started);
+    assert(car.start() == Car::Status::empty);
+    assert(car.fuel() == 0);
+    // car.fuel_ = -100;
+}
+</code></pre>
+<p>Условие «запас топлива неотрицателен» — <strong>инвариант</strong> класса. Для его проверки теперь достаточно посмотреть на начальное значение и все методы, меняющие поле. Вызывающему коду достаточно знать, какие результаты возвращает <code>start</code>. На <strong>15:37</strong> так разделяют публичный интерфейс и реализацию.</p>
+<p>Секции <code>public:</code> и <code>private:</code> можно повторять. Метки действуют на следующие за ними объявления до новой метки или конца класса. Под ними могут оказаться и поля, и методы, и вложенные классы, и псевдонимы типов, и перечисления. У <code>enum class Status</code> за значением идём через <code>Car::Status::empty</code>. Обычный <code>enum Status { started, empty };</code> ввёл бы имена элементов и в область <code>Car</code>.</p>
+<p>Ещё одна тонкость. <code>private</code> ограничивает доступ по классу. Метод одного автомобиля может посмотреть в закрытое поле другого автомобиля того же класса.</p>
+<pre><code class="language-cpp">// внутри Car
+bool has_more_fuel_than(const Car&amp; other) const {
+    return fuel_ &gt; other.fuel_;
+}
+</code></pre>
+<h3 id="что-можно-положить-в-поле"><a class="header" href="#что-можно-положить-в-поле">Что можно положить в поле?</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct Data {
+    int value;
+    int&amp; ref;
+    int* ptr;
+    int arr[2];
+};
+
+int main() {
+    int i = 10;
+    Data a{i, i, &amp;i, {1, 2}};
+    Data b = a;
+
+    b.value = 20;
+    b.arr[0] = 3;
+    b.ref = 42;
+
+    assert(a.value == 10 &amp;&amp; a.arr[0] == 1);
+    assert(i == 42 &amp;&amp; a.ref == 42 &amp;&amp; *a.ptr == 42);
+    assert(b.ptr == a.ptr);
+}
+</code></pre>
+<pre><code class="language-text">a   [ value = 10 | ref ──┐ | ptr ──┐ | arr = {1, 2} ]
+                         ├─────────┼────▶ i = 42
+b   [ value = 20 | ref ──┘ | ptr ──┘ | arr = {3, 2} ]
+</code></pre>
+<p>При копировании массива внутри класса скопировались оба элемента. У указателя скопировался адрес. Ссылочное поле копии привязалось к тому же <code>i</code>. Запись <code>b.ref = 42</code> изменила сам <code>i</code>. <a href="#а-если-я-хочу-сослаться-на-другой-объект">Перепривязать ссылку</a> присваиванием нельзя. Поэтому у <code>Data</code> здесь есть сгенерированный конструктор копирования, а сгенерированный оператор копирующего присваивания <a href="https://eel.is/c++draft/class.copy.assign">удалён</a>.</p>
+<h3 id="если-в-фигурных-скобках-не-хватает-значений"><a class="header" href="#если-в-фигурных-скобках-не-хватает-значений">Если в фигурных скобках не хватает значений</a></h3>
+<p>Вопрос с <strong>1:10:19</strong>. Что получит <code>second</code>, если указать только <code>first</code>?</p>
+<pre><code class="language-cpp">struct Pair {
+    int first;
+    int second;
+};
+
+void example() {
+    Pair a;                         // оба int без начального значения
+    Pair b{};                       // 0, 0
+    Pair c{1};                      // 1, 0
+    Pair d{.first = 1, .second = 2}; // 1, 2
+    Pair e{.second = 2};            // 0, 2
+}
+</code></pre>
+<p><code>Pair</code> — агрегат. При <a href="https://eel.is/c++draft/dcl.init.aggr">агрегатной инициализации</a> для пропущенного поля сначала ищем инициализатор в самом классе. Если заменить объявление на <code>int second = 7;</code>, то у <code>b</code> и <code>c</code> второе поле станет семёркой. Когда такого инициализатора нет, пропущенный <code>int</code> получит ноль. Ссылку так пропустить нельзя, ей нужен объект.</p>
+<p>Вариант с именами полей появился в C++20. Имена можно пропускать, перечислять их нужно в порядке объявления. В <code>Pair a;</code> фигурных скобок вообще нет. Читать оба числа у такой локальной переменной до записи нельзя.</p>
+<h2 id="где-живёт-статическое-поле"><a class="header" href="#где-живёт-статическое-поле">Где живёт статическое поле?</a></h2>
+<p>На <strong>21:09</strong> появляется поле, для которого можно вообще не создавать объектов. Пусть у каждого билета свой номер, а выдаёт номера один счётчик.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct Ticket {
+    static int next;
+    int number = next++;
+};
+
+int Ticket::next = 10;
+
+int main() {
+    assert(Ticket::next == 10);
+    Ticket a;
+    Ticket b;
+    assert(a.number == 10 &amp;&amp; b.number == 11);
+    assert(Ticket::next == 12);
+    assert(&amp;a.next == &amp;b.next);
+}
+</code></pre>
+<pre><code class="language-text">a  [ number = 10 ]       b  [ number = 11 ]
+
+            Ticket::next = 12
+</code></pre>
+<p>У <code>a</code> и <code>b</code> разные <code>number</code>. Выражения <code>a.next</code>, <code>b.next</code> и <code>Ticket::next</code> именуют одну переменную. <a href="https://eel.is/c++draft/class.static.data">Статическое поле</a> хранится отдельно и в <code>sizeof(Ticket)</code> не входит. Для обращения к нему удобнее писать имя класса.</p>
+<h3 id="зачем-писать-int-два-раза"><a class="header" href="#зачем-писать-int-два-раза">Зачем писать int два раза?</a></h3>
+<p>Вопрос на <strong>24:50</strong> относится к двум разным местам программы. Класс обычно попадает в заголовок, который подключают несколько файлов.</p>
+<pre><code class="language-cpp">// ticket.hpp
+#pragma once
+struct Ticket {
+    static int next;        // объявление
+    int number = next++;
+};
+</code></pre>
+<pre><code class="language-cpp">// ticket.cpp
+#include "ticket.hpp"
+int Ticket::next = 10;      // определение
+</code></pre>
+<p>Что будет, если перенести вторую строчку в заголовок? Подключим его из <code>main.cpp</code> и <code>other.cpp</code>, получим два определения одной обычной переменной с внешним связыванием. Нарушили <a href="https://eel.is/c++draft/basic.def.odr">ODR</a>. <code>#pragma once</code> спасает от повторного включения в пределах <strong>одной</strong> единицы трансляции.</p>
+<p>На <strong>25:47</strong> уточняют, можно ли тогда присвоить <code>Ticket::next = 100</code>. Можно сколько угодно раз. При присваивании меняем значение уже существующей переменной. Определение у неё по-прежнему одно.</p>
+<p>С C++17 можно оставить всё в заголовке.</p>
+<pre><code class="language-cpp">struct Ticket {
+    inline static int next = 10;
+    int number = next++;
+};
+</code></pre>
+<p>Как и у <a href="#inline"><code>inline</code>-функции</a>, одинаковые определения в разных единицах трансляции при соблюдении ODR обозначают одну сущность. Отдельная строчка в <code>ticket.cpp</code> больше не нужна.</p>
+<h3 id="почему-32-печатается-а-адрес-взять-не-получается"><a class="header" href="#почему-32-печатается-а-адрес-взять-не-получается">Почему 32 печатается, а адрес взять не получается?</a></h3>
+<p>На <strong>29:16</strong> поменяем у поля сразу две вещи. Сделаем его константой целого типа и зададим значение в классе.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct T {
+    static const int i = 32;
+};
+
+int main() {
+    std::cout &lt;&lt; T::i &lt;&lt; '\n';
+    // std::cout &lt;&lt; &amp;T::i &lt;&lt; '\n';
+}
+</code></pre>
+<p>Первая строчка работает. Чтобы передать <code>int</code> по значению, достаточно известного при компиляции числа 32. Второй строке нужна сама переменная по конкретному адресу. Такое использование называют <strong>odr-use</strong>. У <code>T::i</code> пока есть только объявление с инициализатором. На этапе компоновки можно увидеть <code>undefined reference to T::i</code>.</p>
+<p>Как починить?</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Внутри <code>T</code></th><th>Что добавить в одном <code>.cpp</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>static const int i = 32;</code></td><td><code>const int T::i;</code> без повторения инициализатора</td></tr>
+<tr><td><code>static const int i;</code></td><td><code>const int T::i = 32;</code></td></tr>
+<tr><td><code>inline static const int i = 32;</code></td><td>Уже определено в классе</td></tr>
+<tr><td><code>static constexpr int i = 32;</code></td><td>С C++17 такое поле неявно <code>inline</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>В первой строке работает специальное правило для констант целого типа и перечислений. Просто заменить <code>int</code> на <code>double</code> там не получится. В варианте с <code>constexpr</code> можно.</p>
+<p>Где мы уже встречали такую константу (<strong>32:22</strong>)? У каждой строки собственная длина. Значение «поиск закончился без результата» удобно сделать общим для всех строк одного типа.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::string text = "class Car";
+    assert(text.find("Car") == 6);
+    assert(text.find("Bus") == std::string::npos);
+}
+</code></pre>
+<p>При написании своего <a href="#1-stringview"><code>StringView</code></a> тоже понадобится <code>npos</code>. Проверять результат поиска стоит до прибавления единицы. Если <code>npos</code> — максимальное значение беззнакового типа, <code>npos + 1</code> даст ноль.</p>
+<h2 id="какому-объекту-принадлежит-x"><a class="header" href="#какому-объекту-принадлежит-x">Какому объекту принадлежит x?</a></h2>
+<p>На <strong>35:00</strong> переходим к функциям-членам. У нас есть вектор <code>(3, 4)</code>. Посчитаем расстояние от начала координат двумя способами.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cmath&gt;
+
+struct Vec {
+    double x, y;
+
+    double norm2() const {
+        return std::sqrt(x * x + y * y);
+    }
+    double norm1() const;
+};
+
+double Vec::norm1() const {
+    return std::abs(this-&gt;x) + std::abs(this-&gt;y);
+}
+
+int main() {
+    const Vec v{3, 4};
+    assert(v.norm2() == 5);
+    assert(v.norm1() == 7);
+}
+</code></pre>
+<p><code>norm2</code> определили внутри класса. В обычном заголовочном файле такой метод неявно <code>inline</code>. Для <code>norm1</code> внутри оставили объявление, а снаружи написали <code>Vec::norm1</code>. Если хотим вынести и это определение в заголовок, который будет включаться в несколько <code>.cpp</code>, добавим к нему <code>inline</code>.</p>
+<p>Откуда в <code>norm2</code> взялись <code>x</code> и <code>y</code>? Метод получает объект, для которого его вызвали. Внутри есть указатель <a href="https://eel.is/c++draft/class.this"><code>this</code></a>. В выражении <code>v.norm2()</code> он указывает на <code>v</code>. В данном случае <code>x</code> и <code>this-&gt;x</code> означают одно и то же.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct Counter {
+    int n = 0;
+
+    Counter&amp; set(int n) {
+        this-&gt;n = n;
+        return *this;
+    }
+
+    const Counter* address() const { return this; }
+    static int initial() { return 0; }
+};
+
+int main() {
+    Counter c;
+    Counter&amp; ref = c.set(7);
+    assert(&amp;ref == &amp;c &amp;&amp; c.address() == &amp;c);
+    ref.set(Counter::initial());
+    assert(c.n == 0);
+}
+</code></pre>
+<p>Здесь <code>this-&gt;</code> уже пригодился. В <code>set</code> параметр <code>n</code> скрывает одноимённое поле. При <code>n = n</code> мы присвоили бы параметр самому себе. Через <code>*this</code> вернули ссылку на тот же счётчик.</p>
+<p>Что особенного у <code>initial</code>? Вызвать его можно даже до создания первого <code>Counter</code>. У статической функции нет <code>this</code>. Она может работать со статическими полями или получить конкретный объект аргументом. Приписать ей <code>const</code> после списка параметров нельзя. К какому объекту тогда относился бы этот <code>const</code>?</p>
+<h3 id="реализуем-value"><a class="header" href="#реализуем-value">Реализуем value()</a></h3>
+<p>Упражнение с <strong>40:00</strong>. Хотим, чтобы <code>holder.value() = 11</code> меняло число внутри объекта, а через <code>const ValueHolder&amp;</code> можно было только читать. Попытка вернуть <code>int</code> в обоих случаях ломает первую строчку. Если всегда возвращать <code>int&amp;</code>, возникает вопрос, что делать с константным объектом.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+
+class ValueHolder {
+public:
+    ValueHolder(int n) : value_(n) {}
+
+    int&amp; value() { return value_; }
+    int value() const { return value_; }
+
+private:
+    int value_;
+};
+
+int main() {
+    ValueHolder holder{10};
+    const ValueHolder&amp; view = holder;
+
+    holder.value() = 11;
+    assert(view.value() == 11);
+    // view.value() = 12;
+
+    static_assert(std::is_same_v&lt;decltype(holder.value()), int&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype(view.value()), int&gt;);
+}
+</code></pre>
+<p>В <a href="#перегрузка">лекции 4</a> мы договорились, что различий в возвращаемом типе для перегрузки мало. Почему этот код работает? У методов различается ещё и тип объекта, через который их можно вызвать.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Вызов</th><th>Какие версии подходят</th><th>Тип <code>this</code> у выбранной версии</th></tr>
+</thead>
+<tbody>
+<tr><td><code>holder.value()</code></td><td>Обе, лучше подходит обычная</td><td><code>ValueHolder*</code></td></tr>
+<tr><td><code>view.value()</code></td><td>Только константная</td><td><code>const ValueHolder*</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Уберём обычную версию. Вызов <code>holder.value()</code> всё ещё разрешён, просто теперь он вернёт копию числа. Для большого поля вместо копии часто возвращают <code>const T&amp;</code>. Тогда надо следить, чтобы ссылка пережила все обращения к ней.</p>
+<h2 id="что-защищает-const"><a class="header" href="#что-защищает-const">Что защищает const?</a></h2>
+<p>На <strong>44:54</strong> в классе появляются два исключения из интуитивного правила «в константном методе ничего нельзя менять». Посмотрим на адрес и значение по этому адресу отдельно.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct View {
+    int* ptr;
+    mutable int reads = 0;
+
+    int get() const {
+        ++reads;
+        return *ptr;
+    }
+
+    void reset() const {
+        // ptr = nullptr;
+        *ptr = 0;
+    }
+};
+
+int main() {
+    int n = 42;
+    const View view{&amp;n};
+    assert(view.get() == 42);
+    view.reset();
+    assert(view.reads == 1 &amp;&amp; n == 0);
+}
+</code></pre>
+<ul>
+<li><code>reads</code> пометили <code>mutable</code>. Счётчик разрешено менять даже у константного объекта. Так иногда делают с кешем вычисленного результата.</li>
+<li>Через <code>this</code> видим поле <code>ptr</code> как <code>int* const</code>. Перенаправить его на другое число нельзя.</li>
+<li>По адресу <code>ptr</code> лежит обычный изменяемый <code>int n</code>. Записать в него ноль можно. Если интерфейс должен давать только чтение числа, подойдёт <code>const int*</code>.</li>
+</ul>
+<p>Вопрос на <strong>50:24</strong>. А если заставить указатель смотреть на другое поле <strong>того же самого</strong> объекта?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct Self {
+    int n = 1;
+    int* ptr = &amp;n;
+    void change() const { *ptr = 2; }
+};
+
+int main() {
+    Self a;
+    const Self&amp; ref = a;
+    ref.change();
+    assert(a.n == 2);
+
+    const Self b;
+    // b.change();   // UB
+}
+</code></pre>
+<p>В первом случае сам <code>a</code> изменяемый. Во втором случае <code>b.n</code> — часть действительно константного объекта. Попытка изменить это поле через сохранённый указатель даёт <a href="https://eel.is/c++draft/dcl.type.cv">неопределённое поведение</a>, хотя тело метода компилируется. Проверка типов и право изменить конкретный объект — два отдельных вопроса.</p>
+<p>Ещё одна ловушка. Если после <code>Self a;</code> написать <code>Self copy = a;</code>, то <code>copy.ptr</code> укажет на <code>a.n</code>. Сгенерированный конструктор копирует адрес из <code>a.ptr</code>. Выражение <code>&amp;n</code> из объявления поля заново не вычисляется.</p>
+<h2 id="указатели-на-члены-класса"><a class="header" href="#указатели-на-члены-класса">Указатели на члены класса</a></h2>
+<p>На <strong>53:49</strong> берём адрес функции. У нас уже был <a href="#тип-функции">указатель на свободную функцию</a>. Что дописать в типе, если функции нужен объект?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct T {
+    int n;
+    inline static int s = 10;
+
+    int f() { return ++n; }
+    int f() const { return n; }
+    static int g() { return s; }
+};
+
+int main() {
+    int (*plain)() = &amp;T::g;
+    int (T::*read)() const = &amp;T::f;
+    int (T::*increment)() = &amp;T::f;
+
+    T a{1}, b{20};
+    T* p = &amp;b;
+    assert(plain() == 10);
+    assert((a.*increment)() == 2);
+    assert((a.*read)() == 2);
+    assert((p-&gt;*read)() == 20);
+
+    int* shared = &amp;T::s;
+    int T::*field = &amp;T::n;
+    a.*field = 42;
+    assert(a.n == 42 &amp;&amp; p-&gt;*field == 20);
+    assert(*shared == 10);
+}
+</code></pre>
+<p>Прочитаем <code>int (T::*read)() const</code> из середины. <code>read</code> указывает на нестатический метод <code>T</code>. Он вызывается без явных аргументов, возвращает <code>int</code> и допускает вызов на константном объекте. К какому из двух <code>T::f</code> взять адрес, определяет тип слева. Для <code>auto ptr = &amp;T::f;</code> информации уже не хватит.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Что храним</th><th>Тип</th><th>Как использовать</th></tr>
+</thead>
+<tbody>
+<tr><td>Адрес статического поля</td><td><code>int*</code></td><td><code>*shared</code></td></tr>
+<tr><td>Указатель на поле</td><td><code>int T::*</code></td><td><code>a.*field</code> или <code>p-&gt;*field</code></td></tr>
+<tr><td>Адрес статического метода</td><td><code>int (*)()</code></td><td><code>plain()</code></td></tr>
+<tr><td>Указатель на константный метод</td><td><code>int (T::*)() const</code></td><td><code>(a.*read)()</code> или <code>(p-&gt;*read)()</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Вопрос на <strong>57:21</strong>. Последний <code>const</code> относится к методу. Как запретить менять сам указатель?</p>
+<pre><code class="language-cpp">using Reader = int (T::*)() const;
+const Reader r = &amp;T::f;
+
+// то же самое без псевдонима
+int (T::* const r2)() const = &amp;T::f;
+</code></pre>
+<p>Объект мы выбираем только при применении <a href="https://eel.is/c++draft/expr.mptr.oper"><code>.*</code> или <code>-&gt;*</code></a>. Скобки в <code>(a.*read)()</code> важны. Без них сначала попытались бы вызвать <code>read()</code>, хотя объект ему ещё не передали.</p>
+<p>Зачем хранить указатель на поле отдельно? На <strong>1:04:29</strong> предлагают придумать задачу. Допустим, для таблицы точек надо уметь складывать значения любого столбца.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;vector&gt;
+
+struct Point { int x, y; };
+
+int sum(const std::vector&lt;Point&gt;&amp; points, int Point::*column) {
+    int result = 0;
+    for (const Point&amp; p : points)
+        result += p.*column;
+    return result;
+}
+
+int main() {
+    std::vector&lt;Point&gt; points{{1, 10}, {2, 20}, {3, 30}};
+    assert(sum(points, &amp;Point::x) == 6);
+    assert(sum(points, &amp;Point::y) == 60);
+}
+</code></pre>
+<p>Можно представлять указатель на поле как подсказку, где внутри объекта искать число. Переносимый код использует его через операции языка. Для указателя на метод реализация может оказаться сложнее, особенно при <a href="#то-же-самое-с-указателем-на-метод">множественном наследовании</a>.</p>
+<h3 id="сколько-раз-сработает-стрелочка"><a class="header" href="#сколько-раз-сработает-стрелочка">Сколько раз сработает стрелочка?</a></h3>
+<p>Для обычного указателя <code>p-&gt;x</code> означает <code>(*p).x</code>. У ссылки <code>Point&amp; ref</code> пишем <code>ref.x</code>. На <strong>1:09:15</strong> разбирают ещё один случай. Почему стрелка работает у объектов вроде <code>std::unique_ptr</code>?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct Point { int x, y; };
+
+struct Handle {
+    Point* ptr;
+    Point* operator-&gt;() const { return ptr; }
+};
+
+int main() {
+    Point p{3, 4};
+    Handle h{&amp;p};
+    assert(h-&gt;x == 3);
+    assert(h.operator-&gt;()-&gt;y == 4);
+}
+</code></pre>
+<p>Первый шаг в <code>h-&gt;x</code> вызывает <code>h.operator-&gt;()</code>. Получили <code>Point*</code>, теперь можно применить встроенную стрелку. Если бы метод вернул другой объект со своим <code>operator-&gt;</code>, <a href="https://eel.is/c++draft/over.ref">процесс продолжился бы</a>. Сам <code>Handle</code> в нашем примере никакой памятью не владеет.</p>
+<h2 id="сколько-объектов-создали"><a class="header" href="#сколько-объектов-создали">Сколько объектов создали?</a></h2>
+<p>На <strong>1:15:04</strong> дошли до специальных функций класса. Конструктор задаёт, как инициализировать объект. У него имя класса и нет возвращаемого типа. Попробуем предсказать вывод.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct T {
+    T()         { std::cout &lt;&lt; "T()\n"; }
+    T(int)      { std::cout &lt;&lt; "T(i)\n"; }
+    T(int, int) { std::cout &lt;&lt; "T(i,i)\n"; }
+};
+
+int main() {
+    T t1();
+    T t2(1);
+    T t3(1, 1);
+}
+</code></pre>
+<pre><code class="language-text">T(i)
+T(i,i)
+</code></pre>
+<p><code>T t1();</code> объявляет <strong>функцию</strong> без параметров с результатом типа <code>T</code>. Мы её даже не вызвали. Clang предупреждает об этом через <code>-Wvexing-parse</code>. Для создания первого объекта здесь подойдёт <code>T t1;</code> или <code>T t1{};</code>.</p>
+<h3 id="что-случилось-до-первой-строчки-тела"><a class="header" href="#что-случилось-до-первой-строчки-тела">Что случилось до первой строчки тела?</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;vector&gt;
+
+struct D {
+    int n = 42;
+};
+
+class T {
+public:
+    T(int i, int j) : i_(i), j_(j) {
+        assert(i_ == i &amp;&amp; j_ == j);
+        assert(k_ == 4 &amp;&amp; items_.empty() &amp;&amp; d_.n == 42);
+    }
+
+private:
+    int i_;
+    int j_ = 3;
+    int k_ = 4;
+    std::vector&lt;int&gt; items_;
+    D d_;
+};
+
+int main() {
+    T t(1, 2);
+}
+</code></pre>
+<p>Компилятор идёт по объявлениям полей сверху вниз.</p>
+<ol>
+<li>Для <code>i_</code> и <code>j_</code> есть явные инициализаторы после двоеточия. Получаем 1 и 2. У <code>j_</code> значение 3 из объявления вообще не используется.</li>
+<li>У <code>k_</code> в списке ничего нет. Сработает инициализатор из объявления, получим 4.</li>
+<li>Для <code>items_</code> и <code>d_</code> нет ни того, ни другого. Вызовутся конструкторы по умолчанию. Вектор пуст, у <code>d_</code> поле <code>n</code> равно 42.</li>
+</ol>
+<p>Только теперь дошли до первой проверки. Если бы мы забыли <code>i_(i)</code>, обычный <code>int i_</code> остался бы без начального значения. Наличие конструктора у <code>T</code> само по себе не обнуляет все поля.</p>
+<p>На <strong>1:14:35</strong> был вопрос про два одинаковых имени. Почему <code>n(n)</code> работает, а <code>n = n</code> нет?</p>
+<pre><code class="language-cpp">struct Number {
+    Number(int n) : n(n) {}
+    const int n;
+};
+</code></pre>
+<p>Слева перед скобками указываем, <strong>что инициализируем</strong>. Внутри скобок пишем выражение, там нашёлся параметр. Присвоить <code>this-&gt;n = n</code> в теле уже поздно, поле константное. Ссылочное поле тоже нужно сразу к чему-нибудь привязать.</p>
+<h3 id="переставим-инициализаторы-местами"><a class="header" href="#переставим-инициализаторы-местами">Переставим инициализаторы местами</a></h3>
+<p>Пример с <strong>1:19:44</strong>. Хочется сначала вычислить <code>j</code>, а затем взять из него значение для <code>i</code>.</p>
+<pre><code class="language-cpp">struct Broken {
+    Broken(int val) : j(2 * val), i(j) {}
+    int i;
+    int j;
+};
+</code></pre>
+<p>Какое значение у <code>i</code> в <code>Broken t(3)</code>? До <code>j(2 * val)</code> ещё не дошли. По <a href="https://eel.is/c++draft/class.base.init">правилам инициализации</a> первым объявлен <code>i</code>, значит, первым попытаемся выполнить <code>i(j)</code>. В C++20 чтение этого неинициализированного <code>int</code> приводит к UB. Для поиска такой ошибки помогут предупреждения <code>-Wreorder</code> и <code>-Wuninitialized</code>.</p>
+<pre><code class="language-cpp">struct Fixed {
+    Fixed(int val) : i(2 * val), j(i) {}
+    int i;
+    int j;
+};
+</code></pre>
+<p>Теперь <code>i</code> получает шестёрку, затем <code>j</code> читает готовую шестёрку. В списке и в объявлениях один порядок.</p>
+<h3 id="конструктор-по-умолчанию-и--default"><a class="header" href="#конструктор-по-умолчанию-и--default">Конструктор по умолчанию и = default</a></h3>
+<p>На <strong>1:23:03</strong> встречаются сразу два значения слова «дефолтный». <a href="https://eel.is/c++draft/class.default.ctor">Конструктор по умолчанию</a> можно вызвать без аргументов. У него вполне могут быть параметры.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+
+struct A {
+    A(int n = 10) : n(n) {}
+    int n;
+};
+
+struct B {
+    B(int) {}
+};
+
+struct C {
+    C() = default;
+    C(int n) : n(n) {}
+    int n = 7;
+};
+
+struct D {
+    D() = delete;
+    D(int) {}
+};
+
+int main() {
+    A a;
+    C c;
+    assert(a.n == 10 &amp;&amp; c.n == 7);
+    static_assert(!std::is_default_constructible_v&lt;B&gt;);
+    static_assert(!std::is_default_constructible_v&lt;D&gt;);
+    // B b;
+    // D d;
+}
+</code></pre>
+<p>У <code>B</code> уже объявлен конструктор, поэтому компилятор не объявит ещё и <code>B()</code> сам. У <code>C</code> явно попросили сгенерировать обычную реализацию через <code>= default</code>. Если какое-то поле невозможно инициализировать, даже такой конструктор может оказаться удалённым.</p>
+<p>Чем <code>D() = delete</code> отличается от отсутствующего <code>B()</code> (<strong>1:34:19</strong>)? Удалённая функция объявлена и участвует в выборе перегрузки. Когда выбрали её, программа некорректна. Сравните сообщения компилятора для двух закомментированных строк.</p>
+<h2 id="куда-делся-конструктор-копирования"><a class="header" href="#куда-делся-конструктор-копирования">Куда делся конструктор копирования?</a></h2>
+<p>Обычная сигнатура — <code>T(const T&amp; other)</code>. Допустим и <code>T(T&amp;)</code>, но тогда копировать из <code>const T</code> не получится. Если у <a href="https://eel.is/c++draft/class.copy.ctor">конструктора копирования</a> есть другие параметры, у всех должны быть аргументы по умолчанию.</p>
+<pre><code class="language-cpp">T a;
+T b = a;  // создаём b, конструктор копирования
+T c(a);   // создаём c, тоже конструктор копирования
+b = c;    // b уже существует, оператор присваивания
+</code></pre>
+<p>На <strong>1:26:22</strong> ставим эксперимент с возвратом по значению. Добавим печать в конструктор копирования и посмотрим, сколько раз она сработает.</p>
+<pre><code class="language-cpp">// copy.cpp
+#include &lt;iostream&gt;
+
+struct H {
+    H()         { std::cout &lt;&lt; "new "; }
+    H(const H&amp;) { std::cout &lt;&lt; "copy "; }
+};
+
+H named() {
+    H h;
+    return h;
+}
+
+H direct() {
+    return H{};
+}
+
+int main() {
+    H a;
+    H b = a;
+    std::cout &lt;&lt; '\n';
+    H c = named();
+    std::cout &lt;&lt; '\n';
+    H d = direct();
+    std::cout &lt;&lt; '\n';
+    (void)b;
+    (void)c;
+    (void)d;
+}
+</code></pre>
+<pre><code class="language-sh">clang++ -std=c++20 copy.cpp -o normal
+./normal
+clang++ -std=c++20 -fno-elide-constructors copy.cpp -o without-nrvo
+./without-nrvo
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Строка вывода</th><th>Clang с обычными настройками</th><th>С <code>-fno-elide-constructors</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>H a; H b = a;</code></td><td><code>new copy</code></td><td><code>new copy</code></td></tr>
+<tr><td><code>H c = named();</code></td><td><code>new</code></td><td><code>new copy</code></td></tr>
+<tr><td><code>H d = direct();</code></td><td><code>new</code></td><td><code>new</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>В <code>named</code> есть локальный объект с именем <code>h</code>. Компилятор может сразу построить его там, где вызывающему коду нужен результат. Это <strong>NRVO</strong> (<em>named return value optimization</em>). <a href="https://eel.is/c++draft/class.copy.elision">Устранение копирования</a> разрешено даже тогда, когда изменится наблюдаемый эффект. У нас пропала печать <code>copy</code>. Для этого примера NRVO необязательно, поэтому при отключении оптимизации видим копирование.</p>
+<p>В <code>direct</code> с C++17 результат <code>H{}</code> того же типа строится прямо в месте назначения. Здесь нет промежуточного объекта, из которого пришлось бы копировать в <code>d</code>. Флаг эту строчку не меняет.</p>
+<p>Проверка из обсуждения на <strong>1:32:16</strong>. А если вообще запретить копирование?</p>
+<pre><code class="language-cpp">struct H {
+    H() = default;
+    H(const H&amp;) = delete;
+};
+
+H direct() { return H{}; }
+
+int main() {
+    H result = direct();
+    (void)result;
+}
+</code></pre>
+<p>Работает. А вот <code>H named() { H h; return h; }</code> для такого <code>H</code> уже не скомпилируется. На необязательную оптимизацию нельзя рассчитывать при проверке корректности программы. Дальше на <a href="#писать-ли-move-в-return">лекции 9</a> посмотрим, как на этот выбор влияет перемещение.</p>
+<h2 id="кто-уничтожит-поля"><a class="header" href="#кто-уничтожит-поля">Кто уничтожит поля?</a></h2>
+<p>На <strong>1:35:50</strong> переходим к деструктору. Заодно проверим вопрос с <strong>1:21:09</strong>. Что будет, если из трёх полей успешно создали только первое, а при создании второго вылетело исключение?</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct Field {
+    char name;
+    Field(char name, bool fail = false) : name(name) {
+        std::cout &lt;&lt; '+' &lt;&lt; name &lt;&lt; ' ';
+        if (fail)
+            throw name;
+    }
+    ~Field() { std::cout &lt;&lt; '-' &lt;&lt; name &lt;&lt; ' '; }
+};
+
+struct Object {
+    Field a{'A'};
+    Field b;
+    Field c{'C'};
+
+    Object(bool fail) : b('B', fail) { std::cout &lt;&lt; "body "; }
+    ~Object() { std::cout &lt;&lt; "~Object "; }
+};
+
+int main() {
+    { Object ok(false); }
+    std::cout &lt;&lt; '\n';
+    try {
+        Object broken(true);
+    } catch (char name) {
+        std::cout &lt;&lt; "caught " &lt;&lt; name &lt;&lt; '\n';
+    }
+}
+</code></pre>
+<pre><code class="language-text">+A +B +C body ~Object -C -B -A
++A +B -A caught B
+</code></pre>
+<p>В первой строке выполнилось тело <code>~Object</code>, затем <a href="https://eel.is/c++draft/class.dtor">разрушились поля</a> в обратном порядке. Во второй строке <code>+B</code> говорит только о входе в конструктор. Он не завершился. До <code>c</code> и тела <code>Object</code> не дошли. <code>~Object</code> тоже не вызвали. При <a href="https://eel.is/c++draft/except.ctor">раскрутке стека</a> уничтожили единственное полностью построенное поле <code>a</code>.</p>
+<p>Если в этот момент из деструктора <code>a</code> наружу выйдет ещё одно исключение, будет вызван <a href="https://eel.is/c++draft/except.terminate"><code>std::terminate</code></a>. Поэтому освобождение ресурсов в деструкторе должно обходиться без выходящих из него исключений.</p>
+<h3 id="выделили-память-в-первом-поле-а-второе-бросило-исключение"><a class="header" href="#выделили-память-в-первом-поле-а-второе-бросило-исключение">Выделили память в первом поле, а второе бросило исключение</a></h3>
+<pre><code class="language-cpp">struct Buffer {
+    int* data = new int[10]{};
+    Field b{'B', true};
+
+    ~Buffer() { delete[] data; }
+};
+</code></pre>
+<p>К моменту ошибки в <code>b</code> память уже выделена. Сам <code>~Buffer</code> не запустится. Уничтожение поля-указателя не вызывает <code>delete[]</code> для массива. Получилась утечка. Как сделать так, чтобы за память всё время отвечал уже построенный объект?</p>
+<pre><code class="language-cpp">#include &lt;memory&gt;
+
+struct Buffer {
+    std::unique_ptr&lt;int[]&gt; data = std::make_unique&lt;int[]&gt;(10);
+    Field b{'B', true};
+};
+</code></pre>
+<p>Теперь при исключении уничтожится <code>data</code>, и <a href="#unique_ptr"><code>unique_ptr</code></a> освободит массив. Это <strong>RAII</strong> (<em>Resource Acquisition Is Initialization</em>). Захват ресурса привязываем к инициализации владельца, освобождение — к его разрушению.</p>
+<h3 id="правило-трёх"><a class="header" href="#правило-трёх">Правило трёх</a></h3>
+<p>Последний вопрос на <strong>1:39:14</strong>. Уберём поле, которое бросало исключение. Достаточно ли теперь одного деструктора?</p>
+<pre><code class="language-cpp">struct Buffer {
+    int* data = new int[10]{};
+    ~Buffer() { delete[] data; }
+};
+
+// Buffer a;
+// Buffer b = a;   // два владельца одного адреса
+</code></pre>
+<pre><code class="language-text">a.data ───┐
+          ├──▶ [ десять int ]
+b.data ───┘
+</code></pre>
+<p>Сгенерированный конструктор скопирует адрес. Сначала <code>~Buffer</code> у <code>b</code> освободит массив, затем <code>~Buffer</code> у <code>a</code> попытается сделать это ещё раз. При <code>b = a</code> для двух независимо созданных буферов вдобавок потеряем прежний массив <code>b</code>.</p>
+<p>Если понадобилось вручную писать одну из трёх операций, проверьте все три.</p>
+<ol>
+<li><strong>Деструктор</strong> освобождает ресурс.</li>
+<li><strong>Конструктор копирования</strong> решает, как создать ещё одного владельца.</li>
+<li><strong>Копирующее присваивание</strong> учитывает и старый ресурс получателя.</li>
+</ol>
+<p>Можно запретить копирование, реализовать глубокую копию или передать владение готовому типу. Например, у <code>struct Buffer { std::vector&lt;int&gt; data; };</code> за копирование и освобождение отвечает вектор. Это <strong>правило нуля</strong>. Если отдельно реализуем ещё и перемещение, получаем <a href="#правила-трёх-пяти-и-нуля">правило пяти</a>.</p>
+<p>После перерыва на <a href="#post-и-postslist">семинаре 5</a> эта же проблема возникает у текста поста и у списка постов. Как присвоить новую строку и не потерять старую при ошибке, разбираем в <a href="#copy-and-swap">copy-and-swap</a>. Оставшиеся слайды 42–75 про <code>explicit</code>, <code>friend</code> и операторы идут в <a href="#как-запретить-лишнее-преобразование">начале лекции 6</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="семинар-5-классы-копирование-и-строки"><a class="header" href="#семинар-5-классы-копирование-и-строки">Семинар 5. Классы, копирование и строки</a></h1>
-<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-05/main.html">Слайды лекции 5</a> · <a href="https://github.com/cpp-practice/moderncpp-course-2627-public">Репозиторий курса</a> · 13.10.2026</p>
+<p><a href="#лекция-5-classes">Лекция 5</a> · <a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-05/main.html">Слайды лекции 5</a> · <a href="https://github.com/cpp-practice/moderncpp-course-2627-public">Репозиторий курса</a> · 13.10.2026</p>
 <p><a href="#post-и-postslist">Post и PostsList</a> · <a href="#что-копирует-компилятор">Копирование</a> · <a href="#copy-and-swap">Copy-and-swap</a> · <a href="#правила-трёх-пяти-и-нуля">Правила трёх, пяти и нуля</a> · <a href="#когда-вызовется-деструктор">Время жизни</a> · <a href="#1-stringview">StringView</a> · <a href="#2-lazystring">LazyString</a></p>
 <h2 id="post-и-postslist"><a class="header" href="#post-и-postslist">Post и PostsList</a></h2>
 <p>Допустим, у нас есть лента постов. Вспомним, как мы работали со <a href="#3-revert-и-cleanup">связным списком</a>. В <code>src/task_0/network_old_api.hpp</code> семинара есть примерно такие функции.</p>
@@ -5809,8 +6516,700 @@ int main() {
 <p>У каждого <code>LeakDetector</code> свой указатель на следующий заголовок. При очередном <code>GetNextLeakedAddress()</code> пропускаем свободные участки и перед возвратом результата сдвигаем указатель. Дойдя до конца, каждый раз возвращаем <code>nullptr</code>. Между вызовами одного детектора новых выделений по условию нет.</p>
 <p>В <code>test_alloc_dealloc.cpp</code> один блок живёт долго, а соседний выделяется и освобождается 100 000 раз. Если каждый раз только сдвигать конец пула, место быстро закончится. В <code>test_extensive_allocation.cpp</code>, наоборот, держат сразу много массивов всё большего размера. Когда очередной запрос уже не помещается, важно сохранить сведения обо <strong>всех предыдущих</strong> успешных выделениях. После <code>delete[]</code> для каждого из них новый детектор должен сразу вернуть <code>nullptr</code>.</p>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="лекция-8-virtual-inheritance-rtti-templates"><a class="header" href="#лекция-8-virtual-inheritance-rtti-templates">Лекция 8. Virtual Inheritance. RTTI. Templates.</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-07/main.html">Слайды про наследование, 40–63</a> · <a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-08/main.html">Слайды про шаблоны</a> · <a href="#семинар-7-приведения-типов-управление-памятью-и-variant">Семинар 7</a> · <a href="#семинар-8-stl-итераторы-и-шаблонные-алгоритмы">Семинар 8</a> · 17.11.2026</p>
+<p><a href="#как-оставить-один-a">Ромб</a> · <a href="#где-теперь-лежит-a">Адрес базы</a> · <a href="#кто-строит-общую-базу">Конструкторы</a> · <a href="#rtti-и-dynamic_cast">RTTI</a> · <a href="#вызовется-ли-функция-внутри-typeid">typeid</a> · <a href="#зачем-нужны-шаблоны">Шаблоны</a> · <a href="#почему-ошибка-в-bar-не-помешала-сборке">Инстанцирование</a> · <a href="#специализация">Специализация</a> · <a href="#какая-перегрузка-победит">Перегрузка</a> · <a href="#как-положить-a-и-b-в-один-вектор">Type erasure</a></p>
+<h2 id="как-оставить-один-a"><a class="header" href="#как-оставить-один-a">Как оставить один A?</a></h2>
+<p>На <strong>11:44</strong> вспоминаем, где остановились в <a href="#повторяющийся-предок">лекции 7</a>. Два класса унаследовали <code>A</code>. Если собрать их вместе, получим два независимых набора полей <code>A</code>. Допустим, <code>A</code> хранит номер устройства, <code>B</code> умеет читать с него, <code>C</code> умеет писать. Устройство одно. Почему у него два номера?</p>
+<pre><code class="language-text">обычное наследование          виртуальное наследование
+
+    A      A                           A
+    │      │                          / \
+    B      C                         B   C
+     \    /                           \ /
+       D                               D
+</code></pre>
+<p>Слева и справа рисуем именно подобъекты одного <code>D</code>. Чтобы получить правую картинку, нужно изменить объявления <code>B</code> и <code>C</code>.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+
+struct A { int id = 0; };
+struct B : virtual A {};
+struct C : virtual A {};
+struct D : B, C {};
+
+int main() {
+    D obj;
+    B* b = &amp;obj;
+    C* c = &amp;obj;
+    A* from_b = b;
+    A* from_c = c;
+    A* direct = &amp;obj;
+    assert(from_b == from_c &amp;&amp; from_c == direct);
+
+    b-&gt;id = 42;
+    assert(c-&gt;id == 42 &amp;&amp; obj.id == 42);
+
+    static_assert(!std::is_polymorphic_v&lt;D&gt;);
+}
+</code></pre>
+<p>Переход <code>D* → A*</code> снова однозначный. У <code>B</code> и <code>C</code> одна общая <strong>виртуальная база</strong> <code>A</code>. Если теперь создать второй объект <code>D other;</code>, у него будет свой <code>A</code>. Поле <code>id</code> по-прежнему принадлежит конкретному объекту.</p>
+<p>Последняя строчка кажется странной. Мы два раза написали <code>virtual</code>, а тип оказался неполиморфным. В обоих случаях слово стоит в списке баз. Для <a href="https://eel.is/c++draft/class.virtual">полиморфного класса</a> нужна хотя бы одна виртуальная функция, своя или унаследованная.</p>
+<h3 id="что-будет-если-убрать-один-virtual"><a class="header" href="#что-будет-если-убрать-один-virtual">Что будет, если убрать один virtual?</a></h3>
+<p>Вопрос на <strong>14:38</strong>. Попробуем оставить виртуальным только левый путь.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct A { int id = 0; };
+struct B : virtual A {};
+struct C : A {};
+struct D : B, C {};
+
+int main() {
+    D obj;
+    A* left = static_cast&lt;B*&gt;(&amp;obj);
+    A* right = static_cast&lt;C*&gt;(&amp;obj);
+    assert(left != right);
+    left-&gt;id = 7;
+    right-&gt;id = 8;
+    assert(obj.B::id == 7 &amp;&amp; obj.C::id == 8);
+    // A* both = &amp;obj;
+}
+</code></pre>
+<p>Такое объявление <code>D</code> разрешено. В нём живут один виртуальный <code>A</code> и один обычный <code>A</code> внутри <code>C</code>. По <a href="https://eel.is/c++draft/class.mi">правилу множественного наследования</a> все виртуальные пути к одной базе разделяют один подобъект. Каждый невиртуальный путь в нашем примере добавляет собственный. Ошибка появляется, когда просим выбрать <code>A</code> без уточнения пути.</p>
+<h2 id="где-теперь-лежит-a"><a class="header" href="#где-теперь-лежит-a">Где теперь лежит A?</a></h2>
+<p>На <strong>17:08</strong> сравнивают отдельный <code>B</code> и <code>B</code> внутри <code>D</code>. На <strong>24:23</strong> предлагают пойти ещё на шаг дальше и унаследоваться от <code>D</code>. Зачем? У функции <code>up</code> будет один и тот же параметр <code>B*</code> во всех трёх случаях. Посмотрим, какое число ей придётся прибавить, чтобы добраться до <code>A</code>.</p>
+<pre><code class="language-cpp">// diamond.cpp
+struct A { int a = 0; };
+struct B : virtual A { int b = 1; };
+struct C : virtual A { int c = 2; };
+struct D : B, C { int d = 3; };
+struct E : D { int e[4]{}; };
+
+A* up(B* p) { return p; }
+
+B b;
+D d;
+E e;
+</code></pre>
+<p>Попросим Clang показать раскладку и вывести ассемблер. Для сравнения с <a href="#какой-this-получит-b">предыдущим опытом</a> берём ту же платформу x86-64 Linux. Числа ниже относятся к этой сборке.</p>
+<pre><code class="language-sh">clang++ -std=c++20 -target x86_64-unknown-linux-gnu -O2 -S -masm=intel \
+    -Xclang -fdump-record-layouts -Xclang -fdump-vtable-layouts diamond.cpp
+</code></pre>
+<pre><code class="language-text">B
+ +0  vptr B
+ +8  b
++12  A::a          ◀── up(&amp;b)
+
+D
+ +0  vptr B
+ +8  b
++16  vptr C
++24  c
++28  d
++32  A::a          ◀── up(&amp;d)
+
+E
+ +0  vptr B
+ +8  b
++16  vptr C
++24  c
++28  d
++32  e[0] ... e[3]
++48  A::a          ◀── up(&amp;e)
+</code></pre>
+<p>Начало <code>B</code> в этих трёх раскладках совпадает с началом полного объекта. Смещение до <code>A</code> получилось <strong>12, 32 или 48 байт</strong>. И даже внутри одного <code>D</code> для двух путей нужны разные поправки. От начала <code>B</code> до <code>A</code> надо пройти 32 байта, а от начала <code>C</code> всего 16.</p>
+<h3 id="откуда-up-возьмёт-нужное-число"><a class="header" href="#откуда-up-возьмёт-нужное-число">Откуда up возьмёт нужное число?</a></h3>
+<p>В этой реализации у <code>B</code> и <code>C</code> есть <code>vptr</code>, хотя виртуальных методов мы пока не объявляли. В <a href="https://itanium-cxx-abi.github.io/cxx-abi/abi.html#vtable">таблице по Itanium C++ ABI</a> хранятся в том числе смещения до виртуальных баз. Вот фрагмент дампа для <code>D</code>.</p>
+<pre><code class="language-text">Vtable for 'D' (6 entries).
+   0 | vbase_offset (32)
+   1 | offset_to_top (0)
+   2 | D RTTI
+       -- (B, 0) vtable address --
+       -- (D, 0) vtable address --
+   3 | vbase_offset (16)
+   4 | offset_to_top (-16)
+   5 | D RTTI
+       -- (C, 16) vtable address --
+</code></pre>
+<p>Если идём из <code>C</code>, у нас рядом два числа с разными знаками. <code>offset_to_top = −16</code> возвращает от <code>C</code> к началу <code>D</code>. <code>vbase_offset = 16</code> ведёт от <code>C</code> вперёд к общему <code>A</code>. Для преобразования к <code>A*</code> нужна вторая величина.</p>
+<p>Откроем <code>diamond.s</code>. Для ненулевого аргумента в <code>up</code> компилятор сгенерировал такие инструкции.</p>
+<pre><code class="language-asm">mov  rax, rdi
+mov  rcx, qword ptr [rdi]
+add  rax, qword ptr [rcx - 24]
+ret
+</code></pre>
+<p>Откуда взялось ещё и 24? Это расстояние <strong>в таблице</strong> от точки, куда смотрит <code>vptr</code>, до записи <code>vbase_offset</code>. Три записи по восемь байт. Позиция этой записи известна при компиляции. Её содержимое читаем во время выполнения.</p>
+<pre><code class="language-text">B* p  ──▶  взять vptr  ──▶  прочитать число по адресу vptr − 24
+                                  │
+                                  ▼
+A*    ◀──  сдвинуть адрес p на это число байт
+</code></pre>
+<p>Для <code>nullptr</code> есть отдельная ветка до первого обращения к памяти. Если компилятор видит конкретный полный объект, например в <code>A* p = &amp;d;</code>, он может сразу использовать известное смещение.</p>
+<h3 id="почему-нельзя-вернуться-через-static_cast"><a class="header" href="#почему-нельзя-вернуться-через-static_cast">Почему нельзя вернуться через static_cast?</a></h3>
+<p>На <strong>20:36</strong> хотим пройти от общей базы обратно к <code>D</code>. Для классов из <code>diamond.cpp</code> проверим четыре варианта.</p>
+<pre><code class="language-cpp">D obj;
+A* a = &amp;obj;                     // OK
+B* b_part = &amp;obj;                // OK
+D* back = static_cast&lt;D*&gt;(b_part);
+// D* x = static_cast&lt;D*&gt;(a);
+// D* y = dynamic_cast&lt;D*&gt;(a);
+</code></pre>
+<p>Причины двух ошибок разные.</p>
+<ul>
+<li><a href="https://eel.is/c++draft/expr.static.cast"><code>static_cast</code> вниз через виртуальную базу запрещён</a>. Даже если в строке выше мы сами записали в <code>a</code> адрес части <code>obj</code>. В раскладках <code>D</code> и <code>E</code> от <code>A</code> до начала <code>D</code> разные расстояния. А вот <code>B</code> — обычная прямая база <code>D</code>, и для полученного из <code>obj</code> указателя <code>b_part</code> обратный переход корректен.</li>
+<li>Для проверяемого <code>dynamic_cast</code> вниз исходный тип <code>A</code> должен быть полиморфным. Сейчас в <code>A</code> только число. Появление таблиц у <code>B</code> и <code>C</code> этому не помогает.</li>
+</ul>
+<p>На <strong>29:02</strong> в <code>A</code> добавили <code>virtual ~A() = default;</code>. Теперь <code>dynamic_cast&lt;D*&gt;(a)</code> работает. Запрет на <code>static_cast&lt;D*&gt;(a)</code> остался. После добавления виртуальной функции меняется и раскладка, поэтому числа из предыдущего дампа дальше не используем.</p>
+<h2 id="кто-строит-общую-базу"><a class="header" href="#кто-строит-общую-базу">Кто строит общую базу?</a></h2>
+<p>На <strong>32:05</strong> разбирают порядок конструкторов. Если <code>B</code> хочет создать <code>A(1)</code>, а <code>C</code> хочет <code>A(2)</code>, кто из них победит? Добавим перед ними ещё одну обычную базу <code>E</code>, как на слайде 52. Здесь начинается новый пример.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct A {
+    A(int n) { std::cout &lt;&lt; "A(" &lt;&lt; n &lt;&lt; ") "; }
+    ~A() { std::cout &lt;&lt; "~A "; }
+};
+
+struct E {
+    E() { std::cout &lt;&lt; "E "; }
+    ~E() { std::cout &lt;&lt; "~E "; }
+};
+
+struct B : virtual A {
+    B() : A(1) { std::cout &lt;&lt; "B "; }
+    ~B() { std::cout &lt;&lt; "~B "; }
+};
+
+struct C : virtual A {
+    C() : A(2) { std::cout &lt;&lt; "C "; }
+    ~C() { std::cout &lt;&lt; "~C "; }
+};
+
+struct D : E, B, C {
+    D() : A(3) { std::cout &lt;&lt; "D "; }
+    ~D() { std::cout &lt;&lt; "~D "; }
+};
+
+int main() {
+    { B b; }
+    std::cout &lt;&lt; '\n';
+    { D d; }
+    std::cout &lt;&lt; '\n';
+}
+</code></pre>
+<pre><code class="language-text">A(1) B ~B ~A
+A(3) E B C D ~D ~C ~B ~E ~A
+</code></pre>
+<p>За виртуальную базу отвечает конструктор <strong>наиболее производного класса</strong>. Для самостоятельного <code>b</code> это <code>B</code>. Для <code>d</code> это <code>D</code>. Во второй строке инициализаторы <code>A(1)</code> и <code>A(2)</code> в конструкторах промежуточных классов игнорируются. Уберём <code>A(3)</code> из <code>D</code>, и понадобится <code>A()</code>, которого у нас нет.</p>
+<p><a href="https://eel.is/c++draft/class.base.init">Порядок построения</a> можно восстановить по объявлениям.</p>
+<ol>
+<li>Виртуальные базы в порядке обхода графа в глубину слева направо. Каждая строится один раз.</li>
+<li>Прямые невиртуальные базы в порядке перечисления. Для <code>D</code> это <code>E</code>, <code>B</code>, <code>C</code>.</li>
+<li>Поля в порядке объявления, затем тело конструктора.</li>
+</ol>
+<p>Разрушение идёт в обратном порядке. Хотя <code>E</code> написан раньше <code>B</code> и <code>C</code>, первым строится общий <code>A</code>. И даже если в памяти он расположен в конце, разрушится последним.</p>
+<h2 id="rtti-и-dynamic_cast"><a class="header" href="#rtti-и-dynamic_cast">RTTI и dynamic_cast</a></h2>
+<p>На <strong>33:05</strong> вводят RTTI (<em>run-time type information</em>). В функции нам дали ссылку на базу. Иногда от неё нужно просто вызвать метод. Иногда хочется узнать, объект какого типа на самом деле построен, или найти в нём другую базовую часть.</p>
+<p>Добавим в общий <code>A</code> виртуальную функцию, как в <a href="https://godbolt.org/z/rqq3vv7ob">примере со слайдов</a>. Через один и тот же <code>A*</code> попробуем все три действия.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+#include &lt;typeinfo&gt;
+
+struct A {
+    virtual int f() const { return 1; }
+    virtual ~A() = default;
+};
+struct B : virtual A {};
+struct C : virtual A {};
+struct D : B, C {
+    int f() const override { return 4; }
+};
+
+int main() {
+    static_assert(std::is_polymorphic_v&lt;A&gt;);
+    static_assert(std::is_polymorphic_v&lt;B&gt;);
+
+    D obj;
+    A* a = &amp;obj;
+    assert(a-&gt;f() == 4);
+    assert(typeid(*a) == typeid(D));
+    assert(dynamic_cast&lt;D*&gt;(a) == &amp;obj);
+
+    B* left = &amp;obj;
+    C* right = dynamic_cast&lt;C*&gt;(left);
+    assert(right == static_cast&lt;C*&gt;(&amp;obj));
+    assert(dynamic_cast&lt;void*&gt;(right) == static_cast&lt;void*&gt;(&amp;obj));
+
+    B separate;
+    a = &amp;separate;
+    assert(dynamic_cast&lt;D*&gt;(a) == nullptr);
+    try {
+        (void)dynamic_cast&lt;D&amp;&gt;(*a);
+        assert(false);
+    } catch (const std::bad_cast&amp;) {}
+}
+</code></pre>
+<ol>
+<li><code>a-&gt;f()</code> вызывает <code>D::f</code>. Если задача сводится к вызову подходящего метода, нам вообще не понадобилось спрашивать тип.</li>
+<li><code>typeid(*a)</code> сообщает, что перед нами <code>D</code>.</li>
+<li><code>dynamic_cast&lt;D*&gt;(a)</code> находит охватывающий объект. <code>dynamic_cast&lt;C*&gt;(left)</code> находит соседнюю базу в том же <code>D</code>.</li>
+<li><code>dynamic_cast&lt;void*&gt;(right)</code> возвращает адрес начала наиболее производного объекта. Для сравнения, <code>static_cast&lt;void*&gt;(right)</code> сохранил бы адрес самого подобъекта <code>C</code>.</li>
+<li>В отдельном <code>B</code> найти <code>D</code> нельзя. Для указателя неудача даёт <code>nullptr</code>, для ссылки — исключение <code>std::bad_cast</code>.</li>
+</ol>
+<p>На <strong>37:18</strong> спрашивают о цене такого поиска. Она зависит от иерархии, реализации RTTI и того, что уже известно компилятору. Например, переход к доступной однозначной базе можно выполнить без поиска по динамическому типу. При сборке с <code>-fno-rtti</code> в Clang рассчитывать на <code>typeid</code> и проверяемые переходы вниз или вбок нельзя.</p>
+<h3 id="если-в-объекте-всё-таки-два-a"><a class="header" href="#если-в-объекте-всё-таки-два-a">Если в объекте всё-таки два A</a></h3>
+<p>Вернёмся на минуту к обычному наследованию. В <a href="https://godbolt.org/z/f17rasYn1">задаче из Compiler Explorer</a> в середину добавили ещё одну независимую базу. Удастся ли из неё достать <code>A</code>? А из одного конкретного <code>A</code> найти весь объект?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct A { virtual ~A() = default; };
+struct Left : A {};
+struct Middle { virtual ~Middle() = default; };
+struct Right : A {};
+struct X : Left, Middle, Right {};
+
+int main() {
+    X x;
+    Middle* m = &amp;x;
+    assert(dynamic_cast&lt;A*&gt;(m) == nullptr);
+
+    Left* l = &amp;x;
+    A* a = l;
+    assert(dynamic_cast&lt;X*&gt;(a) == &amp;x);
+    assert(dynamic_cast&lt;Right*&gt;(a) == static_cast&lt;Right*&gt;(&amp;x));
+}
+</code></pre>
+<pre><code class="language-text">     A             A
+     │             │
+   Left  Middle  Right
+      \     │     /
+            X
+</code></pre>
+<p>Из <code>Middle</code> видны два кандидата <code>A</code>. Выбирать одного произвольно язык не разрешает. В обратной задаче у нас уже есть <strong>конкретный</strong> левый <code>A</code>. Он входит в единственный подходящий <code>X</code>. При проверке <a href="https://eel.is/c++draft/expr.dynamic.cast"><code>dynamic_cast</code></a> имеют значение и однозначность результата, и публичность путей наследования. Например, если закрыть наследование <code>X</code> от <code>Right</code>, переход из <code>Middle*</code> в <code>Right*</code> через <code>dynamic_cast</code> вернёт <code>nullptr</code>.</p>
+<h2 id="вызовется-ли-функция-внутри-typeid"><a class="header" href="#вызовется-ли-функция-внутри-typeid">Вызовется ли функция внутри typeid?</a></h2>
+<p>На <strong>44:34</strong> предлагают две функции. Обе что-то делают перед возвратом результата. Одна возвращает объект по значению, другая — ссылку на базу. Сколько раз увеличится счётчик?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;typeinfo&gt;
+
+struct A { virtual ~A() = default; };
+struct B : A {};
+B obj;
+int calls = 0;
+
+B by_value() { ++calls; return B{}; }
+A&amp; by_ref()  { ++calls; return obj; }
+
+int main() {
+    A* p = &amp;obj;
+    assert(typeid(p) == typeid(A*));
+    assert(typeid(*p) == typeid(B));
+
+    const std::type_info&amp; first = typeid(by_value());
+    assert(first == typeid(B) &amp;&amp; calls == 0);
+
+    const std::type_info&amp; second = typeid(by_ref());
+    assert(second == typeid(B) &amp;&amp; calls == 1);
+
+    p = nullptr;
+    try {
+        (void)typeid(*p);
+        assert(false);
+    } catch (const std::bad_typeid&amp;) {}
+}
+</code></pre>
+<p>Здесь результат двух <code>typeid</code> совпал, но счётчик увеличился один раз. <a href="https://eel.is/c++draft/expr.typeid">Операнд <code>typeid</code></a> вычисляется, если это <strong>glvalue полиморфного класса</strong>. Термин подробно разберём на <a href="#почему-на-картинке-пять-названий">лекции 9</a>. Пока достаточно посмотреть на несколько выражений.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Выражение</th><th>Вычисляется ли операнд</th><th>Что получим</th></tr>
+</thead>
+<tbody>
+<tr><td><code>typeid(p)</code></td><td>Нет, у выражения тип указателя</td><td><code>A*</code></td></tr>
+<tr><td><code>typeid(*p)</code> при <code>p = &amp;obj</code></td><td>Да, через базу обращаемся к полиморфному объекту</td><td><code>B</code></td></tr>
+<tr><td><code>typeid(by_value())</code></td><td>Нет, результат по значению имеет тип <code>B</code></td><td><code>B</code></td></tr>
+<tr><td><code>typeid(by_ref())</code></td><td>Да, ссылка может вести к разным наследникам</td><td>Здесь <code>B</code></td></tr>
+<tr><td><code>typeid(*p)</code> при <code>p == nullptr</code></td><td>Да, объект найти невозможно</td><td><code>std::bad_typeid</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Если убрать из <code>A</code> все виртуальные функции, <code>typeid(by_ref())</code> перестанет вызывать функцию и сообщит статический тип <code>A</code>.</p>
+<p>Сам результат удобно сохранить как <code>const std::type_info&amp;</code>. У <a href="https://eel.is/c++draft/type.info"><code>std::type_info</code></a> есть <code>name()</code>, <code>hash_code()</code> и <code>before()</code>. Формат имени зависит от реализации, а одинаковый хеш возможен у разных типов. Для проверки равенства сравниваем сами объекты <code>type_info</code> через <code>==</code>.</p>
+<h2 id="зачем-нужны-шаблоны"><a class="header" href="#зачем-нужны-шаблоны">Зачем нужны шаблоны?</a></h2>
+<p>На <strong>48:52</strong> открываем вторую презентацию. Надо написать минимум для <code>long</code> и <code>double</code>. Вчера потребовались две перегрузки, сегодня добавились <code>int</code> и свой класс с <code>operator&lt;</code>. Тело везде одинаковое.</p>
+<pre><code class="language-cpp">long my_min(long a, long b)       { return a &lt; b ? a : b; }
+double my_min(double a, double b) { return a &lt; b ? a : b; }
+</code></pre>
+<h3 id="попытка-с-макросом"><a class="header" href="#попытка-с-макросом">Попытка с макросом</a></h3>
+<pre><code class="language-cpp">#define MY_MIN(a, b) (a &lt; b) ? a : b
+
+int i = 1;
+std::cout &lt;&lt; MY_MIN(3 | 1, ++i);
+</code></pre>
+<p>На <strong>51:52</strong> смотрим, что увидит компилятор после препроцессора. Для этого можно вызвать <code>clang++ -E</code>. Сначала выпишем подстановку, затем расставим скобки по приоритетам операторов.</p>
+<pre><code class="language-cpp">std::cout &lt;&lt; (3 | 1 &lt; ++i) ? 3 | 1 : ++i;
+(std::cout &lt;&lt; (3 | (1 &lt; ++i))) ? (3 | 1) : ++i;
+</code></pre>
+<p>Хотели напечатать минимум из 3 и 2. Сравнение <code>&lt;</code> связалось раньше побитового <code>|</code>. В поток ушло <code>3 | true</code>, то есть 3. Сам поток стал условием <code>?:</code>. При исправном потоке значение первой ветки просто отбросили.</p>
+<p>Хорошо, окружим скобками каждый аргумент и всё выражение. Проверим снова.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+#define MY_MIN(a, b) (((a) &lt; (b)) ? (a) : (b))
+
+int main() {
+    int i = 1;
+    int result = MY_MIN(3 | 1, ++i);
+    std::cout &lt;&lt; result &lt;&lt; ' ' &lt;&lt; i &lt;&lt; '\n';
+}
+</code></pre>
+<p>Снова <code>3</code>, а заодно и <code>i == 3</code>. Теперь проблема другая.</p>
+<pre><code class="language-cpp">int result = (((3 | 1) &lt; (++i)) ? (3 | 1) : (++i));
+</code></pre>
+<p>Сначала увеличили <code>i</code> до 2 в условии. Сравнение <code>3 &lt; 2</code> ложно, попали в последнюю ветку и <strong>ещё раз</strong> увеличили <code>i</code>. Скобки исправили приоритет, но не повторную подстановку. Даже если окружить <code>#define</code> блоком <code>namespace ns { ... }</code>, имя макроса останется доступно после закрывающей скобки. Препроцессор ничего не знает про пространства имён и перегрузки.</p>
+<h3 id="одна-функция-для-каждого-t"><a class="header" href="#одна-функция-для-каждого-t">Одна функция для каждого T</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+template&lt;class T&gt;
+const T&amp; my_min(const T&amp; a, const T&amp; b) {
+    return a &lt; b ? a : b;
+}
+
+int main() {
+    int i = 1;
+    int result = my_min(3 | 1, ++i);
+    assert(result == 2 &amp;&amp; i == 2);
+    assert(my_min(4.5, 1.5) == 1.5);
+    // my_min(1, 2.5);
+    double x = my_min&lt;double&gt;(1, 2.5);
+    assert(x == 1.0);
+}
+</code></pre>
+<p>Оба аргумента вычисляются перед входом в функцию, каждый один раз. Для первого вызова вывели <code>T = int</code>, для второго <code>T = double</code>. В закомментированной строке один параметр требует <code>T = int</code>, второй <code>T = double</code>. Вывод общего <code>T</code> не удался. Если явно задать <code>my_min&lt;double&gt;</code>, тип параметров уже известен и единицу можно преобразовать в <code>double</code>.</p>
+<p>Здесь есть ещё один вопрос из <a href="#пример-2-просто-прокинули-аргумент">лекции про ссылки</a>. Не опасно ли вернуть <code>const T&amp;</code>?</p>
+<pre><code class="language-cpp">int x = my_min(1, 2);          // скопировали число вовремя
+const int&amp; r = my_min(1, 2);   // к концу строки временные объекты уничтожены
+// std::cout &lt;&lt; r;             // UB
+</code></pre>
+<p>Если оба аргумента живут достаточно долго, ссылка на один из них вполне полезна. Если нужен независимый результат, сохраним значение, как в первом случае.</p>
+<h2 id="что-подставляем-в-угловые-скобки"><a class="header" href="#что-подставляем-в-угловые-скобки">Что подставляем в угловые скобки?</a></h2>
+<p>На <strong>1:02:27</strong> в <a href="https://cppinsights.io/s/1f5a7b90">C++ Insights</a> смотрим на <code>my_min&lt;double&gt;</code>. Вместо каждого <code>T</code> появился <code>double</code>. Сам шаблон задаёт семейство функций. Конкретный представитель этого семейства — специализация. Для разных типов могут понадобиться разные реализации, и каждую придётся проверить. Отсюда и рост времени компиляции, и длинные сообщения об ошибках.</p>
+<p>На <strong>1:06:28</strong> к типу добавляются ещё два вида параметров.</p>
+<pre><code class="language-cpp">#include &lt;array&gt;
+#include &lt;cassert&gt;
+#include &lt;cstddef&gt;
+#include &lt;type_traits&gt;
+
+template&lt;class T&gt;
+struct Box { T value; };
+
+template&lt;typename T, std::size_t N, template&lt;class&gt; class Wrapper = Box&gt;
+struct Row {
+    std::array&lt;Wrapper&lt;T&gt;, N&gt; cells;
+};
+
+template&lt;class T&gt;
+using PairOf = Row&lt;T, 2&gt;;
+
+template&lt;class T&gt;
+inline constexpr std::size_t bytes = sizeof(T);
+
+int main() {
+    PairOf&lt;int&gt; row{};
+    row.cells[1].value = 42;
+    assert(row.cells[1].value == 42);
+    static_assert(std::is_same_v&lt;PairOf&lt;int&gt;, Row&lt;int, 2, Box&gt;&gt;);
+    static_assert(!std::is_same_v&lt;Row&lt;int, 2&gt;, Row&lt;int, 3&gt;&gt;);
+    static_assert(bytes&lt;int&gt; == sizeof(int));
+}
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Параметр</th><th>Что передали</th><th>Где использовали</th></tr>
+</thead>
+<tbody>
+<tr><td><code>typename T</code></td><td>Тип <code>int</code></td><td>Внутри <code>Wrapper&lt;T&gt;</code></td></tr>
+<tr><td><code>std::size_t N</code></td><td>Значение <code>2</code></td><td>Число элементов массива</td></tr>
+<tr><td><code>template&lt;class&gt; class Wrapper</code></td><td>Сам шаблон <code>Box</code></td><td>Для каждого элемента строим <code>Box&lt;int&gt;</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>В объявлении параметра-типа <code>class T</code> и <code>typename T</code> равноправны, туда можно передать и <code>int</code>. Попытка с <code>struct T</code> на <strong>1:09:47</strong> не сработала. Для последнего параметра важно различать <code>Box</code> и <code>Box&lt;int&gt;</code>. Первый можно применить к типу, второй уже обозначает конкретный тип.</p>
+<p>Для <a href="https://eel.is/c++draft/temp.param">нетиповых параметров</a> годятся, например, целые числа, перечисления, указатели и lvalue-ссылки с подходящими аргументами. В C++20 допустимы также некоторые классовые типы. Значение <code>N</code> участвует в самом типе <code>Row</code>. Строки длины 2 и 3 — разные типы, даже при одинаковом <code>T</code>.</p>
+<p>Шаблонными у нас оказались класс <code>Row</code>, псевдоним <code>PairOf</code> и даже переменная <code>bytes</code>. Ещё один способ не повторять аргументы — задать значения по умолчанию.</p>
+<pre><code class="language-cpp">template&lt;class T = void, int I = 32&gt;
+struct S {
+    using type = T;
+    static constexpr int value = I;
+};
+
+static_assert(S&lt;&gt;::value == 32);
+static_assert(S&lt;int, 5&gt;::value == 5);
+</code></pre>
+<h2 id="почему-ошибка-в-bar-не-помешала-сборке"><a class="header" href="#почему-ошибка-в-bar-не-помешала-сборке">Почему ошибка в bar не помешала сборке?</a></h2>
+<p>На <strong>1:12:34</strong> создаём специализацию класса с <code>T = int</code>. Внутри одного из его методов пытаемся инициализировать <code>int</code> строкой. На какой строчке компилятор пожалуется?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;string&gt;
+
+template&lt;class T&gt;
+struct S {
+    T value{};
+
+    T bar() const {
+        T text = "hello";
+        return text;
+    }
+
+    template&lt;class U&gt;
+    void set(const U&amp; x) { value = x; }
+};
+
+int main() {
+    S&lt;int&gt; number;
+    number.set(42);
+    assert(number.value == 42);
+    // number.bar();
+
+    S&lt;std::string&gt; word;
+    assert(word.bar() == "hello");
+}
+</code></pre>
+<p>Программа собирается. <strong>Инстанцирование</strong> — получение конкретной специализации по шаблону и его аргументам. При <a href="https://eel.is/c++draft/temp.inst">неявном инстанцировании</a> <code>S&lt;int&gt;</code> компилятору нужна структура объекта, объявления методов и определение того <code>set</code>, который мы вызываем. До тела <code>S&lt;int&gt;::bar</code> дело пока не дошло.</p>
+<p>Раскомментируем вызов. Теперь понадобилось определение <code>S&lt;int&gt;::bar</code>, а в нём получилось <code>int text = "hello";</code>. Для <code>S&lt;std::string&gt;::bar</code> ровно эта строка проходит проверку. Синтаксические ошибки или, например, обращение к необъявленному имени, которое от <code>T</code> не зависит, компилятор может обнаружить ещё при разборе шаблона.</p>
+<h3 id="а-если-проверить-класс-заранее"><a class="header" href="#а-если-проверить-класс-заранее">А если проверить класс заранее?</a></h3>
+<p>После определения шаблона, снаружи <code>main</code>, можно <a href="https://eel.is/c++draft/temp.explicit">явно инстанцировать</a> нужные варианты. Строчки ниже рассматриваем по отдельности.</p>
+<pre><code class="language-cpp">template struct S&lt;std::string&gt;;
+template struct S&lt;int&gt;;                 // ошибка в bar, даже без вызова
+template void S&lt;int&gt;::set&lt;int&gt;(const int&amp;);
+</code></pre>
+<p>Вторая строчка затронет и уже определённый обычный метод <code>bar</code>. У шаблонного <code>set</code> есть ещё один параметр, <code>U</code>. Никто не будет перебирать все возможные <code>U</code> при инстанцировании класса. Для отдельной проверки <code>set&lt;int&gt;</code> его указали явно.</p>
+<p>Именно поэтому тест «создали вектор нужного типа» ещё ничего не говорит о том, скомпилируется ли его <code>push_back</code> для конкретного аргумента.</p>
+<h3 id="можно-спрятать-реализацию-в-cpp"><a class="header" href="#можно-спрятать-реализацию-в-cpp">Можно спрятать реализацию в cpp?</a></h3>
+<p>На <strong>1:21:36</strong> обсуждают, почему шаблоны обычно целиком лежат в заголовке. Если пользователь передаст собственный тип, компилятору для инстанцирования понадобится определение. А что, если список поддерживаемых типов заранее известен?</p>
+<pre><code class="language-cpp">// twice.hpp
+#pragma once
+template&lt;class T&gt;
+T twice(T x);
+</code></pre>
+<pre><code class="language-cpp">// twice.cpp
+#include "twice.hpp"
+
+template&lt;class T&gt;
+T twice(T x) { return x + x; }
+
+template int twice&lt;int&gt;(int);
+template double twice&lt;double&gt;(double);
+</code></pre>
+<pre><code class="language-cpp">// use.cpp
+#include "twice.hpp"
+#include &lt;cassert&gt;
+
+int main() {
+    assert(twice(21) == 42);
+    assert(twice(1.25) == 2.5);
+    // long y = twice(21L);
+}
+</code></pre>
+<pre><code class="language-sh">clang++ -std=c++20 twice.cpp use.cpp -o test-twice
+./test-twice
+</code></pre>
+<p>Для <code>int</code> и <code>double</code> определения подготовили в <code>twice.cpp</code>. Если добавить вызов с <code>long</code>, из заголовка компилятор сможет вывести тип и проверить вызов. Но определения <code>twice&lt;long&gt;</code> ни в одном файле нет, получим ошибку компоновки. Для библиотеки с открытым набором типов удобнее дать пользователю определение шаблона в заголовке.</p>
+<h2 id="специализация"><a class="header" href="#специализация">Специализация</a></h2>
+<p>На <strong>1:16:05</strong> меняем задачу. Хотим, чтобы для <code>double</code> функция делала что-то особенное. Сравним две почти одинаковые строчки.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+template&lt;class T&gt;
+void f(const T&amp;) { std::cout &lt;&lt; "common "; }
+
+template void f&lt;int&gt;(const int&amp;);
+
+template&lt;&gt;
+void f&lt;double&gt;(const double&amp;) { std::cout &lt;&lt; "double "; }
+
+int main() {
+    f(42);
+    f(3.14);
+    f('a');
+}
+</code></pre>
+<pre><code class="language-text">common double common
+</code></pre>
+<p><code>template void f&lt;int&gt;(...);</code> просит инстанцировать существующую реализацию. <code>template&lt;&gt; void f&lt;double&gt;(...) { ... }</code> задаёт <a href="https://eel.is/c++draft/temp.expl.spec">отдельное определение</a> для конкретного набора аргументов. Объявление такой специализации должно быть видно до первого использования, которое иначе вызвало бы неявное инстанцирование.</p>
+<p>Вопрос на <strong>1:05:31</strong>. Можно ли вообще запретить <code>my_min</code> для <code>double</code>? Для шаблона из начала раздела можно заранее объявить удалённую специализацию. Поместим её сразу после определения шаблона, до вызовов.</p>
+<pre><code class="language-cpp">template&lt;&gt;
+const double&amp; my_min&lt;double&gt;(const double&amp;, const double&amp;) = delete;
+</code></pre>
+<p>Теперь и <code>my_min(1.0, 2.0)</code>, и <code>my_min&lt;double&gt;(1, 2)</code> дадут ошибку компиляции. Если просто объявить специализацию без тела, вызов может пройти проверку типов и сломаться лишь при компоновке.</p>
+<h3 id="а-если-фиксирован-только-второй-тип"><a class="header" href="#а-если-фиксирован-только-второй-тип">А если фиксирован только второй тип?</a></h3>
+<pre><code class="language-cpp">template&lt;class T, class U&gt;
+struct Kind { static constexpr int id = 0; };
+
+template&lt;class T&gt;
+struct Kind&lt;T, int&gt; { static constexpr int id = 1; };
+
+template&lt;&gt;
+struct Kind&lt;double, int&gt; { static constexpr int id = 2; };
+
+static_assert(Kind&lt;int, double&gt;::id == 0);
+static_assert(Kind&lt;char, int&gt;::id == 1);
+static_assert(Kind&lt;double, int&gt;::id == 2);
+</code></pre>
+<p>Для <code>Kind&lt;T, int&gt;</code> первый тип всё ещё свободен. Это <a href="https://eel.is/c++draft/temp.spec.partial">частичная специализация</a>. Она есть у шаблонов классов и переменных. У функций можно сделать полную специализацию, а для разных форм аргументов обычно используют перегрузки. В <a href="#1-fibonaccinumber">дорешке 8</a> отдельные специализации останавливают рекурсию.</p>
+<h2 id="какая-перегрузка-победит"><a class="header" href="#какая-перегрузка-победит">Какая перегрузка победит?</a></h2>
+<p>Сначала вопрос на <strong>1:24:00</strong>. Если подать в функцию <code>const double&amp;</code>, какой тип подставится вместо <code>T</code>?</p>
+<pre><code class="language-cpp">template&lt;class T&gt;
+T maximum(T a, T b) {
+    return a &lt; b ? b : a;
+}
+
+const double&amp; x = 3.14;
+auto y = maximum(x, x);    // T = double
+</code></pre>
+<p>При <a href="https://eel.is/c++draft/temp.deduct.call">выводе по параметру-значению</a> внешний <code>const</code> отбрасывается. Тип <code>T</code> описывает самостоятельную копию. Для параметра <code>T&amp;</code> при передаче того же <code>x</code> получили бы <code>T = const double</code>. Если передать <code>const int*</code> по значению, константность <strong>самого числа</strong> сохранится.</p>
+<p>Теперь задача со слайдов 25–26. Вместо вычислений выведем, в какую функцию попали.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+template&lt;class T&gt;
+struct Point { T x, y; };
+
+template&lt;class T&gt;
+void norm(T) { std::cout &lt;&lt; "T "; }
+
+template&lt;class T&gt;
+void norm(Point&lt;T&gt;) { std::cout &lt;&lt; "Point "; }
+
+void norm(double) { std::cout &lt;&lt; "double "; }
+
+int main() {
+    norm(-2);
+    norm(Point&lt;double&gt;{3, 17});
+    norm(3.14);
+}
+</code></pre>
+<pre><code class="language-text">T Point double
+</code></pre>
+<ul>
+<li>Для <code>-2</code> первая версия с <code>T = int</code> подходит точно. Обычная функция требует преобразования <code>int → double</code>.</li>
+<li>Для точки оба шаблона подходят точно. <code>norm(Point&lt;T&gt;)</code> более специализирован. В нём <code>T = double</code>.</li>
+<li>Для <code>3.14</code> точно подходят и первая версия, и обычная функция. При прочих равных <a href="https://eel.is/c++draft/over.match.best.general">выигрывает нешаблонная</a>.</li>
+</ul>
+<p>Выбор сделали при компиляции. Это пример <strong>статического полиморфизма</strong>. Для каждого вызова достаточно типов, с которыми работает компилятор.</p>
+<h3 id="какой-конструктор-вызовется"><a class="header" href="#какой-конструктор-вызовется">Какой конструктор вызовется?</a></h3>
+<p>Внутри шаблона класса <code>C&lt;T&gt;</code> можно писать просто <code>C</code>, когда имеем в виду текущую специализацию. Например, <code>C&amp; operator=(const C&amp;);</code>. А что будет, если вместо обычного конструктора написать шаблонный метод-конструктор с другим параметром <code>P</code>?</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+template&lt;class T&gt;
+struct C {
+    template&lt;class P&gt;
+    C(const P&amp;) { std::cout &lt;&lt; "template "; }
+};
+
+int main() {
+    static_assert(!std::is_default_constructible_v&lt;C&lt;int&gt;&gt;);
+    static_assert(std::is_copy_constructible_v&lt;C&lt;int&gt;&gt;);
+    C&lt;int&gt; a(3.2);
+    C&lt;int&gt; b(a);
+    a = b;
+}
+</code></pre>
+<p>Сколько раз напечатается <code>template</code>? В <a href="https://godbolt.org/z/szsb7aseT">эксперименте на занятии</a> и здесь — один раз.</p>
+<ol>
+<li>Объявили шаблон конструктора. Конструктор по умолчанию автоматически уже не появится.</li>
+<li>Для <code>a</code> выбрали шаблон с <code>P = double</code>.</li>
+<li>Шаблон конструктора сам не является конструктором копирования. Компилятор объявил и обычный <code>C(const C&amp;)</code>. При создании <code>b</code> обе версии подходят одинаково хорошо, побеждает обычная.</li>
+<li>После этого вызывается сгенерированный оператор присваивания.</li>
+</ol>
+<p>Если в параметре шаблона заменить <code>const P&amp;</code> на <code>P&amp;&amp;</code>, ответ для <code>b(a)</code> может поменяться. Это <a href="#кто-украл-копирование">отдельная ловушка из лекции 10</a>.</p>
+<h3 id="а-зачем-раньше-писали-make_pair"><a class="header" href="#а-зачем-раньше-писали-make_pair">А зачем раньше писали make_pair?</a></h3>
+<p>На <strong>1:33:51</strong> вспоминают, что вывод аргументов у функций появился раньше, чем у классов. Обёртка <code>make_pair</code> принимала значения, выводила типы и подставляла их за нас.</p>
+<pre><code class="language-cpp">#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+int main() {
+    std::pair&lt;int, double&gt; a(3, 4.5);
+    auto b = std::make_pair(3, 4.5);
+    std::pair c(3, 4.5);             // C++17
+    static_assert(std::is_same_v&lt;decltype(a), decltype(b)&gt;);
+    static_assert(std::is_same_v&lt;decltype(a), decltype(c)&gt;);
+}
+</code></pre>
+<p>Последняя запись использует <strong>CTAD</strong> (<em>class template argument deduction</em>). Как компилятор выбирает специализацию и почему результат не всегда очевиден, разберём на <a href="#ctad">лекции 11</a>.</p>
+<h2 id="как-положить-a-и-b-в-один-вектор"><a class="header" href="#как-положить-a-и-b-в-один-вектор">Как положить A и B в один вектор?</a></h2>
+<p>На <strong>1:34:55</strong> два сюжета лекции встречаются в одной задаче. Есть два чужих класса <code>A</code> и <code>B</code>. У обоих есть <code>void execute() const</code>. Исходники менять нельзя. Хочется написать такой код.</p>
+<pre><code class="language-cpp">std::vector&lt;Executable&gt; tasks;
+tasks.push_back(A{});
+tasks.push_back(B{});
+for (const auto&amp; t : tasks)
+    t.execute();
+</code></pre>
+<p>Сделаем <code>template&lt;class T&gt; void run(const T&amp; t)</code>? Одну задачу запустим, а какой тип писать у элементов вектора? Если хранить <code>void*</code>, потеряем информацию о том, как вызвать <code>execute</code> и как уничтожить объект.</p>
+<p>В <a href="https://gist.github.com/egorbasharin/ae460c7db74dd1900bf62399534b26ef">материале к лекции про type erasure</a> предлагают <strong>стирание типа</strong>. Устроим наследование внутри нашей обёртки. У каждого конкретного <code>T</code> будет свой <code>Holder&lt;T&gt;</code>. Все они реализуют один интерфейс <code>Base</code>.</p>
+<pre><code class="language-text">vector&lt;Executable&gt;
+  [0] → Base* ──▶ Holder&lt;A&gt; [ A ] ──▶ A::execute()
+  [1] → Base* ──▶ Holder&lt;B&gt; [ B ] ──▶ B::execute()
+</code></pre>
+<p>Дополним набросок с <strong>1:40:17</strong>. Внутри воспользуемся <code>unique_ptr</code> и научим обёртку создавать независимую копию через <code>clone</code>.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;vector&gt;
+
+struct A { void execute() const { std::cout &lt;&lt; "A "; } };
+struct B { void execute() const { std::cout &lt;&lt; "B "; } };
+
+class Executable {
+    struct Base {
+        virtual void execute() const = 0;
+        virtual std::unique_ptr&lt;Base&gt; clone() const = 0;
+        virtual ~Base() = default;
+    };
+
+    template&lt;class T&gt;
+    struct Holder : Base {
+        T value;
+        explicit Holder(const T&amp; x) : value(x) {}
+        void execute() const override { value.execute(); }
+        std::unique_ptr&lt;Base&gt; clone() const override {
+            return std::make_unique&lt;Holder&gt;(value);
+        }
+    };
+
+    std::unique_ptr&lt;Base&gt; ptr_;
+
+public:
+    template&lt;class T&gt;
+    Executable(const T&amp; x) : ptr_(std::make_unique&lt;Holder&lt;T&gt;&gt;(x)) {}
+
+    Executable(const Executable&amp; other) : ptr_(other.ptr_-&gt;clone()) {}
+
+    Executable&amp; operator=(const Executable&amp; other) {
+        ptr_ = other.ptr_-&gt;clone();
+        return *this;
+    }
+
+    void execute() const { ptr_-&gt;execute(); }
+};
+
+int main() {
+    std::vector&lt;Executable&gt; tasks;
+    tasks.push_back(A{});
+    tasks.push_back(B{});
+    auto copy = tasks;
+    tasks[0] = tasks[1];
+    for (const auto&amp; t : tasks)
+        t.execute();
+    std::cout &lt;&lt; '\n';
+    for (const auto&amp; t : copy)
+        t.execute();
+}
+</code></pre>
+<pre><code class="language-text">B B
+A B
+</code></pre>
+<p>У шаблонного конструктора специально нет <code>explicit</code>, чтобы работал <code>push_back(A{})</code>. В момент создания известен <code>T</code>, и компилятор подставляет его в <code>Holder&lt;T&gt;</code>. Для такого <code>T</code> нужны возможность копирования и вызов <code>execute()</code> на константном объекте.</p>
+<p>На <strong>1:27:33</strong> обсуждали, почему нельзя объявить <a href="https://eel.is/c++draft/temp.mem">виртуальный шаблонный метод</a>. Здесь шаблонным сделали сам класс <code>Holder</code>. В каждой его специализации <code>execute</code> — обычная виртуальная функция с одной и той же сигнатурой. Именно она и знает, как добраться до своего <code>value</code>.</p>
+<p>Снаружи у всех элементов одинаковый тип <code>Executable</code>. Восстанавливать исходный тип через <code>dynamic_cast</code> в цикле не пришлось. Копирование вектора вызывает <code>clone</code> для каждого элемента. Отдельных операций перемещения в этой учебной версии нет, поэтому при росте вектора возможны лишние копии. К этому вопросу вернёмся на <a href="#зачем-вектору-два-присваивания">лекции 9</a>.</p>
+<p>После лекции в записи идёт <a href="#семинар-7-приведения-типов-управление-памятью-и-variant">семинар 7 про приведения и память</a>. Шаблоны и алгоритмы для самостоятельной практики собраны в <a href="#что-мы-потребовали-от-типа">семинаре 8</a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="семинар-8-stl-итераторы-и-шаблонные-алгоритмы"><a class="header" href="#семинар-8-stl-итераторы-и-шаблонные-алгоритмы">Семинар 8. STL, итераторы и шаблонные алгоритмы</a></h1>
-<p><a href="https://github.com/cpp-practice/moderncpp-course-2627-public">Материалы курса</a> · Самостоятельное изучение</p>
+<p><a href="#лекция-8-virtual-inheritance-rtti-templates">Лекция 8</a> · <a href="https://github.com/cpp-practice/moderncpp-course-2627-public">Материалы курса</a> · Самостоятельное изучение</p>
 <p><a href="#какой-контейнер-взять">Контейнеры</a> · <a href="#максимум-на-участке">Итераторы</a> · <a href="#что-умеет-итератор">Категории</a> · <a href="#куда-делись-чётные-числа">Алгоритмы</a> · <a href="#куча-на-отрезке">Куча</a> · <a href="#что-мы-потребовали-от-типа">Шаблоны</a> · <a href="#дорешка-8">Дорешка 8</a></p>
 <h2 id="какой-контейнер-взять"><a class="header" href="#какой-контейнер-взять">Какой контейнер взять?</a></h2>
 <p>Хотим найти самый большой элемент в массиве. Написали функцию для <code>int*</code>. Теперь нам дали <code>std::vector&lt;int&gt;</code>, потом список, потом попросили пропустить первый и последний элементы. Сколько версий функции придётся написать?</p>
@@ -6869,8 +8268,629 @@ assert(std::accumulate(q.cbegin(), q.cend(), 0) == 15);
 </code></pre>
 <p>Для <code>std::iota</code> и <code>std::accumulate</code> нужен <code>&lt;numeric&gt;</code>. Первый записал числа от 1 до 5 через обычные итераторы. Второй прочитал их через константные. Если в <code>operator*</code> вернуть копию, на этапе записи сразу станет видно, что с интерфейсом что-то не так.</p>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="лекция-10-universal-references-perfect-forwarding"><a class="header" href="#лекция-10-universal-references-perfect-forwarding">Лекция 10. Universal References. Perfect Forwarding.</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-10/main.html">Слайды</a> · <a href="#семинар-9-категории-выражений-и-fifo-очередь">Семинар 9</a> · <a href="#семинар-10-идеальная-передача-и-умные-указатели">Семинар 10</a> · 15.12.2026</p>
+<p><a href="#летучка-1">Летучка</a> · <a href="#что-выведется-вместо-t">Универсальная ссылка</a> · <a href="#ссылка-на-ссылку">Схлопывание</a> · <a href="#как-написан-stdmove">move</a> · <a href="#зачем-нужна-const-t">const T&amp;&amp;</a> · <a href="#идеальная-передача">forward</a> · <a href="#как-передать-поле">forward_like</a> · <a href="#кто-украл-копирование">Конструктор</a></p>
+<h2 id="летучка-1"><a class="header" href="#летучка-1">Летучка</a></h2>
+<p>С <strong>15:10</strong> разбирают вопросы по трём предыдущим лекциям. Прежде чем писать свои <code>move</code> и <code>forward</code>, попробуем восстановить несколько ответов.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Вопрос</th><th>Где искать причину</th></tr>
+</thead>
+<tbody>
+<tr><td>У <code>C*</code> и <code>B*</code> напечатались разные адреса. Почему <code>pc == pb</code>?</td><td>Для <a href="#почему-адреса-разные-а-указатели-равны">сравнения</a> сначала получили два <code>B*</code></td></tr>
+<tr><td>Как вернуться из общей виртуальной базы <code>A</code> в <code>D</code>?</td><td>Для полиморфной <code>A</code> возможен проверяемый <a href="#rtti-и-dynamic_cast"><code>dynamic_cast</code></a></td></tr>
+<tr><td>Первая ветка ведёт к виртуальной базе <code>V2</code>, вторая к <code>V1</code>. Кто раньше?</td><td>При <a href="#кто-строит-общую-базу">обходе в глубину слева направо</a> первой встретили <code>V2</code></td></tr>
+<tr><td>Есть <code>g(double)</code> и <code>template&lt;class T&gt; g(T)</code>. Что вызывается для <code>42</code>?</td><td>У шаблона <a href="#какая-перегрузка-победит">точное совпадение</a>, для обычной функции нужно преобразование</td></tr>
+</tbody>
+</table>
+</div>
+<h3 id="сколько-раз-увеличится-counter"><a class="header" href="#сколько-раз-увеличится-counter">Сколько раз увеличится counter?</a></h3>
+<p>Вариант вопроса с <strong>18:20</strong>. Оба раза внутри <code>typeid</code> написан вызов функции.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;typeinfo&gt;
+
+struct Base { virtual ~Base() = default; };
+struct Derived : Base {};
+int counter = 0;
+
+Base* getPtr(Derived&amp; d) {
+    ++counter;
+    return &amp;d;
+}
+
+int main() {
+    Derived d;
+    assert(typeid(getPtr(d)) == typeid(Base*));
+    assert(counter == 0);
+    assert(typeid(*getPtr(d)) == typeid(Derived));
+    assert(counter == 1);
+}
+</code></pre>
+<p>В первом случае тип указателя известен без вызова. Во втором случае <code>*getPtr(d)</code> обозначает полиморфный объект. Чтобы выяснить его динамический тип, нужно <a href="#вызовется-ли-функция-внутри-typeid">вычислить выражение</a>. Получили <code>Derived</code> и один вызов.</p>
+<h3 id="передали-временный-буфер-почему-он-копируется"><a class="header" href="#передали-временный-буфер-почему-он-копируется">Передали временный буфер. Почему он копируется?</a></h3>
+<p>Задача на <strong>24:11</strong>. Обе операции присваивания получают один и тот же объект.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+struct Buffer {
+    Buffer&amp; operator=(const Buffer&amp;) {
+        std::cout &lt;&lt; "copy ";
+        return *this;
+    }
+    Buffer&amp; operator=(Buffer&amp;&amp;) {
+        std::cout &lt;&lt; "move ";
+        return *this;
+    }
+};
+
+Buffer makeBuffer() { return Buffer{}; }
+
+void process(Buffer&amp;&amp; b) {
+    Buffer local;
+    local = b;
+    local = std::move(b);
+}
+
+int main() {
+    process(makeBuffer());
+}
+</code></pre>
+<p>Вывод <strong>copy move</strong>. Функция <code>makeBuffer</code> вернула объект по значению. В <code>process</code> параметр объявлен как <code>Buffer&amp;&amp;</code>. Но выражение <code>b</code> — <a href="#какая-категория-у-имени-rvalue-ссылки">lvalue</a>. Для второго присваивания явно получили xvalue через <code>std::move</code>.</p>
+<h3 id="а-если-функция-возвращает-ссылку"><a class="header" href="#а-если-функция-возвращает-ссылку">А если функция возвращает ссылку?</a></h3>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+void f(const int&amp;) { std::cout &lt;&lt; 1; }
+void f(int&amp;&amp;)      { std::cout &lt;&lt; 2; }
+
+int&amp;&amp; pass(int&amp;&amp; x) { return std::move(x); }
+
+int main() {
+    int i = 10;
+    int&amp;&amp; r = 20;
+    f(i);
+    f(r);
+    f(pass(30));
+}
+</code></pre>
+<p>Ответ на <strong>27:04</strong> — <strong>112</strong>. У <code>i</code> и <code>r</code> разные объявления, но оба выражения — lvalue. Вызов <code>pass(30)</code> возвращает <code>int&amp;&amp;</code>, поэтому само выражение вызова — xvalue. Объект со значением 30 жив до конца полного выражения, включая вызов <code>f</code>.</p>
+<p>Заманчиво вынести последнюю строку в две.</p>
+<pre><code class="language-cpp">int&amp;&amp; saved = pass(30);
+// f(saved);  // UB
+</code></pre>
+<p>Повторная привязка ссылки через результат функции <a href="#а-если-сохранить-результат">не продлевает жизнь временного объекта</a>. У <code>int&amp;&amp; r = 20;</code> временный объект привязали напрямую. Разница между этими двумя записями станет важна, когда начнём возвращать ссылки из обёрток.</p>
+<h2 id="что-выведется-вместо-t"><a class="header" href="#что-выведется-вместо-t">Что выведется вместо T?</a></h2>
+<p>На <strong>31:00</strong> меняем одно условие. Раньше в <code>process(Buffer&amp;&amp;)</code> мы с самого начала знали тип параметра. Теперь хочется принять и переменную, и результат функции, причём запомнить, <strong>как именно</strong> передали аргумент.</p>
+<pre><code class="language-cpp">template&lt;class T&gt;
+void f(T&amp;&amp; t) {}
+</code></pre>
+<p>На слайдах это называется <em>universal reference</em>. Термин в <a href="https://eel.is/c++draft/temp.deduct.call#def:forwarding_reference">стандарте</a> — <strong>forwarding reference</strong>, передающая ссылка. Разведём три записи, которые постоянно встречаются вместе.</p>
+<ul>
+<li><code>T</code> — параметр шаблона функции.</li>
+<li><code>T&amp;&amp;</code> — объявленный тип параметра до подстановки.</li>
+<li><code>t</code> — имя параметра. Внутри функции выражение <code>t</code> обозначает lvalue.</li>
+</ul>
+<p>У обычного <a href="#какая-перегрузка-победит">вывода по значению</a> мы отбрасывали ссылку. Здесь есть специальное правило. Если при выводе для <code>T&amp;&amp;</code> передали lvalue типа <code>U</code>, в качестве <code>T</code> получим <strong><code>U&amp;</code></strong>. Для rvalue типа <code>U</code> получим <code>U</code>.</p>
+<p>Проверим на компиляторе. Вынесем <code>T</code> в результат в виде <code>std::type_identity&lt;T&gt;</code>. Эта обёртка сохранит тип, даже если он ссылочный.</p>
+<pre><code class="language-cpp">#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+template&lt;class T&gt;
+std::type_identity&lt;T&gt; deduce(T&amp;&amp;);
+
+int main() {
+    int i = 10;
+    const int ci = 20;
+    int&amp;&amp; r = 30;
+
+    static_assert(std::is_same_v&lt;decltype(deduce(10))::type, int&gt;);
+    static_assert(std::is_same_v&lt;decltype(deduce(i))::type, int&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype(deduce(std::move(i)))::type, int&gt;);
+    static_assert(std::is_same_v&lt;decltype(deduce(ci))::type, const int&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype(deduce(r))::type, int&amp;&gt;);
+}
+</code></pre>
+<p>Определения <code>deduce</code> у нас вообще нет. Внутри <code>decltype</code> нужно определить тип вызова, выполнять вызов не приходится. <a href="https://cppinsights.io/s/e652eac4">Пример в C++ Insights</a>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Вызов</th><th>Категория аргумента</th><th>Вывели <code>T</code></th><th>Получили параметр <code>T&amp;&amp;</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>f(10)</code></td><td>prvalue</td><td><code>int</code></td><td><code>int&amp;&amp;</code></td></tr>
+<tr><td><code>f(i)</code></td><td>lvalue</td><td><code>int&amp;</code></td><td><code>int&amp;</code></td></tr>
+<tr><td><code>f(std::move(i))</code></td><td>xvalue</td><td><code>int</code></td><td><code>int&amp;&amp;</code></td></tr>
+<tr><td><code>f(ci)</code></td><td>lvalue</td><td><code>const int&amp;</code></td><td><code>const int&amp;</code></td></tr>
+<tr><td><code>f(std::move(ci))</code></td><td>xvalue</td><td><code>const int</code></td><td><code>const int&amp;&amp;</code></td></tr>
+<tr><td><code>f(r)</code></td><td>lvalue</td><td><code>int&amp;</code></td><td><code>int&amp;</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Вызовы <code>f(10)</code> и <code>f(std::move(i))</code> попали в одну специализацию. По <code>T</code> здесь можно отличить lvalue от rvalue. Различие между prvalue и xvalue при таком выводе уже потеряли.</p>
+<h2 id="ссылка-на-ссылку"><a class="header" href="#ссылка-на-ссылку">Ссылка на ссылку</a></h2>
+<p>На <strong>37:02</strong> возникает странность. Для <code>f(i)</code> вывели <code>T = int&amp;</code>. Если механически подставить в <code>T&amp;&amp;</code>, получим <code>int&amp; &amp;&amp;</code>. Как это записать в коде?</p>
+<pre><code class="language-cpp">#include &lt;type_traits&gt;
+
+using L = int&amp;;
+using R = int&amp;&amp;;
+
+static_assert(std::is_same_v&lt;L&amp;,  int&amp;&gt;);
+static_assert(std::is_same_v&lt;L&amp;&amp;, int&amp;&gt;);
+static_assert(std::is_same_v&lt;R&amp;,  int&amp;&gt;);
+static_assert(std::is_same_v&lt;R&amp;&amp;, int&amp;&amp;&gt;);
+
+int main() {
+    int i = 42;
+    L&amp;&amp; ref = i;
+    ref = 7;
+    return i != 7;
+}
+</code></pre>
+<p>Напрямую объявить <code>int&amp; &amp;&amp; ref</code> нельзя. Если такие сочетания получаются через псевдонимы типов или подстановку шаблонных аргументов, срабатывает <a href="https://eel.is/c++draft/dcl.ref">схлопывание ссылок</a> (<em>reference collapsing</em>).</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Подставили</th><th><code>T&amp;</code></th><th><code>T&amp;&amp;</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>T = U&amp;</code></td><td><code>U&amp;</code></td><td><code>U&amp;</code></td></tr>
+<tr><td><code>T = U&amp;&amp;</code></td><td><code>U&amp;</code></td><td><code>U&amp;&amp;</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Два амперсанда останутся только на пересечении <code>&amp;&amp;</code> и <code>&amp;&amp;</code>. В остальных трёх клетках получаем lvalue-ссылку. Вывод <code>T</code> и схлопывание — два разных шага. В примере с <code>L&amp;&amp;</code> вывода вообще не было.</p>
+<h3 id="найдите-универсальную-ссылку"><a class="header" href="#найдите-универсальную-ссылку">Найдите универсальную ссылку</a></h3>
+<p>На <strong>38:22</strong> в аудитории голосуют за каждую строку.</p>
+<pre><code class="language-cpp">#include &lt;vector&gt;
+
+void f(int&amp;&amp;);                              // 1
+template&lt;class T&gt; void g(T&amp;&amp;);              // 2
+template&lt;class T&gt; void h(const T&amp;&amp;);        // 3
+template&lt;class T&gt; void p(std::vector&lt;T&gt;&amp;&amp;); // 4
+
+template&lt;class T&gt;
+struct S {
+    void first(T&amp;&amp;);                        // 5
+    template&lt;class U&gt; void second(U&amp;&amp;);     // 6
+};
+</code></pre>
+<p>Подходят <strong>2 и 6</strong>. Разберём на вызовах с переменной <code>int i = 0;</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Вызов</th><th>Что произошло</th></tr>
+</thead>
+<tbody>
+<tr><td><code>f(i)</code></td><td>Уже задано <code>int&amp;&amp;</code>. Привязать к <code>i</code> нельзя</td></tr>
+<tr><td><code>g(i)</code></td><td>Вывели <code>T = int&amp;</code>, получили <code>int&amp;</code></td></tr>
+<tr><td><code>h(i)</code></td><td>В параметре написано <code>const T&amp;&amp;</code>. Специального правила для lvalue нет</td></tr>
+<tr><td><code>p(v)</code> для <code>std::vector&lt;int&gt; v</code></td><td>Вывели тип элемента <code>int</code>. Сам параметр остался <code>std::vector&lt;int&gt;&amp;&amp;</code></td></tr>
+<tr><td><code>s.first(i)</code> для <code>S&lt;int&gt; s</code></td><td>Ещё при выборе класса зафиксировали <code>T = int</code>. Получили <code>first(int&amp;&amp;)</code></td></tr>
+<tr><td><code>s.second(i)</code></td><td>У метода свой параметр <code>U</code>, из <code>i</code> вывели <code>int&amp;</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>На <strong>42:17</strong> уточняют, что <code>S&lt;int&amp;&gt;</code> тоже можно создать. Тогда <code>first</code> примет <code>int&amp;</code> в результате схлопывания. Это произойдёт при подстановке аргумента класса. У каждого вызова <code>second</code> свой вывод <code>U</code>.</p>
+<p>А если написать <code>g&lt;int&gt;(i)</code>? Мы уже зафиксировали <code>T = int</code> и получили <code>int&amp;&amp;</code>, поэтому такой вызов не пройдёт. У <code>g&lt;int&amp;&gt;(i)</code> всё получится. Специальное правило помогает именно при выводе типа из аргумента.</p>
+<h2 id="как-написан-stdmove"><a class="header" href="#как-написан-stdmove">Как написан std::move?</a></h2>
+<p>На <strong>43:02</strong> заглядываем внутрь знакомой функции. Давайте попробуем получить xvalue одним приведением.</p>
+<pre><code class="language-cpp">template&lt;class T&gt;
+T&amp;&amp; attempt(T&amp;&amp; t) {
+    return static_cast&lt;T&amp;&amp;&gt;(t);
+}
+</code></pre>
+<p>Подставим <code>int i = 42; attempt(i);</code>. Вывели <code>T = int&amp;</code>. К чему привели <code>t</code>? После схлопывания получили опять <code>int&amp;</code>. А от <code>move(i)</code> хотели получить <code>int&amp;&amp;</code>. Нужно снять исходную ссылку <strong>до</strong> того, как припишем два амперсанда.</p>
+<h3 id="пишем-remove_reference"><a class="header" href="#пишем-remove_reference">Пишем remove_reference</a></h3>
+<p>В <a href="#специализация">лекции 8</a> мы уже выбирали частичную специализацию по форме типа. Теперь пригодятся сразу две.</p>
+<pre><code class="language-cpp">#include &lt;type_traits&gt;
+
+template&lt;class T&gt;
+struct RemoveReference { using type = T; };
+
+template&lt;class T&gt;
+struct RemoveReference&lt;T&amp;&gt; { using type = T; };
+
+template&lt;class T&gt;
+struct RemoveReference&lt;T&amp;&amp;&gt; { using type = T; };
+
+template&lt;class T&gt;
+using Bare = typename RemoveReference&lt;T&gt;::type;
+
+static_assert(std::is_same_v&lt;Bare&lt;int&gt;, int&gt;);
+static_assert(std::is_same_v&lt;Bare&lt;int&amp;&gt;, int&gt;);
+static_assert(std::is_same_v&lt;Bare&lt;const int&amp;&amp;&gt;, const int&gt;);
+
+int main() {}
+</code></pre>
+<p>В <code>RemoveReference&lt;const int&amp;&gt;</code> подошла специализация <code>RemoveReference&lt;T&amp;&gt;</code>. Сама ссылка уже учтена в образце, для <code>T</code> осталось <code>const int</code>. Через <code>::type</code> достали этот тип. Псевдоним <code>Bare&lt;T&gt;</code> в нашем примере играет роль <code>std::remove_reference_t&lt;T&gt;</code> из <code>&lt;type_traits&gt;</code>.</p>
+<h3 id="теперь-добавим-"><a class="header" href="#теперь-добавим-">Теперь добавим &amp;&amp;</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+
+template&lt;class T&gt;
+constexpr std::remove_reference_t&lt;T&gt;&amp;&amp; my_move(T&amp;&amp; t) noexcept {
+    return static_cast&lt;std::remove_reference_t&lt;T&gt;&amp;&amp;&gt;(t);
+}
+
+struct Object { int value = 42; };
+
+int main() {
+    Object obj;
+    const Object cobj;
+    static_assert(std::is_same_v&lt;decltype(my_move(obj)), Object&amp;&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype(my_move(Object{})), Object&amp;&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype(my_move(cobj)), const Object&amp;&amp;&gt;);
+
+    Object&amp;&amp; r = my_move(obj);
+    assert(&amp;r == &amp;obj &amp;&amp; obj.value == 42);
+}
+</code></pre>
+<p>Где здесь код, который забрал данные? Мы всего лишь получили другой способ обратиться к <code>obj</code>. Адрес тот же, число на месте. Работа с ресурсами начнётся, если результат попадёт, например, в перемещающий конструктор. <a href="https://cppinsights.io/s/ade76107">Разбор в C++ Insights</a>.</p>
+<p>Обратите внимание на <code>const Object&amp;&amp;</code> в третьей проверке. Сняли ссылку, сохранили <code>const</code>. Какая из двух перегрузок сможет его принять?</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+struct Object {
+    Object() = default;
+    Object(const Object&amp;) { std::cout &lt;&lt; "copy "; }
+    Object(Object&amp;&amp;)      { std::cout &lt;&lt; "move "; }
+};
+
+int main() {
+    Object a;
+    const Object b;
+    Object x(std::move(a));
+    Object y(std::move(b));
+}
+</code></pre>
+<p>Напечатается <strong>move copy</strong>. Привязка <code>Object&amp;&amp;</code> к константному объекту отбросила бы <code>const</code>. Остаётся <code>const Object&amp;</code>. Это частая причина неожиданного копирования при работе с константными объектами.</p>
+<h2 id="зачем-нужна-const-t"><a class="header" href="#зачем-нужна-const-t">Зачем нужна const T&amp;&amp;?</a></h2>
+<p>На <strong>50:23</strong> нашли интересное применение. Такая перегрузка может понадобиться, чтобы <strong>запретить</strong> вызов. Допустим, мы возвращаем ссылку на аргумент и боимся, что нам передадут временный объект.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;functional&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+template&lt;class T&gt;
+const T&amp; view(const T&amp; x) { return x; }
+
+template&lt;class T&gt;
+const T&amp; view(const T&amp;&amp;) = delete;
+
+int main() {
+    std::string s = "hello";
+    assert(&amp;view(s) == &amp;s);
+    auto r = std::ref(s);
+    r.get() += '!';
+    assert(std::cref(s).get() == "hello!");
+    assert(&amp;std::as_const(s) == &amp;s);
+
+    // view(std::string{"temp"});
+    // std::cref(std::string{"temp"});
+    // std::as_const(std::string{"temp"});
+}
+</code></pre>
+<p>Для временной строки подошла бы и <code>const T&amp;</code>. Но при выборе между двумя этими привязками для rvalue предпочтительнее <code>const T&amp;&amp;</code>. Её объявили удалённой. Компилятор остановится на строке вызова. Без запрета клиент мог бы сохранить ссылку, которая повиснет в конце этой же строки.</p>
+<p>У <a href="https://eel.is/c++draft/refwrap.helpers"><code>std::ref</code> и <code>std::cref</code></a> получаем копируемую обёртку над ссылкой. <code>.get()</code> возвращает саму ссылку. <a href="https://eel.is/c++draft/utility.as.const"><code>std::as_const</code></a> даёт константную lvalue-ссылку на исходный объект. Все эти операции требуют следить за временем жизни объекта.</p>
+<h2 id="идеальная-передача"><a class="header" href="#идеальная-передача">Идеальная передача</a></h2>
+<p>На <strong>55:01</strong> хотим написать обёртку над двумя перегрузками <code>processImpl</code>. Требование простое. Если заменить прямой вызов на вызов через обёртку, должна выбираться та же версия.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+struct Object {};
+int processImpl(const Object&amp;) { return 1; }
+int processImpl(Object&amp;&amp;)      { return 2; }
+
+template&lt;class T&gt;
+int by_name(T&amp;&amp; t) {
+    return processImpl(t);
+}
+
+template&lt;class T&gt;
+int always_move(T&amp;&amp; t) {
+    return processImpl(std::move(t));
+}
+
+template&lt;class T&gt;
+int process(T&amp;&amp; t) {
+    return processImpl(std::forward&lt;T&gt;(t));
+}
+
+int main() {
+    Object obj;
+    std::cout &lt;&lt; by_name(obj) &lt;&lt; by_name(std::move(obj))
+              &lt;&lt; by_name(Object{}) &lt;&lt; '\n';
+    std::cout &lt;&lt; always_move(obj) &lt;&lt; always_move(std::move(obj))
+              &lt;&lt; always_move(Object{}) &lt;&lt; '\n';
+    std::cout &lt;&lt; process(obj) &lt;&lt; process(std::move(obj))
+              &lt;&lt; process(Object{}) &lt;&lt; '\n';
+}
+</code></pre>
+<pre><code class="language-text">111
+222
+122
+</code></pre>
+<p>В этой задаче обе реализации только возвращают номер. Поэтому можно сколько угодно раз проделывать опыт с одним <code>obj</code>.</p>
+<ul>
+<li><code>by_name</code> в каждом вызове передаёт дальше именованное <code>t</code>. Это всегда lvalue.</li>
+<li><code>always_move</code> безусловно получает xvalue. Теперь даже для <code>obj</code> выбрана вторая перегрузка. А вызывающий код мог рассчитывать, что продолжит пользоваться его данными.</li>
+<li><code>process</code> использует <code>T</code>, выведенный <strong>до входа в обёртку</strong>. При передаче <code>obj</code> сохранили lvalue. В двух остальных случаях передали xvalue. Для этих перегрузок получился тот же выбор, что при прямых вызовах.</li>
+</ul>
+<h3 id="попробуем-сделать-через-if"><a class="header" href="#попробуем-сделать-через-if">Попробуем сделать через if</a></h3>
+<p>На <strong>57:46</strong> из зала предлагают разобрать два случая вручную.</p>
+<pre><code class="language-cpp">template&lt;class T&gt;
+int process(T&amp;&amp; t) {
+    if constexpr (std::is_lvalue_reference_v&lt;T&gt;)
+        return processImpl(t);
+    else
+        return processImpl(std::move(t));
+}
+</code></pre>
+<p>Тип <code>T</code> уже известен при компиляции. Откуда взять условие, если хочется написать его самому?</p>
+<pre><code class="language-cpp">template&lt;class T&gt;
+inline constexpr bool is_lref = false;
+
+template&lt;class T&gt;
+inline constexpr bool is_lref&lt;T&amp;&gt; = true;
+
+static_assert(is_lref&lt;int&amp;&gt;);
+static_assert(is_lref&lt;const int&amp;&gt;);
+static_assert(!is_lref&lt;int&gt;);
+static_assert(!is_lref&lt;int&amp;&amp;&gt;);
+</code></pre>
+<p>Выбираем частичную специализацию по типу. Ни RTTI, ни проверка адресов не понадобились. Но мы уже написали в начале главы функцию, которая делает ровно нужное нам условное приведение. Посмотрим ещё раз на <code>attempt</code>.</p>
+<h3 id="почему-нужно-писать-forwardtt"><a class="header" href="#почему-нужно-писать-forwardtt">Почему нужно писать <code>forward&lt;T&gt;(t)</code>?</a></h3>
+<p>В <code>attempt</code> результат <code>static_cast&lt;T&amp;&amp;&gt;(t)</code> для lvalue остался lvalue. Как раз это и требуется от <code>forward</code>. Осталось разобраться, какой <code>T</code> использовать.</p>
+<pre><code class="language-cpp">template&lt;class T&gt;
+constexpr T&amp;&amp; my_forward(std::remove_reference_t&lt;T&gt;&amp; t) noexcept {
+    return static_cast&lt;T&amp;&amp;&gt;(t);
+}
+</code></pre>
+<p>На <strong>1:04:04</strong> разбирают, зачем снова появился <code>remove_reference_t</code>. В <code>move</code> ссылку убирали у <strong>результата</strong>. В <code>forward</code> — у <strong>параметра</strong>. Сравним две подстановки в вызове <code>my_forward&lt;T&gt;(t)</code>.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Исходный аргумент</th><th><code>T</code> снаружи</th><th>Параметр <code>my_forward</code></th><th>Возвращаемый <code>T&amp;&amp;</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>obj</code></td><td><code>Object&amp;</code></td><td><code>Object&amp;</code></td><td><code>Object&amp;</code></td></tr>
+<tr><td><code>Object{}</code></td><td><code>Object</code></td><td><code>Object&amp;</code></td><td><code>Object&amp;&amp;</code></td></tr>
+<tr><td><code>std::move(obj)</code></td><td><code>Object</code></td><td><code>Object&amp;</code></td><td><code>Object&amp;&amp;</code></td></tr>
+<tr><td><code>const Object c;</code> и <code>process(c)</code></td><td><code>const Object&amp;</code></td><td><code>const Object&amp;</code></td><td><code>const Object&amp;</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>В первых трёх строках внутрь <code>my_forward</code> пришёл один и тот же <code>Object&amp;</code>. По нему невозможно узнать, как был вызван <code>process</code>. Чтобы не вывести тип заново из имени <code>t</code>, в параметре создан <a href="https://eel.is/c++draft/temp.deduct.type">невыводимый контекст</a>. Через <code>std::remove_reference_t&lt;T&gt;</code> компилятор не будет восстанавливать исходный <code>T</code>. Мы явно передаём его из внешнего шаблона.</p>
+<pre><code class="language-cpp">template&lt;class T&gt;
+int process(T&amp;&amp; t) {
+    // return processImpl(std::forward(t));  // нельзя вывести T
+    return processImpl(std::forward&lt;T&gt;(t));
+}
+</code></pre>
+<p>А если вместо <code>T</code> подставить <code>decltype((t))</code>? Внутренние скобки заставят посмотреть на категорию выражения <code>t</code>. Она lvalue при любом вызове. Снова получим первую строку <code>111</code>.</p>
+<h3 id="откуда-у-forward-вторая-перегрузка"><a class="header" href="#откуда-у-forward-вторая-перегрузка">Откуда у forward вторая перегрузка?</a></h3>
+<p>В обычном <code>process</code> мы передавали имя параметра. На <strong>1:11:04</strong> меняем задачу. Внутри обёртки есть ещё один вызов, и его результат может сам оказаться rvalue.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+template&lt;class T&gt;
+constexpr T&amp;&amp; my_forward(std::remove_reference_t&lt;T&gt;&amp; t) noexcept {
+    return static_cast&lt;T&amp;&amp;&gt;(t);
+}
+
+template&lt;class T&gt;
+constexpr T&amp;&amp; my_forward(std::remove_reference_t&lt;T&gt;&amp;&amp; t) noexcept {
+    static_assert(!std::is_lvalue_reference_v&lt;T&gt;);
+    return static_cast&lt;T&amp;&amp;&gt;(t);
+}
+
+struct Object {};
+int take(const Object&amp;) { return 1; }
+int take(Object&amp;&amp;)      { return 2; }
+
+Object getObj() { return {}; }
+
+int main() {
+    Object obj;
+    assert(take(my_forward&lt;Object&amp;&gt;(obj)) == 1);
+    assert(take(my_forward&lt;Object&gt;(obj)) == 2);
+    assert(take(my_forward&lt;Object&gt;(getObj())) == 2);
+    // my_forward&lt;Object&amp;&gt;(getObj());
+}
+</code></pre>
+<p>В первых двух строках работала первая перегрузка. <code>getObj()</code> в третьей строке возвращает объект по значению. К обычной <code>Object&amp;</code> такой аргумент не привязать, срабатывает вторая перегрузка.</p>
+<p>Почему в ней нужен <code>static_assert</code>? При <code>T = Object&amp;</code> выражение <code>static_cast&lt;T&amp;&amp;&gt;(t)</code> превратилось бы в <code>static_cast&lt;Object&amp;&gt;(t)</code>. Внутри функции <code>t</code> имеет имя, такой cast сам по себе возможен. Но мы бы отдали наружу обычную изменяемую lvalue-ссылку на временный объект. <a href="https://eel.is/c++draft/forward"><code>std::forward</code></a> запрещает именно это направление. <a href="https://cppinsights.io/s/644498bd">Заготовка для тренировки</a>.</p>
+<h2 id="как-передать-поле"><a class="header" href="#как-передать-поле">Как передать поле?</a></h2>
+<p>На <strong>1:15:01</strong> ставим задачу посложнее. Функции <code>consume</code> нужен вектор из <code>w.data</code>. Для изменяемой обёртки хотим вызывать первую версию, для константной — вторую, для временной — третью.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+using V = std::vector&lt;int&gt;;
+
+int consume(V&amp;)       { return 1; }
+int consume(const V&amp;) { return 2; }
+int consume(V&amp;&amp;)      { return 3; }
+
+struct Owner { V data; };
+struct View  { V&amp; data; };
+
+template&lt;class T&gt;
+int forwardData(T&amp;&amp; w) {
+    return consume(std::forward&lt;T&gt;(w).data);
+}
+
+int main() {
+    Owner owner{{1, 2}};
+    assert(forwardData(owner) == 1);
+    assert(forwardData(std::as_const(owner)) == 2);
+    assert(forwardData(std::move(owner)) == 3);
+
+    V values{1, 2};
+    View view{values};
+    assert(forwardData(view) == 1);
+    assert(forwardData(std::as_const(view)) == 1);
+    assert(forwardData(std::move(view)) == 1);
+}
+</code></pre>
+<p>Для <code>Owner</code> приём с <strong>1:19:32</strong> сработал. Сначала передали саму обёртку с нужной категорией, потом обратились к её полю.</p>
+<pre><code class="language-text">Owner&amp;         →  data обозначает вектор внутри owner, lvalue
+const Owner&amp;   →  data обозначает константный вектор, lvalue
+Owner&amp;&amp;        →  у xvalue типа Owner обращение к data даёт xvalue
+</code></pre>
+<p>А где потеряли <code>const</code> и <code>&amp;&amp;</code> во втором случае? У <code>View</code> поле — <strong>ссылка</strong>. Переход к константной обёртке не делает внешний <code>values</code> константным. Переход к временной обёртке не делает внешний <code>values</code> временным. По <a href="https://eel.is/c++draft/expr.ref">правилам доступа к члену</a> выражение для такого ссылочного поля остаётся lvalue. Это тот же эффект, который видели <a href="#что-защищает-const">у указателя внутри класса</a>.</p>
+<h3 id="stdforward_like-в-c23"><a class="header" href="#stdforward_like-в-c23">std::forward_like в C++23</a></h3>
+<p>Задача на слайде 24 относится именно к полю-ссылке. По условию <strong>хотим</strong> перенести на внешний вектор свойства обёртки. У <code>std::forward&lt;T&gt;(w.data)</code> сразу проблема с типом. Параметр <code>T</code> описывает <code>View</code>, а передаём мы вектор. <code>std::forward&lt;decltype(w.data)&gt;</code> тоже не поможет. Объявленный тип этого поля всегда <code>V&amp;</code>.</p>
+<p>С <strong>1:21:34</strong> используем <a href="https://en.cppreference.com/w/cpp/utility/forward_like.html"><code>std::forward_like</code></a>. Для следующего примера нужен <code>-std=c++23</code>.</p>
+<pre><code class="language-cpp">// C++23
+#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+#include &lt;vector&gt;
+
+using V = std::vector&lt;int&gt;;
+struct Wrapper { V&amp; data; };
+
+int consume(V&amp;)       { return 1; }
+int consume(const V&amp;) { return 2; }
+int consume(V&amp;&amp;)      { return 3; }
+
+template&lt;class T&gt;
+int forwardData(T&amp;&amp; w) {
+    return consume(std::forward_like&lt;T&gt;(w.data));
+}
+
+int main() {
+    V v;
+    Wrapper w{v};
+    const Wrapper&amp; cw = w;
+    assert(forwardData(w) == 1);
+    assert(forwardData(cw) == 2);
+    assert(forwardData(std::move(w)) == 3);
+    assert(forwardData(std::move(cw)) == 2);
+
+    static_assert(std::is_same_v&lt;
+        decltype(std::forward_like&lt;const Wrapper&amp;&amp;&gt;(v)), const V&amp;&amp;&gt;);
+}
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Передали</th><th>Тип результата <code>decltype(std::forward_like&lt;T&gt;(w.data))</code></th><th>Номер</th></tr>
+</thead>
+<tbody>
+<tr><td><code>w</code></td><td><code>V&amp;</code></td><td>1</td></tr>
+<tr><td><code>cw</code></td><td><code>const V&amp;</code></td><td>2</td></tr>
+<tr><td><code>std::move(w)</code></td><td><code>V&amp;&amp;</code></td><td>3</td></tr>
+<tr><td><code>std::move(cw)</code></td><td><code>const V&amp;&amp;</code></td><td>2</td></tr>
+</tbody>
+</table>
+</div>
+<p>Почему в конце снова 2? Для <code>const V&amp;&amp;</code> нет отдельной перегрузки. Убрать <code>const</code> и передать его в <code>V&amp;&amp;</code> нельзя. Осталась <code>const V&amp;</code>. При этом <code>forward_like</code> не снимает уже имеющуюся константность самого аргумента.</p>
+<p>Прежде чем делать так в настоящем классе, стоит спросить, даёт ли временная обёртка право забрать содержимое <strong>чужого</strong> вектора. Если написать <code>forwardData(Wrapper{v})</code>, обёртка исчезнет сразу, а переменная <code>v</code> останется у вызывающего кода. Для невладеющего представления часто правильно сохранить обычную ссылку.</p>
+<h2 id="кто-украл-копирование"><a class="header" href="#кто-украл-копирование">Кто украл копирование?</a></h2>
+<p>На <strong>1:24:06</strong> возвращаемся к <a href="#какой-конструктор-вызовется">задаче про шаблонный конструктор</a>. Тогда параметр был <code>const P&amp;</code> и обычный конструктор копирования выигрывал. Заменим параметр на <code>T&amp;&amp;</code>.</p>
+<pre><code class="language-cpp">#include &lt;string&gt;
+#include &lt;utility&gt;
+
+class Person {
+public:
+    template&lt;class T&gt;
+    explicit Person(T&amp;&amp; name) : name_(std::forward&lt;T&gt;(name)) {}
+
+    Person(const Person&amp;) = default;
+
+private:
+    std::string name_;
+};
+
+int main() {
+    Person p1("Alice");
+    // Person p2(p1);
+    const Person cp1("Bob");
+    Person p3(cp1);
+}
+</code></pre>
+<p>Включим <code>Person p2(p1);</code>. Почему теперь в ошибке компиляции фигурирует конструктор <code>std::basic_string</code>? Мы же пытаемся скопировать человека.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Кандидат для <code>p2(p1)</code></th><th>Тип параметра после подстановки</th></tr>
+</thead>
+<tbody>
+<tr><td><code>Person(const Person&amp;)</code></td><td><code>const Person&amp;</code></td></tr>
+<tr><td><code>template&lt;class T&gt; Person(T&amp;&amp;)</code></td><td><code>T = Person&amp;</code>, значит <code>Person&amp;</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Для неконстантного <code>p1</code> вторая привязка лучше. Компилятор выбирает шаблон, затем инстанцирует его тело. А там получилось примерно <code>std::string name_(p1)</code>. Строка не умеет строиться из <code>Person&amp;</code>. Возвращаться к предыдущему кандидату компилятор уже не будет.</p>
+<p>С <code>cp1</code> оба кандидата получили бы <code>const Person&amp;</code>. При равном качестве привязки побеждает нешаблонная версия. И ещё одна тонкость. <code>explicit</code> не мешает вызову через прямую инициализацию <code>Person p2(p1)</code>.</p>
+<h3 id="два-способа-разделить-вызовы"><a class="header" href="#два-способа-разделить-вызовы">Два способа разделить вызовы</a></h3>
+<p><strong>Ограничение на аргумент.</strong> На <strong>1:27:36</strong> упоминают <code>requires</code>. Раз конструктор передаёт аргумент в строку, можно прямо проверить, получится ли такую строку построить. Начиная с C++20 эта проверка участвует в выборе кандидатов.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;concepts&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+struct Person {
+    std::string name;
+
+    template&lt;class T&gt;
+        requires std::constructible_from&lt;std::string, T&amp;&amp;&gt;
+    explicit Person(T&amp;&amp; s) : name(std::forward&lt;T&gt;(s)) {}
+
+    Person(const Person&amp;) = default;
+};
+
+int main() {
+    Person alice("Alice");
+    Person copy(alice);
+    assert(copy.name == "Alice");
+}
+</code></pre>
+<p>Для <code>T = Person&amp;</code> ограничение ложно, шаблон отбрасывается вовремя. Если требуется исключить именно свой тип, можно записать <code>requires (!std::same_as&lt;std::remove_cvref_t&lt;T&gt;, Person&gt;)</code>.</p>
+<p><strong>Отдельный тег.</strong> На <strong>1:28:40</strong> вспоминают <code>std::optional</code>. Можно отличать конструирование внутреннего объекта по дополнительному аргументу <code>std::in_place</code>.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+struct Person {
+    std::string name;
+
+    template&lt;class T&gt;
+    Person(std::in_place_t, T&amp;&amp; s) : name(std::forward&lt;T&gt;(s)) {}
+};
+
+int main() {
+    Person alice(std::in_place, "Alice");
+    Person copy(alice);
+    assert(copy.name == "Alice");
+}
+</code></pre>
+<p>У шаблонного конструктора теперь два параметра. При <code>Person copy(alice)</code> он вообще не подходит по числу аргументов. А если для имени нужны несколько аргументов, например длина и символ, на <a href="#сколько-конструкторов-нужно-wrapper">лекции 11</a> научимся передавать их все сразу.</p>
+<h2 id="что-выбрать-в-своём-коде"><a class="header" href="#что-выбрать-в-своём-коде">Что выбрать в своём коде?</a></h2>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Что хотим сделать</th><th>Запись</th></tr>
+</thead>
+<tbody>
+<tr><td>Передать именованный <code>Object&amp;&amp; x</code> дальше как rvalue</td><td><code>std::move(x)</code></td></tr>
+<tr><td>Сохранить способ передачи аргумента в <code>template&lt;class T&gt; f(T&amp;&amp; x)</code></td><td><code>std::forward&lt;T&gt;(x)</code></td></tr>
+<tr><td>Обратиться к обычному полю переданного объекта</td><td><code>std::forward&lt;T&gt;(x).field</code></td></tr>
+<tr><td>Применить свойства одного типа к другому выражению</td><td><code>std::forward_like&lt;T&gt;(expr)</code> с C++23</td></tr>
+<tr><td>Вернуть локальный объект по значению</td><td>Обычно <code>return x;</code>, чтобы <a href="#писать-ли-move-в-return">оставить возможность NRVO</a></td></tr>
+</tbody>
+</table>
+</div>
+<p>На <strong>1:30:42</strong> обсуждают повторное использование объекта. Само приведение в <code>move</code> или <code>forward</code> не меняет ни одного поля. Важно, что сделал получатель. Если он действительно переместил данные, для объектов стандартной библиотеки обычно действует правило <a href="https://eel.is/c++draft/lib.types.movedfrom">valid but unspecified</a>. Можно присвоить новое значение, уничтожить объект или вызвать операцию, чьи предусловия выполнены. Например, у перемещённого вектора можно спросить <code>empty()</code>, а перед <code>front()</code> нужно проверить, что вектор непуст.</p>
+<p>В записи дальше идут <a href="#почему-builder-копирует-строку">семинар 9</a> с категориями значений и <a href="#как-передать-аргумент-дальше">семинар 10</a> с практикой передачи аргументов и владения ресурсами.</p>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="семинар-10-идеальная-передача-и-умные-указатели"><a class="header" href="#семинар-10-идеальная-передача-и-умные-указатели">Семинар 10. Идеальная передача и умные указатели</a></h1>
-<p><a href="#лекция-9-value-categories-move-semantics">Лекция 9</a> · <a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-10/main.html">Слайды лекции 10</a> · <a href="#семинар-9-категории-выражений-и-fifo-очередь">Семинар 9</a> · 15.12.2026</p>
+<p><a href="#лекция-10-universal-references-perfect-forwarding">Лекция 10</a> · <a href="#лекция-9-value-categories-move-semantics">Лекция 9</a> · <a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-10/main.html">Слайды лекции 10</a> · <a href="#семинар-9-категории-выражений-и-fifo-очередь">Семинар 9</a> · 15.12.2026</p>
 <p><a href="#кто-выбирает-копирование">move</a> · <a href="#как-передать-аргумент-дальше">forward</a> · <a href="#что-сохранить-внутри">decay</a> · <a href="#один-владелец">unique_ptr</a> · <a href="#общий-блок-управления">shared_ptr</a> · <a href="#почему-не-вызвался-ни-один-деструктор">weak_ptr</a> · <a href="#дорешка-10">Дорешка 10</a></p>
 <h2 id="кто-выбирает-копирование"><a class="header" href="#кто-выбирает-копирование">Кто выбирает копирование?</a></h2>
 <p>На <a href="#зачем-две-версии-push">прошлом семинаре</a> очередь принимала элемент двумя способами. Вспомним похожий пример с присваиванием векторов.</p>
@@ -7247,8 +9267,684 @@ Control remember(T* p) {
 <p>В последнем тесте есть цепочка <code>123 → 456 → 789</code>. Указатели вперёд сильные, назад слабые. Сохраним <code>auto tail = list-&gt;forward-&gt;forward;</code>, затем выполним <code>list = nullptr;</code>. Сколько деструкторов сработает?</p>
 <p>Два. У <code>123</code> исчез внешний владелец. Его разрушение отпустило <code>456</code>. У <code>789</code> ещё есть владелец <code>tail</code>, а <code>tail-&gt;backward.expired()</code> уже даёт <code>true</code>. Когда исчезнет <code>tail</code>, число вызовов деструкторов должно сравняться с числом созданных узлов.</p>
 <div style="break-before: page; page-break-before: always;"></div>
+<h1 id="лекция-11-variadic-templates-fold-expressions-ctad"><a class="header" href="#лекция-11-variadic-templates-fold-expressions-ctad">Лекция 11. Variadic Templates. Fold Expressions. CTAD.</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-11/main.html">Слайды</a> · <a href="#семинар-11-пакеты-параметров-кортежи-и-функторы">Семинар 11</a> · 22.12.2026</p>
+<p><a href="#сколько-конструкторов-нужно-wrapper">Wrapper</a> · <a href="#что-лежит-в-пакете">Пакеты</a> · <a href="#как-отделить-первый-элемент">Рекурсия</a> · <a href="#что-именно-повторяется">Распаковка</a> · <a href="#свёртки">Свёртки</a> · <a href="#ctad">CTAD</a> · <a href="#свои-правила-вывода">Deduction guides</a> · <a href="#как-обработать-stdvariant">overloaded</a></p>
+<h2 id="сколько-конструкторов-нужно-wrapper"><a class="header" href="#сколько-конструкторов-нужно-wrapper">Сколько конструкторов нужно Wrapper?</a></h2>
+<p>На <strong>14:01</strong> хотим положить объект <code>T</code> внутрь обёртки. У <code>T</code> могут быть разные конструкторы. Для строки, например, удобно написать <code>std::string("abc")</code> или <code>std::string(3, 'a')</code>. Попробуем поддержать оба варианта.</p>
+<pre><code class="language-cpp">template&lt;class T&gt;
+struct Wrapper {
+    T value;
+
+    template&lt;class A&gt;
+    Wrapper(A&amp;&amp; a) : value(a) {}
+
+    template&lt;class A, class B&gt;
+    Wrapper(A&amp;&amp; a, B&amp;&amp; b) : value(a, b) {}
+};
+</code></pre>
+<p>Сколько здесь проблем?</p>
+<ol>
+<li>Только что на <a href="#идеальная-передача">лекции 10</a> выяснили, что <code>a</code> и <code>b</code> в теле функции — lvalue. Если <code>T</code> ждёт, например, <code>std::unique_ptr&lt;int&gt;</code> по значению, попытка копирования не пройдёт.</li>
+<li>Придётся написать ещё один конструктор для трёх аргументов. Потом для четырёх. И мы забыли случай без аргументов.</li>
+<li>Одноаргументный шаблон может <a href="#кто-украл-копирование">перехватить копирование</a> самого <code>Wrapper</code>.</li>
+</ol>
+<p>С <strong>15:31</strong> вместо отдельных перегрузок пишем один шаблон. Добавим тег <code>std::in_place</code>, который на <strong>17:02</strong> предложили использовать для третьего пункта.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;memory&gt;
+#include &lt;string&gt;
+#include &lt;utility&gt;
+
+template&lt;class T&gt;
+struct Wrapper {
+    T value;
+
+    template&lt;class... Args&gt;
+    explicit Wrapper(std::in_place_t, Args&amp;&amp;... args)
+        : value(std::forward&lt;Args&gt;(args)...) {}
+};
+
+int main() {
+    Wrapper&lt;std::string&gt; empty(std::in_place);
+    Wrapper&lt;std::string&gt; one(std::in_place, "abc");
+    Wrapper&lt;std::string&gt; two(std::in_place, 3, 'a');
+    Wrapper&lt;std::string&gt; copy(two);
+    assert(empty.value.empty() &amp;&amp; one.value == "abc");
+    assert(copy.value == "aaa");
+
+    auto p = std::make_unique&lt;int&gt;(42);
+    Wrapper&lt;std::unique_ptr&lt;int&gt;&gt; w(std::in_place, std::move(p));
+    assert(!p &amp;&amp; *w.value == 42);
+}
+</code></pre>
+<p>Разберём вызов с <code>3</code> и <code>'a'</code>. У него три аргумента, первый из них — тег. Для остальных двух компилятор подставил следующие типы.</p>
+<pre><code class="language-text">Args                           int, char
+Args&amp;&amp;... args                 int&amp;&amp; n, char&amp;&amp; ch
+std::forward&lt;Args&gt;(args)...    std::forward&lt;int&gt;(n), std::forward&lt;char&gt;(ch)
+</code></pre>
+<p>Тег в конструктор строки не попал. Для <code>empty</code> за тегом вообще ничего нет, поэтому инициализатор превратился в <code>value()</code>. Для <code>copy</code> тег не передали, сработал обычный конструктор копирования. Похожим образом можно <a href="https://en.cppreference.com/w/cpp/utility/optional/optional.html">создать значение внутри <code>std::optional</code></a>.</p>
+<h3 id="мы-ведь-уже-умели-принимать-сколько-угодно-аргументов"><a class="header" href="#мы-ведь-уже-умели-принимать-сколько-угодно-аргументов">Мы ведь уже умели принимать сколько угодно аргументов</a></h3>
+<p>На <strong>18:04</strong> вспоминаем <a href="#многоточие-в-списке-параметров">многоточие в стиле C</a>. Чтобы вызвать <code>sumInts(3, 10, 20, 30)</code>, пришлось явно указать количество чисел. Внутри <code>va_arg(args, int)</code> мы сами обещали, что следующий аргумент можно прочитать как <code>int</code>. Что, если вместо 30 пришло <code>30.5</code>?</p>
+<p>В шаблоне количество аргументов и их типы уже есть у компилятора. Потребуем, чтобы все аргументы после вывода по значению были <code>int</code>.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+
+template&lt;class... Args&gt;
+int sumInts(Args... args) {
+    static_assert((std::is_same_v&lt;Args, int&gt; &amp;&amp; ...),
+                  "All arguments must be int");
+    return (0 + ... + args);
+}
+
+int main() {
+    const int x = 2;
+    assert(sumInts() == 0);
+    assert(sumInts(1, x) == 3);
+    assert(sumInts(10, 20, 30) == 60);
+    // sumInts(10, 20, 30.5);
+}
+</code></pre>
+<p>Для <code>x</code> вывели <code>int</code>, поскольку передавали по значению. Проверка пройдёт. Для <code>30.5</code> получится <code>double</code>, и уже при компиляции увидим наше сообщение. К обеим конструкциям с многоточием в скобках вернёмся в <a href="#свёртки">разделе про свёртки</a>.</p>
+<h2 id="что-лежит-в-пакете"><a class="header" href="#что-лежит-в-пакете">Что лежит в пакете?</a></h2>
+<p>На <strong>21:03</strong> разделяют две записи из первого примера.</p>
+<ul>
+<li><code>class... Args</code> объявляет <strong>пакет параметров шаблона</strong>. В данном случае каждый его элемент — тип.</li>
+<li><code>Args&amp;&amp;... args</code> раскрывает эти типы в параметры функции и объявляет <strong>пакет параметров функции</strong> <code>args</code>. Через него мы обращаемся к самим аргументам.</li>
+</ul>
+<p><a href="https://eel.is/c++draft/temp.variadic">Пакет</a> может содержать ноль или больше элементов. Шаблон с пакетом параметров называют вариативным. Из <a href="#что-подставляем-в-угловые-скобки">лекции 8</a> помним, что в угловые скобки можно передавать типы, значения и другие шаблоны. Для всех трёх случаев есть пакеты.</p>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+
+template&lt;int... Ns&gt;
+struct Numbers {};
+
+template&lt;class... Ts&gt;
+struct Types {
+    static constexpr std::size_t count = sizeof...(Ts);
+};
+
+template&lt;template&lt;class&gt; class... Templates&gt;
+struct Factories {};
+
+template&lt;class T&gt;
+struct Box {};
+
+template&lt;class... Args&gt;
+constexpr std::size_t count(const Args&amp;... args) {
+    static_assert(sizeof...(Args) == sizeof...(args));
+    return sizeof...(args);
+}
+
+int main() {
+    using N = Numbers&lt;1, 2, 3&gt;;
+    using F = Factories&lt;Box, Box&gt;;
+    static_assert(sizeof(N) &gt; 0 &amp;&amp; sizeof(F) &gt; 0);
+    static_assert(Types&lt;&gt;::count == 0);
+    static_assert(Types&lt;int, double, int&gt;::count == 3);
+    static_assert(count(42, 'x', 3.14) == 3);
+}
+</code></pre>
+<p>У <code>Types&lt;int, double, int&gt;</code> первый и последний тип совпадают. Всё равно элементов три. <code>sizeof...(Ts)</code> возвращает количество элементов пакета. Тип результата — <code>std::size_t</code>. Для сравнения, <code>sizeof(Types&lt;int, double, int&gt;)</code> даёт размер объекта класса в байтах.</p>
+<h3 id="можно-ли-поставить-что-то-после-пакета"><a class="header" href="#можно-ли-поставить-что-то-после-пакета">Можно ли поставить что-то после пакета?</a></h3>
+<p>Вопрос на <strong>23:02</strong>. Возьмём два списка параметров, почти одинаковых на вид.</p>
+<pre><code class="language-cpp">template&lt;class First, class... Rest&gt;
+struct Good {};
+
+// template&lt;class... Ts, class Last&gt; struct Bad {};
+// template&lt;class... Ts, class Last = int&gt; struct BadDefault {};
+</code></pre>
+<p>В первичном шаблоне класса пакет должен стоять последним. Даже аргумент по умолчанию у <code>Last</code> не поможет. В шаблоне функции следом за пакетом <a href="https://eel.is/c++draft/temp.param">разрешены параметры</a>, которые можно вывести из списка параметров функции или получить по умолчанию.</p>
+<pre><code class="language-cpp">#include &lt;type_traits&gt;
+
+template&lt;class... Ts, class U&gt;
+void f(U) {
+    static_assert(sizeof...(Ts) == 2);
+    static_assert(std::is_same_v&lt;U, char&gt;);
+}
+
+template&lt;class... Ts, class U = int&gt;
+void g() {
+    static_assert(sizeof...(Ts) == 2);
+    static_assert(std::is_same_v&lt;U, int&gt;);
+}
+
+int main() {
+    f&lt;int, double&gt;('a');
+    g&lt;int, double&gt;();
+}
+</code></pre>
+<p><code>int</code> и <code>double</code> попали в <code>Ts</code>. У <code>f</code> значение <code>U</code> получили из <code>'a'</code>, у <code>g</code> взяли <code>int</code> по умолчанию.</p>
+<p>А если переставить многоточие в списке <strong>параметров функции</strong>?</p>
+<pre><code class="language-cpp">template&lt;class... Ts&gt;
+void h(Ts... values, int last) {}
+
+void example() {
+    // h(1, 2, 3);     // сколько аргументов отдать в values?
+    h&lt;int, int&gt;(1, 2, 3);
+}
+</code></pre>
+<p>Здесь последний <code>int</code> известен. Однако для пакета параметров функции, который не стоит в конце, <a href="https://eel.is/c++draft/temp.deduct.call">вывод из вызова не выполняется</a>. Компилятор не перебирает разбиения списка аргументов. Во второй строке вызова мы явно указали два типа, и граница известна.</p>
+<h3 id="а-два-пакета-сразу"><a class="header" href="#а-два-пакета-сразу">А два пакета сразу?</a></h3>
+<p>На <strong>24:41</strong> рассматривают частичную специализацию. В ней границы пакета можно определить по форме типа. Например, у типа функции отдельно видны результат и параметры.</p>
+<pre><code class="language-cpp">#include &lt;cstddef&gt;
+#include &lt;tuple&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+template&lt;class T&gt;
+struct FuncTraits;
+
+template&lt;class... Args, class Ret&gt;
+struct FuncTraits&lt;Ret(Args...)&gt; {
+    using return_type = Ret;
+    static constexpr std::size_t arity = sizeof...(Args);
+};
+
+template&lt;class T, class U&gt;
+struct Zip;
+
+template&lt;class... Ts, class... Us&gt;
+struct Zip&lt;std::tuple&lt;Ts...&gt;, std::tuple&lt;Us...&gt;&gt; {
+    using type = std::tuple&lt;std::pair&lt;Ts, Us&gt;...&gt;;
+};
+
+int main() {
+    using F = FuncTraits&lt;double(int, char, bool)&gt;;
+    static_assert(F::arity == 3);
+    static_assert(std::is_same_v&lt;F::return_type, double&gt;);
+
+    using Z = Zip&lt;std::tuple&lt;int, char&gt;, std::tuple&lt;double, bool&gt;&gt;::type;
+    using Expected = std::tuple&lt;std::pair&lt;int, double&gt;, std::pair&lt;char, bool&gt;&gt;;
+    static_assert(std::is_same_v&lt;Z, Expected&gt;);
+}
+</code></pre>
+<p>У <code>Zip</code> один пакет извлекли из левого кортежа, другой из правого. Посмотрим на <code>std::pair&lt;Ts, Us&gt;...</code>.</p>
+<pre><code class="language-text">Ts          int              char
+Us          double           bool
+             ↓                ↓
+пары    pair&lt;int, double&gt;   pair&lt;char, bool&gt;
+</code></pre>
+<p>Оба пакета раскрываются в одном образце, поэтому элементы берутся попарно. У пакетов должна быть одинаковая длина. Для двух кортежей длины 2 получится ровно две пары.</p>
+<h2 id="как-отделить-первый-элемент"><a class="header" href="#как-отделить-первый-элемент">Как отделить первый элемент?</a></h2>
+<p>С <strong>26:53</strong> вычисляем сумму чисел, которые известны ещё при компиляции. Хотим, чтобы выражение <code>IntSum&lt;1, 2, 3&gt;::value</code> можно было проверить через <code>static_assert</code>.</p>
+<pre><code class="language-cpp">template&lt;int... Ns&gt;
+struct IntSum;
+
+template&lt;&gt;
+struct IntSum&lt;&gt; {
+    static constexpr int value = 0;
+};
+
+template&lt;int First, int... Rest&gt;
+struct IntSum&lt;First, Rest...&gt; {
+    static constexpr int value = First + IntSum&lt;Rest...&gt;::value;
+};
+
+static_assert(IntSum&lt;&gt;::value == 0);
+static_assert(IntSum&lt;2&gt;::value == 2);
+static_assert(IntSum&lt;1, 2, 3&gt;::value == 6);
+</code></pre>
+<p>У первичного шаблона есть только объявление. <code>IntSum&lt;&gt;</code> — полная специализация для пустого пакета. В частичной специализации для непустого пакета отделили одно число и передали остальные в тот же шаблон.</p>
+<pre><code class="language-text">IntSum&lt;1, 2, 3&gt;::value
+= 1 + IntSum&lt;2, 3&gt;::value
+= 1 + (2 + IntSum&lt;3&gt;::value)
+= 1 + (2 + (3 + IntSum&lt;&gt;::value))
+= 1 + (2 + (3 + 0))
+</code></pre>
+<p>Здесь не будет рекурсивных вызовов функций во время выполнения. Компилятор инстанцирует специализации с всё более короткими списками аргументов. Похожий приём был в <a href="#1-fibonaccinumber"><code>FibonacciNumber</code> на семинаре 8</a>.</p>
+<h3 id="теперь-сложим-в-кортеж-объекты-разных-типов"><a class="header" href="#теперь-сложим-в-кортеж-объекты-разных-типов">Теперь сложим в кортеж объекты разных типов</a></h3>
+<p>С <strong>31:00</strong> применяем тот же приём к типам. Пусть у непустого кортежа есть первый элемент и ещё один кортеж из оставшихся элементов.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;string&gt;
+
+template&lt;class... Ts&gt;
+struct Tuple {};
+
+template&lt;class Head, class... Tail&gt;
+struct Tuple&lt;Head, Tail...&gt; {
+    Head head;
+    Tuple&lt;Tail...&gt; tail;
+
+    Tuple(const Head&amp; h, const Tail&amp;... t)
+        : head(h), tail(t...) {}
+};
+
+int main() {
+    Tuple&lt;int, double, std::string&gt; t{1, 2.5, "abc"};
+    assert(t.head == 1);
+    assert(t.tail.head == 2.5);
+    assert(t.tail.tail.head == "abc");
+}
+</code></pre>
+<pre><code class="language-text">Tuple&lt;int, double, string&gt;
+├── head = 1
+└── tail = Tuple&lt;double, string&gt;
+    ├── head = 2.5
+    └── tail = Tuple&lt;string&gt;
+        ├── head = "abc"
+        └── tail = Tuple&lt;&gt;
+</code></pre>
+<p>В последнем узле пакет <code>Tail</code> пуст, поэтому <code>tail(t...)</code> превращается в <code>tail()</code>. Для <code>Tuple&lt;&gt;</code> подходит первичный шаблон. В этом учебном варианте элементы копируются. Как дать имена вроде <code>get&lt;2&gt;</code> и обойтись без ручного <code>tail.tail</code>, разбираем <a href="#от-пары-к-кортежу">на семинаре 11</a>.</p>
+<h2 id="что-именно-повторяется"><a class="header" href="#что-именно-повторяется">Что именно повторяется?</a></h2>
+<p>На <strong>34:00</strong> формулируют правило для <em>pack expansion</em>. Перед многоточием есть образец (<em>pattern</em>). При раскрытии пакета компилятор подставляет в него по очереди каждый элемент. Самая интересная часть задачи — определить границы образца.</p>
+<pre><code class="language-cpp">template&lt;class... Ts&gt;
+int f(Ts&amp;&amp;...) { return 0; }
+
+template&lt;class... Args&gt;
+void g(Args... args) {
+    f(args...);
+    f(++args...);
+    f(static_cast&lt;const Args&amp;&gt;(args)...);
+    f(f(args...) + args...);
+}
+</code></pre>
+<p>Для <code>g(1, 2, 3)</code> представим, что у параметров имена <code>a</code>, <code>b</code> и <code>c</code>. На слайде есть <a href="https://cppinsights.io/s/42b1d10f">пример для C++ Insights</a>. Попробуем раскрыть первые три строки вручную.</p>
+<pre><code class="language-cpp">f(a, b, c);
+f(++a, ++b, ++c);
+f(static_cast&lt;const int&amp;&gt;(a),
+  static_cast&lt;const int&amp;&gt;(b),
+  static_cast&lt;const int&amp;&gt;(c));
+</code></pre>
+<p>Во второй строке повторилось всё выражение <code>++args</code>. В третьей одновременно раскрылись типы <code>Args</code> и соответствующие им параметры <code>args</code>. После инкрементов значения локальных переменных равны 2, 3 и 4. Порядок вычисления разных аргументов вызова здесь не задаём.</p>
+<h3 id="сколько-раз-позовут-f"><a class="header" href="#сколько-раз-позовут-f">Сколько раз позовут f?</a></h3>
+<p>Вопрос с <strong>36:38</strong>. В строке <code>f(f(args...) + args...);</code> два многоточия. Сначала раскроем внутренний пакет. Во внешнем образце останется ещё один <code>args</code>.</p>
+<pre><code class="language-text">f( f(args...) + args... )
+       ↓
+f( f(a, b, c) + args... )
+       ↓
+f( f(a, b, c) + a, f(a, b, c) + b, f(a, b, c) + c )
+</code></pre>
+<p>Получились три внутренних вызова и один внешний. Проверим, что внутреннее выражение действительно вычисляется три раза. В новом опыте уберём предыдущие инкременты, а <code>f</code> будет возвращать сумму.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+
+int calls = 0;
+
+template&lt;class... Ts&gt;
+int f(Ts... xs) {
+    ++calls;
+    return (0 + ... + xs);
+}
+
+template&lt;class... Args&gt;
+int g(Args... args) {
+    return f(f(args...) + args...);
+}
+
+int main() {
+    int answer = g(1, 2, 3);
+    std::cout &lt;&lt; answer &lt;&lt; ' ' &lt;&lt; calls &lt;&lt; '\n';
+    assert(answer == 24 &amp;&amp; calls == 4);
+}
+</code></pre>
+<p>Каждый внутренний вызов дал 6. Внешний получил <code>7, 8, 9</code> и вернул 24. А при <code>g()</code> образец не повторится ни разу, останется один внешний вызов <code>f()</code>. К нему мы подготовились, положив в сумму начальный ноль.</p>
+<p>Вопрос на <strong>40:00</strong>. Достаточно ли, чтобы объекты умели складываться друг с другом? В примере, где <code>f</code> возвращает <code>int</code>, снаружи требуется ещё и выражение <code>int + аргумент</code> для каждого элемента. Наличие только <code>T + T</code> этого не гарантирует.</p>
+<h3 id="ещё-три-места-где-можно-раскрыть-пакет"><a class="header" href="#ещё-три-места-где-можно-раскрыть-пакет">Ещё три места, где можно раскрыть пакет</a></h3>
+<p>На <strong>42:00</strong> берём <code>MyClass&lt;int, bool, short&gt;</code>. У него первый тип отделён от двух оставшихся.</p>
+<pre><code class="language-cpp">#include &lt;type_traits&gt;
+
+template&lt;class... Ts&gt;
+struct Container {};
+
+template&lt;class A, class... Args&gt;
+struct MyClass {
+    Container&lt;A, Args...&gt; first;
+    Container&lt;Args..., A&gt; last;
+
+    template&lt;Args... values&gt;
+    struct Data {};
+};
+
+int main() {
+    using M = MyClass&lt;int, bool, short&gt;;
+    static_assert(std::is_same_v&lt;decltype(M::first), Container&lt;int, bool, short&gt;&gt;);
+    static_assert(std::is_same_v&lt;decltype(M::last), Container&lt;bool, short, int&gt;&gt;);
+    using D = M::Data&lt;true, 1&gt;;
+    static_assert(std::is_empty_v&lt;D&gt;);
+}
+</code></pre>
+<p>Почему у <code>last</code> разрешено что-то поставить после <code>Args...</code>? Там мы уже передаём <strong>аргументы</strong> в <code>Container</code>. Правило про последнюю позицию относилось к объявлению пакета <strong>параметров</strong>. А в <code>Data</code> раскрыли типы <code>bool, short</code> и получили два параметра-значения, как если бы написали <code>template&lt;bool x, short y&gt;</code>.</p>
+<p>Чуть интереснее пример с <strong>43:41</strong>. Есть два класса с одноимёнными методами. Как собрать перегрузки в одном месте?</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;utility&gt;
+
+struct A { void method(int)    { std::cout &lt;&lt; "A "; } };
+struct B { void method(double) { std::cout &lt;&lt; "B "; } };
+
+template&lt;class... Mixins&gt;
+struct MethodCombiner : Mixins... {
+    MethodCombiner(Mixins... xs) : Mixins(std::move(xs))... {}
+    using Mixins::method...;
+};
+
+int main() {
+    MethodCombiner&lt;A, B&gt; both{A{}, B{}};
+    both.method(1);
+    both.method(2.9);
+}
+</code></pre>
+<pre><code class="language-text">A B
+</code></pre>
+<ol>
+<li><code>: Mixins...</code> превратилось в наследование от <code>A, B</code>.</li>
+<li><code>Mixins(std::move(xs))...</code> вызывает конструктор каждой базы со своим аргументом.</li>
+<li><code>using Mixins::method...;</code> превратилось в <code>using A::method; using B::method;</code>.</li>
+</ol>
+<p>Если убрать <code>using</code>, поиск имени в двух базах будет <a href="#если-в-обеих-базах-есть-p">неоднозначным</a>. До сравнения <code>int</code> и <code>double</code> дело не дойдёт. Благодаря <code>using</code> обе функции попали в один набор перегрузок.</p>
+<h2 id="свёртки"><a class="header" href="#свёртки">Свёртки</a></h2>
+<p>На <strong>46:35</strong> вернёмся к суммированию. Сколько функций нужно написать, если разрешены пакеты, а свёртками пользоваться пока нельзя?</p>
+<pre><code class="language-cpp">constexpr int sum() { return 0; }
+
+template&lt;class First, class... Rest&gt;
+constexpr int sum(First first, Rest... rest) {
+    return first + sum(rest...);
+}
+
+static_assert(sum(1, 2, 3) == 6);
+</code></pre>
+<p>Получили рекурсию, как у <code>IntSum</code>. Отличие в том, что теперь суммируем аргументы функции. С C++17 всю цепочку сложений можно записать одним <a href="https://eel.is/c++draft/expr.prim.fold">fold expression</a>.</p>
+<pre><code class="language-cpp">template&lt;class... Args&gt;
+constexpr auto sum(Args... args) {
+    return (0 + ... + args);
+}
+
+static_assert(sum() == 0);
+static_assert(sum(1, 2, 3) == 6);
+</code></pre>
+<p>В <code>f(args...)</code> получили список аргументов. В <code>(0 + ... + args)</code> получили одно выражение <code>(((0 + a) + b) + c)</code>. Внешние круглые скобки у свёртки обязательны.</p>
+<h3 id="как-расставятся-скобки"><a class="header" href="#как-расставятся-скобки">Как расставятся скобки?</a></h3>
+<p>На <strong>48:37</strong> вместо сложения берут вычитание. Так сразу видно, с какой стороны начали группировать.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+template&lt;class... Args&gt;
+void example(Args... xs) {
+    std::cout &lt;&lt; (... - xs) &lt;&lt; ' ' &lt;&lt; (xs - ...) &lt;&lt; '\n';
+    std::cout &lt;&lt; (10 - ... - xs) &lt;&lt; ' ' &lt;&lt; (xs - ... - 10) &lt;&lt; '\n';
+}
+
+int main() {
+    example(1, 2, 3);
+}
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Запись</th><th>Вариант</th><th>Раскрытие</th><th>Результат</th></tr>
+</thead>
+<tbody>
+<tr><td><code>(... - xs)</code></td><td>Унарная левая</td><td><code>(1 - 2) - 3</code></td><td>−4</td></tr>
+<tr><td><code>(xs - ...)</code></td><td>Унарная правая</td><td><code>1 - (2 - 3)</code></td><td>2</td></tr>
+<tr><td><code>(10 - ... - xs)</code></td><td>Бинарная левая</td><td><code>((10 - 1) - 2) - 3</code></td><td>4</td></tr>
+<tr><td><code>(xs - ... - 10)</code></td><td>Бинарная правая</td><td><code>1 - (2 - (3 - 10))</code></td><td>−8</td></tr>
+</tbody>
+</table>
+</div>
+<p>В левой свёртке многоточие слева от пакета, скобки накапливаются слева. В правой наоборот. У бинарной свёртки есть начальное выражение. Оператор по обе стороны от многоточия должен совпадать.</p>
+<p>Скобки определяют группировку. Порядок вычисления операндов зависит ещё и от оператора. Встроенные <code>&amp;&amp;</code> и <code>||</code> вычисляют левый операнд первым и могут пропустить правый. У обычного <code>+</code> такой гарантии последовательности нет. Даже для сложения смена скобок иногда меняет результат, например из-за округления чисел с плавающей точкой.</p>
+<h3 id="что-произойдёт-с-пустым-пакетом"><a class="header" href="#что-произойдёт-с-пустым-пакетом">Что произойдёт с пустым пакетом?</a></h3>
+<p>У <code>(0 + ... + args)</code> останется 0. А для <code>(... + args)</code> непонятно, какой тип нуля возвращать. Встроенного решения для пустой унарной свёртки по <code>+</code> нет.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Унарная свёртка</th><th>Результат для пустого пакета</th></tr>
+</thead>
+<tbody>
+<tr><td><code>(xs &amp;&amp; ...)</code></td><td><code>true</code></td></tr>
+<tr><td><code>(xs || ...)</code></td><td><code>false</code></td></tr>
+<tr><td><code>(xs, ...)</code></td><td><code>void()</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Вот почему <code>sumInts()</code> из начала лекции работает. Проверка «все аргументы имеют тип <code>int</code>» для пустого набора истинна, а сумме мы сами дали начальное значение. <a href="#all-и-any">Упражнение про <code>all</code> и <code>any</code></a>.</p>
+<h3 id="как-напечатать-через-пробел"><a class="header" href="#как-напечатать-через-пробел">Как напечатать через пробел?</a></h3>
+<p>На <strong>52:42</strong> попробуем свернуть <code>operator&lt;&lt;</code>. У него полезный результат — ссылка на поток, которую можно сразу передать в следующее выражение.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+template&lt;class... Args&gt;
+void together(const Args&amp;... args) {
+    (std::cout &lt;&lt; ... &lt;&lt; args);
+}
+
+template&lt;class... Args&gt;
+void separated(const Args&amp;... args) {
+    const char* sep = "";
+    auto printOne = [&amp;](const auto&amp; x) {
+        std::cout &lt;&lt; sep &lt;&lt; x;
+        sep = " ";
+    };
+    (..., printOne(args));
+}
+
+int main() {
+    together(42, "abc", 3);
+    std::cout &lt;&lt; '\n';
+    separated(42, "abc", 3);
+    std::cout &lt;&lt; '\n';
+}
+</code></pre>
+<pre><code class="language-text">42abc3
+42 abc 3
+</code></pre>
+<p>В первой функции между аргументами нет разделителей. Во второй вызываем <code>printOne</code> для каждого аргумента. Она возвращает <code>void</code>, поэтому здесь работает встроенная <a href="#запятая-тернарный-оператор-и-endl">запятая</a>. Сначала напечатали число без пробела и сменили разделитель. Следующие два вызова уже добавили пробел слева. Лишнего пробела в конце нет.</p>
+<h2 id="ctad"><a class="header" href="#ctad">CTAD</a></h2>
+<p>На <strong>58:00</strong> возвращаемся к <a href="#а-зачем-раньше-писали-make_pair">примеру с <code>make_pair</code></a>. С C++17 при создании объекта компилятор во многих случаях умеет сам определить аргументы шаблона класса. Это <strong>Class Template Argument Deduction</strong>.</p>
+<pre><code class="language-cpp">#include &lt;mutex&gt;
+#include &lt;tuple&gt;
+#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+int main() {
+    std::pair&lt;int, double&gt; p1{1, 2.0};
+    auto p2 = std::make_pair(1, 2.0);
+    std::pair p3{1, 2.0};
+    std::tuple t{1, 2.0, 'a'};
+    static_assert(std::is_same_v&lt;decltype(p1), decltype(p2)&gt;);
+    static_assert(std::is_same_v&lt;decltype(p2), decltype(p3)&gt;);
+    static_assert(std::is_same_v&lt;decltype(t), std::tuple&lt;int, double, char&gt;&gt;);
+
+    std::mutex m;
+    std::lock_guard lock{m};
+    static_assert(std::is_same_v&lt;decltype(lock), std::lock_guard&lt;std::mutex&gt;&gt;);
+    // std::pair&lt;int&gt; bad{1, 2.0};
+}
+</code></pre>
+<p>У <code>std::pair</code> нельзя дописать только первый аргумент и попросить CTAD вывести второй. Как только появились угловые скобки, задействуются обычные правила задания аргументов, включая значения по умолчанию. У второго параметра <code>std::pair</code> значения по умолчанию нет.</p>
+<p>И ещё одно ограничение. Для функции, принимающей любую пару, придётся написать, например, <code>template&lt;class T, class U&gt; void use(const std::pair&lt;T, U&gt;&amp; p)</code>. В объявлении параметра <code>void use(std::pair p)</code> нет инициализатора, по которому мы могли бы вывести специализацию класса.</p>
+<h3 id="кто-выбрал-boxint-и-кто-напечатал-int"><a class="header" href="#кто-выбрал-boxint-и-кто-напечатал-int">Кто выбрал <code>Box&lt;int&gt;</code> и кто напечатал <code>int&amp;</code>?</a></h3>
+<p>Задача с <strong>1:02:48</strong>. Есть два конструктора. Один использует <code>T</code>, другой принимает <code>int&amp;</code> независимо от того, что такое <code>T</code>.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+template&lt;class T&gt;
+struct Box {
+    Box(const T&amp;) { std::cout &lt;&lt; "const T&amp;\n"; }
+    Box(int&amp;)     { std::cout &lt;&lt; "int&amp;\n"; }
+};
+
+int main() {
+    int x = 42;
+    const int cx = 42;
+    Box a{x};
+    Box b{cx};
+    Box c{42};
+
+    static_assert(std::is_same_v&lt;decltype(a), Box&lt;int&gt;&gt;);
+    static_assert(std::is_same_v&lt;decltype(b), Box&lt;int&gt;&gt;);
+    static_assert(std::is_same_v&lt;decltype(c), Box&lt;int&gt;&gt;);
+}
+</code></pre>
+<pre><code class="language-text">int&amp;
+const T&amp;
+const T&amp;
+</code></pre>
+<p>Чтобы понять первую строку, разделим <a href="https://eel.is/c++draft/over.match.class.deduct">вывод типа и инициализацию</a>.</p>
+<p><strong>Шаг 1. Какой класс строим?</strong> Представим, что из объявлений конструкторов получили два правила вывода (<em>deduction guides</em>).</p>
+<pre><code class="language-text">template&lt;class T&gt; Box(const T&amp;) -&gt; Box&lt;T&gt;
+template&lt;class T&gt; Box(int&amp;)     -&gt; Box&lt;T&gt;
+</code></pre>
+<p>Из <code>const T&amp;</code> и переданного <code>x</code> удалось вывести <code>T = int</code>. Во втором правиле параметр <code>int&amp;</code> ничего не говорит о <code>T</code>. Мы могли написать <code>Box&lt;double&gt; d{x}</code> или <code>Box&lt;char&gt; e{x}</code>. Оба класса имеют конструктор от <code>int&amp;</code>. Поэтому тип <code>Box&lt;int&gt;</code> помогло получить первое правило.</p>
+<p><strong>Шаг 2. Как создать объект этого класса?</strong> Теперь задача выглядит как <code>Box&lt;int&gt; a{x};</code>. Доступны два конструктора, <code>Box(const int&amp;)</code> и <code>Box(int&amp;)</code>. Переменная <code>x</code> — изменяемое lvalue, для неё лучше <code>int&amp;</code>. Вывели тип по первому конструктору, вызвали второй.</p>
+<p>Для <code>cx</code> и для литерала <code>42</code> обычная изменяемая lvalue-ссылка не подходит. В этих случаях выбрали <code>const int&amp;</code>.</p>
+<h2 id="свои-правила-вывода"><a class="header" href="#свои-правила-вывода">Свои правила вывода</a></h2>
+<p>На <strong>1:08:08</strong> строим контейнер по двум итераторам. В сигнатуре конструктора есть тип итератора <code>Iter</code>. А в угловых скобках у контейнера хотим увидеть тип <strong>элемента</strong>. Как объяснить эту связь компилятору?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;iterator&gt;
+#include &lt;string&gt;
+#include &lt;type_traits&gt;
+#include &lt;vector&gt;
+
+template&lt;class T&gt;
+struct Container {
+    std::vector&lt;T&gt; data;
+
+    Container(T x) : data{x} {}
+
+    template&lt;class Iter&gt;
+    Container(Iter first, Iter last) : data(first, last) {}
+};
+
+template&lt;class Iter&gt;
+Container(Iter, Iter) -&gt; Container&lt;typename std::iterator_traits&lt;Iter&gt;::value_type&gt;;
+
+explicit Container(const char*) -&gt; Container&lt;std::string&gt;;
+
+int main() {
+    std::vector&lt;double&gt; v{2.5, 4.5};
+    Container a(v.begin(), v.end());
+    static_assert(std::is_same_v&lt;decltype(a), Container&lt;double&gt;&gt;);
+    assert(a.data == v);
+
+    Container b("hello");
+    Container c = "hello";
+    static_assert(std::is_same_v&lt;decltype(b), Container&lt;std::string&gt;&gt;);
+    static_assert(std::is_same_v&lt;decltype(c), Container&lt;const char*&gt;&gt;);
+}
+</code></pre>
+<p>У <code>Container(Iter, Iter)</code> тип <code>T</code> в параметрах конструктора не встретился. Добавили <a href="https://eel.is/c++draft/temp.deduct.guide">правило вывода</a> в той же области видимости, что и класс. Через <code>std::iterator_traits&lt;Iter&gt;::value_type</code> достали <code>double</code>. Правило не имеет тела. Сами элементы в <code>data</code> по-прежнему кладёт конструктор.</p>
+<h3 id="почему-у-двух-hello-разные-типы"><a class="header" href="#почему-у-двух-hello-разные-типы">Почему у двух hello разные типы?</a></h3>
+<p>На <strong>1:09:15</strong> слово <code>explicit</code> встречается в третьем месте. Оно уже было у <a href="#как-запретить-лишнее-преобразование">конструктора и оператора преобразования</a>, а теперь стоит перед правилом вывода.</p>
+<ul>
+<li><code>Container b("hello")</code> — прямая инициализация. Наше правило для <code>const char*</code> участвует в выборе, получаем <code>Container&lt;std::string&gt;</code>. Вектор хранит отдельную строку.</li>
+<li><code>Container c = "hello"</code> — копирующая инициализация. Явное правило исключается. Из <code>Container(T)</code> при передаче массива по значению выводится <code>T = const char*</code>. Вектор хранит указатель на строковый литерал.</li>
+</ul>
+<p>В примере оба контейнера можно читать и после окончания строки инициализации. У литерала статическое время хранения. Если вместо него передать адрес локального массива, контейнер указателей не продлит жизнь массива.</p>
+<h3 id="вектор-или-вектор-векторов"><a class="header" href="#вектор-или-вектор-векторов">Вектор или вектор векторов?</a></h3>
+<p>Вопрос на <strong>1:12:17</strong>. Предскажем, какого типа <code>v2</code> и сколько в нём элементов.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+#include &lt;vector&gt;
+
+int main() {
+    std::vector v1{1, 2, 3};
+    std::vector v2{v1};
+    std::vector v3{v1, v1};
+
+    static_assert(std::is_same_v&lt;decltype(v2), std::vector&lt;int&gt;&gt;);
+    static_assert(std::is_same_v&lt;decltype(v3), std::vector&lt;std::vector&lt;int&gt;&gt;&gt;);
+    assert(v2.size() == 3 &amp;&amp; v3.size() == 2);
+    v1[0] = 100;
+    assert(v2[0] == 1 &amp;&amp; v3[0][0] == 1);
+}
+</code></pre>
+<p>Для <code>v2{v1}</code> есть специальный случай. В списке один объект того же шаблона класса. При выводе пропускается первая фаза рассмотрения конструкторов от <code>initializer_list</code>. Среди кандидатов есть <strong>copy deduction candidate</strong>, который позволяет из готового <code>std::vector&lt;int&gt;</code> вывести снова <code>std::vector&lt;int&gt;</code>. После выбора типа создаётся копия из трёх чисел.</p>
+<p>У <code>v3</code> аргументов два, специальный случай не подходит. Получился список из двух элементов типа <code>std::vector&lt;int&gt;</code>. Если нужен вектор из <strong>одного</strong> вектора, можно написать тип явно.</p>
+<pre><code class="language-cpp">std::vector&lt;std::vector&lt;int&gt;&gt; nested{v1};
+</code></pre>
+<h3 id="что-добавили-в-c20-и-c23"><a class="header" href="#что-добавили-в-c20-и-c23">Что добавили в C++20 и C++23?</a></h3>
+<p>На <strong>1:13:06</strong> разбирают ещё три формы вывода. Первая работает с агрегатом, вторая с псевдонимом шаблона.</p>
+<pre><code class="language-cpp">#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+template&lt;class T, class U&gt;
+struct Point { T x; U y; };
+
+template&lt;class T&gt;
+using IntPair = std::pair&lt;int, T&gt;;
+
+int main() {
+    Point p{1, 2.5};
+    IntPair ip{1, 2.5};
+    static_assert(std::is_same_v&lt;decltype(p), Point&lt;int, double&gt;&gt;);
+    static_assert(std::is_same_v&lt;decltype(ip), std::pair&lt;int, double&gt;&gt;);
+}
+</code></pre>
+<p>В <code>Point</code> нет пользовательского конструктора. Для такого агрегата с C++20 можно получить кандидата по его элементам. У <code>IntPair</code> первый тип зафиксирован в самом псевдониме. Остаётся вывести единственный <code>T</code>. Это и позволяет выразить то, что мы пытались сделать через <code>std::pair&lt;int&gt;</code>.</p>
+<p>Третья форма на <strong>1:15:13</strong> — вывод по унаследованному конструктору с C++23.</p>
+<pre><code class="language-cpp">// C++23, GCC 15
+#include &lt;type_traits&gt;
+
+template&lt;class T&gt;
+struct Base { Base(T) {} };
+
+template&lt;class T&gt;
+struct Derived : Base&lt;T&gt; {
+    using Base&lt;T&gt;::Base;
+};
+
+int main() {
+    Derived d{42};
+    static_assert(std::is_same_v&lt;decltype(d), Derived&lt;int&gt;&gt;);
+}
+</code></pre>
+<p>В <code>Derived</code> нет своего конструктора от <code>T</code>. Через <code>using</code> унаследовали конструктор <code>Base&lt;T&gt;</code>. При проверке с <code>-std=c++23</code> GCC 15.2 вывел <code>Derived&lt;int&gt;</code>. Apple Clang 21 в этом примере сообщил, что не нашёл подходящего правила вывода. На нём можно написать <code>Derived&lt;int&gt; d{42};</code> или добавить перед <code>main</code> своё правило.</p>
+<pre><code class="language-cpp">template&lt;class T&gt;
+Derived(T) -&gt; Derived&lt;T&gt;;
+</code></pre>
+<h2 id="как-обработать-stdvariant"><a class="header" href="#как-обработать-stdvariant">Как обработать std::variant?</a></h2>
+<p>На <strong>1:16:04</strong> собираем последнюю задачу из трёх уже знакомых конструкций. В <a href="#stdvariant"><code>std::variant</code></a> лежит одно из трёх значений. Хотим написать отдельную обработку для каждого типа и передать все три функции в <code>std::visit</code>.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;string&gt;
+#include &lt;variant&gt;
+
+template&lt;class... Fs&gt;
+struct overloaded : Fs... {
+    using Fs::operator()...;
+};
+
+int main() {
+    std::variant&lt;int, double, std::string&gt; v = 3.14;
+    auto print = overloaded{
+        [](int x) { std::cout &lt;&lt; "int " &lt;&lt; x &lt;&lt; '\n'; },
+        [](double x) { std::cout &lt;&lt; "double " &lt;&lt; x &lt;&lt; '\n'; },
+        [](const std::string&amp; s) { std::cout &lt;&lt; "string " &lt;&lt; s &lt;&lt; '\n'; }
+    };
+
+    std::visit(print, v);
+    v = std::string{"abc"};
+    std::visit(print, v);
+    v = 42;
+    std::visit(print, v);
+}
+</code></pre>
+<pre><code class="language-text">double 3.14
+string abc
+int 42
+</code></pre>
+<p>Какие типы подставились вместо <code>Fs</code>? У каждой лямбды свой тип замыкания. Назовём их <code>F1</code>, <code>F2</code> и <code>F3</code>. Для понимания раскроем пакет вручную.</p>
+<pre><code class="language-cpp">struct Visitor : F1, F2, F3 {
+    using F1::operator();
+    using F2::operator();
+    using F3::operator();
+};
+</code></pre>
+<p>Получился <a href="#ещё-три-места-где-можно-раскрыть-пакет"><code>MethodCombiner</code></a>, только вместо <code>method</code> у нас оператор вызова. Каждая лямбда инициализирует одну базу. CTAD для агрегатов вывел специализацию <code>overloaded&lt;F1, F2, F3&gt;</code>.</p>
+<p><a href="https://eel.is/c++draft/variant.visit"><code>std::visit</code></a> смотрит, какая альтернатива активна во время выполнения, и вызывает обработчик с её значением. Для каждой возможной альтернативы такой вызов должен быть корректным уже при компиляции. В этом варианте все три обработчика возвращают <code>void</code>.</p>
+<p>На <strong>1:21:34</strong> предлагают переключить стандарт на C++17. Раскрытие <code>using</code> уже работает, а вывод для агрегата ещё не появился. Чтобы пример собрался, достаточно добавить одно правило перед <code>main</code>.</p>
+<pre><code class="language-cpp">template&lt;class... Fs&gt;
+overloaded(Fs...) -&gt; overloaded&lt;Fs...&gt;;
+</code></pre>
+<h3 id="как-связаны-итераторы-и-правило-для-container"><a class="header" href="#как-связаны-итераторы-и-правило-для-container">Как связаны итераторы и правило для Container?</a></h3>
+<p>После слайдов (<strong>1:22:08</strong>) возвращаются к <a href="#итераторы-очереди">итераторам очереди с семинара 9</a>. У <code>Container</code> выше был конструктор с двумя итераторами. Какие операции нужны, чтобы по ним прочитать все элементы?</p>
+<pre><code class="language-cpp">template&lt;class Iter&gt;
+void printRange(Iter first, Iter last) {
+    for (; first != last; ++first)
+        std::cout &lt;&lt; *first &lt;&lt; ' ';
+}
+</code></pre>
+<p>У <code>begin()</code> и <code>end()</code> пустого контейнера значения совпадают. Поэтому сначала сравниваем, потом разыменовываем. <code>end()</code> обозначает границу за последним элементом. В таком обходе не нужны ни индекс, ни вычитание итераторов. Подойдёт и односвязная очередь, если её итератор поддерживает эти операции. Подробнее про <a href="#что-умеет-итератор">категории итераторов на семинаре 8</a>.</p>
+<p>На <a href="#семинар-11-пакеты-параметров-кортежи-и-функторы">семинаре 11</a> от распаковки аргументов переходим к обходу кортежа по индексам. Упражнения на эти приёмы — <a href="#1-логгер">логгер</a>, <a href="#2-event">события</a> и <a href="#3-tuple_utils"><code>tuple_utils</code></a>.</p>
+<div style="break-before: page; page-break-before: always;"></div>
 <h1 id="семинар-11-пакеты-параметров-кортежи-и-функторы"><a class="header" href="#семинар-11-пакеты-параметров-кортежи-и-функторы">Семинар 11. Пакеты параметров, кортежи и функторы</a></h1>
-<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-11/main.html">Слайды лекции 11</a> · <a href="https://godbolt.org/z/xsoaTcsKG">Примеры с занятия</a> · 22.12.2026</p>
+<p><a href="#лекция-11-variadic-templates-fold-expressions-ctad">Лекция 11</a> · <a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-11/main.html">Слайды лекции 11</a> · <a href="https://godbolt.org/z/xsoaTcsKG">Примеры с занятия</a> · 22.12.2026</p>
 <p><a href="#сколько-аргументов-у-фабрики">Пакеты</a> · <a href="#all-и-any">Свёртки</a> · <a href="#auto-decltype-и-скобки">Вывод типов</a> · <a href="#от-пары-к-кортежу">Кортежи</a> · <a href="#как-обойти-кортеж">Индексы</a> · <a href="#1-логгер">Логгер</a> · <a href="#2-event">События</a> · <a href="#3-tuple_utils">tuple_utils</a> · <a href="#4-join">join</a></p>
 <h2 id="сколько-аргументов-у-фабрики"><a class="header" href="#сколько-аргументов-у-фабрики">Сколько аргументов у фабрики?</a></h2>
 <p>В <a href="#дорешка-10">дорешке 10</a> фабрике умных указателей надо было передать в конструктор ноль, один или два аргумента. Сколько перегрузок придётся добавить для трёх и четырёх? Если объявить <strong>пакет параметров</strong>, ни одной.</p>

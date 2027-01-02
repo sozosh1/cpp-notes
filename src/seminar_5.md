@@ -1,6 +1,6 @@
 # Семинар 5. Классы, копирование и строки
 
-[Слайды лекции 5](https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-05/main.html) · [Репозиторий курса](https://github.com/cpp-practice/moderncpp-course-2627-public) · 13.10.2026
+[Лекция 5](./lection_5.md) · [Слайды лекции 5](https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-05/main.html) · [Репозиторий курса](https://github.com/cpp-practice/moderncpp-course-2627-public) · 13.10.2026
 
 [Post и PostsList](#post-и-postslist) · [Копирование](#что-копирует-компилятор) · [Copy-and-swap](#copy-and-swap) · [Правила трёх, пяти и нуля](#правила-трёх-пяти-и-нуля) · [Время жизни](#когда-вызовется-деструктор) · [StringView](#1-stringview) · [LazyString](#2-lazystring)
 

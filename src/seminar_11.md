@@ -1,6 +1,6 @@
 # Семинар 11. Пакеты параметров, кортежи и функторы
 
-[Слайды лекции 11](https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-11/main.html) · [Примеры с занятия](https://godbolt.org/z/xsoaTcsKG) · 22.12.2026
+[Лекция 11](./lection_11.md) · [Слайды лекции 11](https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-11/main.html) · [Примеры с занятия](https://godbolt.org/z/xsoaTcsKG) · 22.12.2026
 
 [Пакеты](#сколько-аргументов-у-фабрики) · [Свёртки](#all-и-any) · [Вывод типов](#auto-decltype-и-скобки) · [Кортежи](#от-пары-к-кортежу) · [Индексы](#как-обойти-кортеж) · [Логгер](#1-логгер) · [События](#2-event) · [tuple_utils](#3-tuple_utils) · [join](#4-join)
 

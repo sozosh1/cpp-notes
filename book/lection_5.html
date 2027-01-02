@@ -1,0 +1,942 @@
+<!DOCTYPE HTML>
+<html lang="ru" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Лекция 5. Classes - C++ Notes</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex-ffc966c8.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-5408237d.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">C++ Notes</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="лекция-5-classes"><a class="header" href="#лекция-5-classes">Лекция 5. Classes</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-05/main.html">Слайды</a> · <a href="./seminar_5.html">Семинар 5</a> · 13.10.2026</p>
+<p><a href="#сколько-весит-пустой-класс">Классы</a> · <a href="#где-живёт-статическое-поле">static</a> · <a href="#какому-объекту-принадлежит-x">Методы</a> · <a href="#что-защищает-const">const</a> · <a href="#указатели-на-члены-класса">Указатели на члены</a> · <a href="#сколько-объектов-создали">Конструкторы</a> · <a href="#куда-делся-конструктор-копирования">Копирование</a> · <a href="#кто-уничтожит-поля">Деструктор</a></p>
+<h2 id="сколько-весит-пустой-класс"><a class="header" href="#сколько-весит-пустой-класс">Сколько весит пустой класс?</a></h2>
+<p>Первый вопрос на <strong>7:37</strong>. У класса нет ни одного поля. В аудитории предложили ноль байт, потом восемь. Что тогда получится, если создать массив из ста таких объектов?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;iostream&gt;
+
+struct MyType {};
+
+int main() {
+    MyType objects[100];
+    std::cout &lt;&lt; sizeof(MyType) &lt;&lt; ' ' &lt;&lt; sizeof(objects) &lt;&lt; '\n';
+    assert(&amp;objects[0] != &amp;objects[1]);
+    assert(&amp;objects[0] + 1 == &amp;objects[1]);
+}
+</code></pre>
+<p>На нашей машине получится <code>1 100</code>. У двух соседних элементов должны быть разные адреса. Один байт для этого подходит, выделять под каждый элемент целый указатель незачем. Для <a href="https://eel.is/c++draft/intro.object">полного объекта класса</a> язык требует ненулевой размер. Конкретное значение <code>1</code> зависит от реализации.</p>
+<p>Здесь важно слово «полный». Когда такой класс станет базовой частью другого, компилятор в некоторых случаях сможет обойтись без дополнительного байта. К устройству объектов в памяти вернёмся на <a href="./lection_6.html#alignment-и-padding">лекции 6</a>.</p>
+<h2 id="что-изменится-если-заменить-struct-на-class"><a class="header" href="#что-изменится-если-заменить-struct-на-class">Что изменится, если заменить struct на class?</a></h2>
+<pre><code class="language-cpp">struct Car {
+    using Weight = float;
+    int fuel = 1;
+    void start() { --fuel; }
+};
+
+void drive() {
+    Car car;
+    Car::Weight baggage = 10.5f;
+    car.start();
+    int left = car.fuel;
+}
+</code></pre>
+<p>У <code>Car</code> уже три разных вида членов. <code>fuel</code> хранит состояние, <code>start</code> выполняет действие, <code>Weight</code> даёт имя типу. Чтобы написать <code>Car::Weight</code>, не пришлось заводить автомобиль. А у выражения <code>car.fuel</code> вполне конкретный вопрос — сколько бензина осталось <strong>у этой машины</strong>?</p>
+<p>Заменим только <code>struct</code> на <code>class</code>. Объявление <code>Car car;</code> по-прежнему работает. На следующих трёх строках получим ошибки доступа. По умолчанию у <code>struct</code> члены открыты (<code>public</code>), у <code>class</code> закрыты (<code>private</code>). Такое же различие у <a href="./lection_6.html#что-видно-наследнику">наследования по умолчанию</a>.</p>
+<h3 id="зачем-закрывать-поля"><a class="header" href="#зачем-закрывать-поля">Зачем закрывать поля?</a></h3>
+<p>В первом варианте можно снаружи написать <code>car.fuel = -100</code>. Да и сам <code>start</code> после двух вызовов оставит в баке минус один литр. Договоримся, что на пустом баке машина не заводится. Где это проверять?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+class Car {
+public:
+    using Weight = float;
+    enum class Status { started, empty };
+
+    Status start() {
+        if (fuel_ == 0)
+            return Status::empty;
+        --fuel_;
+        return Status::started;
+    }
+
+    int fuel() const { return fuel_; }
+
+private:
+    int fuel_ = 1;
+};
+
+int main() {
+    Car car;
+    assert(car.start() == Car::Status::started);
+    assert(car.start() == Car::Status::empty);
+    assert(car.fuel() == 0);
+    // car.fuel_ = -100;
+}
+</code></pre>
+<p>Условие «запас топлива неотрицателен» — <strong>инвариант</strong> класса. Для его проверки теперь достаточно посмотреть на начальное значение и все методы, меняющие поле. Вызывающему коду достаточно знать, какие результаты возвращает <code>start</code>. На <strong>15:37</strong> так разделяют публичный интерфейс и реализацию.</p>
+<p>Секции <code>public:</code> и <code>private:</code> можно повторять. Метки действуют на следующие за ними объявления до новой метки или конца класса. Под ними могут оказаться и поля, и методы, и вложенные классы, и псевдонимы типов, и перечисления. У <code>enum class Status</code> за значением идём через <code>Car::Status::empty</code>. Обычный <code>enum Status { started, empty };</code> ввёл бы имена элементов и в область <code>Car</code>.</p>
+<p>Ещё одна тонкость. <code>private</code> ограничивает доступ по классу. Метод одного автомобиля может посмотреть в закрытое поле другого автомобиля того же класса.</p>
+<pre><code class="language-cpp">// внутри Car
+bool has_more_fuel_than(const Car&amp; other) const {
+    return fuel_ &gt; other.fuel_;
+}
+</code></pre>
+<h3 id="что-можно-положить-в-поле"><a class="header" href="#что-можно-положить-в-поле">Что можно положить в поле?</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct Data {
+    int value;
+    int&amp; ref;
+    int* ptr;
+    int arr[2];
+};
+
+int main() {
+    int i = 10;
+    Data a{i, i, &amp;i, {1, 2}};
+    Data b = a;
+
+    b.value = 20;
+    b.arr[0] = 3;
+    b.ref = 42;
+
+    assert(a.value == 10 &amp;&amp; a.arr[0] == 1);
+    assert(i == 42 &amp;&amp; a.ref == 42 &amp;&amp; *a.ptr == 42);
+    assert(b.ptr == a.ptr);
+}
+</code></pre>
+<pre><code class="language-text">a   [ value = 10 | ref ──┐ | ptr ──┐ | arr = {1, 2} ]
+                         ├─────────┼────▶ i = 42
+b   [ value = 20 | ref ──┘ | ptr ──┘ | arr = {3, 2} ]
+</code></pre>
+<p>При копировании массива внутри класса скопировались оба элемента. У указателя скопировался адрес. Ссылочное поле копии привязалось к тому же <code>i</code>. Запись <code>b.ref = 42</code> изменила сам <code>i</code>. <a href="./lection_3.html#а-если-я-хочу-сослаться-на-другой-объект">Перепривязать ссылку</a> присваиванием нельзя. Поэтому у <code>Data</code> здесь есть сгенерированный конструктор копирования, а сгенерированный оператор копирующего присваивания <a href="https://eel.is/c++draft/class.copy.assign">удалён</a>.</p>
+<h3 id="если-в-фигурных-скобках-не-хватает-значений"><a class="header" href="#если-в-фигурных-скобках-не-хватает-значений">Если в фигурных скобках не хватает значений</a></h3>
+<p>Вопрос с <strong>1:10:19</strong>. Что получит <code>second</code>, если указать только <code>first</code>?</p>
+<pre><code class="language-cpp">struct Pair {
+    int first;
+    int second;
+};
+
+void example() {
+    Pair a;                         // оба int без начального значения
+    Pair b{};                       // 0, 0
+    Pair c{1};                      // 1, 0
+    Pair d{.first = 1, .second = 2}; // 1, 2
+    Pair e{.second = 2};            // 0, 2
+}
+</code></pre>
+<p><code>Pair</code> — агрегат. При <a href="https://eel.is/c++draft/dcl.init.aggr">агрегатной инициализации</a> для пропущенного поля сначала ищем инициализатор в самом классе. Если заменить объявление на <code>int second = 7;</code>, то у <code>b</code> и <code>c</code> второе поле станет семёркой. Когда такого инициализатора нет, пропущенный <code>int</code> получит ноль. Ссылку так пропустить нельзя, ей нужен объект.</p>
+<p>Вариант с именами полей появился в C++20. Имена можно пропускать, перечислять их нужно в порядке объявления. В <code>Pair a;</code> фигурных скобок вообще нет. Читать оба числа у такой локальной переменной до записи нельзя.</p>
+<h2 id="где-живёт-статическое-поле"><a class="header" href="#где-живёт-статическое-поле">Где живёт статическое поле?</a></h2>
+<p>На <strong>21:09</strong> появляется поле, для которого можно вообще не создавать объектов. Пусть у каждого билета свой номер, а выдаёт номера один счётчик.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct Ticket {
+    static int next;
+    int number = next++;
+};
+
+int Ticket::next = 10;
+
+int main() {
+    assert(Ticket::next == 10);
+    Ticket a;
+    Ticket b;
+    assert(a.number == 10 &amp;&amp; b.number == 11);
+    assert(Ticket::next == 12);
+    assert(&amp;a.next == &amp;b.next);
+}
+</code></pre>
+<pre><code class="language-text">a  [ number = 10 ]       b  [ number = 11 ]
+
+            Ticket::next = 12
+</code></pre>
+<p>У <code>a</code> и <code>b</code> разные <code>number</code>. Выражения <code>a.next</code>, <code>b.next</code> и <code>Ticket::next</code> именуют одну переменную. <a href="https://eel.is/c++draft/class.static.data">Статическое поле</a> хранится отдельно и в <code>sizeof(Ticket)</code> не входит. Для обращения к нему удобнее писать имя класса.</p>
+<h3 id="зачем-писать-int-два-раза"><a class="header" href="#зачем-писать-int-два-раза">Зачем писать int два раза?</a></h3>
+<p>Вопрос на <strong>24:50</strong> относится к двум разным местам программы. Класс обычно попадает в заголовок, который подключают несколько файлов.</p>
+<pre><code class="language-cpp">// ticket.hpp
+#pragma once
+struct Ticket {
+    static int next;        // объявление
+    int number = next++;
+};
+</code></pre>
+<pre><code class="language-cpp">// ticket.cpp
+#include "ticket.hpp"
+int Ticket::next = 10;      // определение
+</code></pre>
+<p>Что будет, если перенести вторую строчку в заголовок? Подключим его из <code>main.cpp</code> и <code>other.cpp</code>, получим два определения одной обычной переменной с внешним связыванием. Нарушили <a href="https://eel.is/c++draft/basic.def.odr">ODR</a>. <code>#pragma once</code> спасает от повторного включения в пределах <strong>одной</strong> единицы трансляции.</p>
+<p>На <strong>25:47</strong> уточняют, можно ли тогда присвоить <code>Ticket::next = 100</code>. Можно сколько угодно раз. При присваивании меняем значение уже существующей переменной. Определение у неё по-прежнему одно.</p>
+<p>С C++17 можно оставить всё в заголовке.</p>
+<pre><code class="language-cpp">struct Ticket {
+    inline static int next = 10;
+    int number = next++;
+};
+</code></pre>
+<p>Как и у <a href="./lection_4.html#inline"><code>inline</code>-функции</a>, одинаковые определения в разных единицах трансляции при соблюдении ODR обозначают одну сущность. Отдельная строчка в <code>ticket.cpp</code> больше не нужна.</p>
+<h3 id="почему-32-печатается-а-адрес-взять-не-получается"><a class="header" href="#почему-32-печатается-а-адрес-взять-не-получается">Почему 32 печатается, а адрес взять не получается?</a></h3>
+<p>На <strong>29:16</strong> поменяем у поля сразу две вещи. Сделаем его константой целого типа и зададим значение в классе.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct T {
+    static const int i = 32;
+};
+
+int main() {
+    std::cout &lt;&lt; T::i &lt;&lt; '\n';
+    // std::cout &lt;&lt; &amp;T::i &lt;&lt; '\n';
+}
+</code></pre>
+<p>Первая строчка работает. Чтобы передать <code>int</code> по значению, достаточно известного при компиляции числа 32. Второй строке нужна сама переменная по конкретному адресу. Такое использование называют <strong>odr-use</strong>. У <code>T::i</code> пока есть только объявление с инициализатором. На этапе компоновки можно увидеть <code>undefined reference to T::i</code>.</p>
+<p>Как починить?</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Внутри <code>T</code></th><th>Что добавить в одном <code>.cpp</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>static const int i = 32;</code></td><td><code>const int T::i;</code> без повторения инициализатора</td></tr>
+<tr><td><code>static const int i;</code></td><td><code>const int T::i = 32;</code></td></tr>
+<tr><td><code>inline static const int i = 32;</code></td><td>Уже определено в классе</td></tr>
+<tr><td><code>static constexpr int i = 32;</code></td><td>С C++17 такое поле неявно <code>inline</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>В первой строке работает специальное правило для констант целого типа и перечислений. Просто заменить <code>int</code> на <code>double</code> там не получится. В варианте с <code>constexpr</code> можно.</p>
+<p>Где мы уже встречали такую константу (<strong>32:22</strong>)? У каждой строки собственная длина. Значение «поиск закончился без результата» удобно сделать общим для всех строк одного типа.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;string&gt;
+
+int main() {
+    std::string text = "class Car";
+    assert(text.find("Car") == 6);
+    assert(text.find("Bus") == std::string::npos);
+}
+</code></pre>
+<p>При написании своего <a href="./seminar_5.html#1-stringview"><code>StringView</code></a> тоже понадобится <code>npos</code>. Проверять результат поиска стоит до прибавления единицы. Если <code>npos</code> — максимальное значение беззнакового типа, <code>npos + 1</code> даст ноль.</p>
+<h2 id="какому-объекту-принадлежит-x"><a class="header" href="#какому-объекту-принадлежит-x">Какому объекту принадлежит x?</a></h2>
+<p>На <strong>35:00</strong> переходим к функциям-членам. У нас есть вектор <code>(3, 4)</code>. Посчитаем расстояние от начала координат двумя способами.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;cmath&gt;
+
+struct Vec {
+    double x, y;
+
+    double norm2() const {
+        return std::sqrt(x * x + y * y);
+    }
+    double norm1() const;
+};
+
+double Vec::norm1() const {
+    return std::abs(this-&gt;x) + std::abs(this-&gt;y);
+}
+
+int main() {
+    const Vec v{3, 4};
+    assert(v.norm2() == 5);
+    assert(v.norm1() == 7);
+}
+</code></pre>
+<p><code>norm2</code> определили внутри класса. В обычном заголовочном файле такой метод неявно <code>inline</code>. Для <code>norm1</code> внутри оставили объявление, а снаружи написали <code>Vec::norm1</code>. Если хотим вынести и это определение в заголовок, который будет включаться в несколько <code>.cpp</code>, добавим к нему <code>inline</code>.</p>
+<p>Откуда в <code>norm2</code> взялись <code>x</code> и <code>y</code>? Метод получает объект, для которого его вызвали. Внутри есть указатель <a href="https://eel.is/c++draft/class.this"><code>this</code></a>. В выражении <code>v.norm2()</code> он указывает на <code>v</code>. В данном случае <code>x</code> и <code>this-&gt;x</code> означают одно и то же.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct Counter {
+    int n = 0;
+
+    Counter&amp; set(int n) {
+        this-&gt;n = n;
+        return *this;
+    }
+
+    const Counter* address() const { return this; }
+    static int initial() { return 0; }
+};
+
+int main() {
+    Counter c;
+    Counter&amp; ref = c.set(7);
+    assert(&amp;ref == &amp;c &amp;&amp; c.address() == &amp;c);
+    ref.set(Counter::initial());
+    assert(c.n == 0);
+}
+</code></pre>
+<p>Здесь <code>this-&gt;</code> уже пригодился. В <code>set</code> параметр <code>n</code> скрывает одноимённое поле. При <code>n = n</code> мы присвоили бы параметр самому себе. Через <code>*this</code> вернули ссылку на тот же счётчик.</p>
+<p>Что особенного у <code>initial</code>? Вызвать его можно даже до создания первого <code>Counter</code>. У статической функции нет <code>this</code>. Она может работать со статическими полями или получить конкретный объект аргументом. Приписать ей <code>const</code> после списка параметров нельзя. К какому объекту тогда относился бы этот <code>const</code>?</p>
+<h3 id="реализуем-value"><a class="header" href="#реализуем-value">Реализуем value()</a></h3>
+<p>Упражнение с <strong>40:00</strong>. Хотим, чтобы <code>holder.value() = 11</code> меняло число внутри объекта, а через <code>const ValueHolder&amp;</code> можно было только читать. Попытка вернуть <code>int</code> в обоих случаях ломает первую строчку. Если всегда возвращать <code>int&amp;</code>, возникает вопрос, что делать с константным объектом.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+
+class ValueHolder {
+public:
+    ValueHolder(int n) : value_(n) {}
+
+    int&amp; value() { return value_; }
+    int value() const { return value_; }
+
+private:
+    int value_;
+};
+
+int main() {
+    ValueHolder holder{10};
+    const ValueHolder&amp; view = holder;
+
+    holder.value() = 11;
+    assert(view.value() == 11);
+    // view.value() = 12;
+
+    static_assert(std::is_same_v&lt;decltype(holder.value()), int&amp;&gt;);
+    static_assert(std::is_same_v&lt;decltype(view.value()), int&gt;);
+}
+</code></pre>
+<p>В <a href="./lection_4.html#перегрузка">лекции 4</a> мы договорились, что различий в возвращаемом типе для перегрузки мало. Почему этот код работает? У методов различается ещё и тип объекта, через который их можно вызвать.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Вызов</th><th>Какие версии подходят</th><th>Тип <code>this</code> у выбранной версии</th></tr>
+</thead>
+<tbody>
+<tr><td><code>holder.value()</code></td><td>Обе, лучше подходит обычная</td><td><code>ValueHolder*</code></td></tr>
+<tr><td><code>view.value()</code></td><td>Только константная</td><td><code>const ValueHolder*</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Уберём обычную версию. Вызов <code>holder.value()</code> всё ещё разрешён, просто теперь он вернёт копию числа. Для большого поля вместо копии часто возвращают <code>const T&amp;</code>. Тогда надо следить, чтобы ссылка пережила все обращения к ней.</p>
+<h2 id="что-защищает-const"><a class="header" href="#что-защищает-const">Что защищает const?</a></h2>
+<p>На <strong>44:54</strong> в классе появляются два исключения из интуитивного правила «в константном методе ничего нельзя менять». Посмотрим на адрес и значение по этому адресу отдельно.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct View {
+    int* ptr;
+    mutable int reads = 0;
+
+    int get() const {
+        ++reads;
+        return *ptr;
+    }
+
+    void reset() const {
+        // ptr = nullptr;
+        *ptr = 0;
+    }
+};
+
+int main() {
+    int n = 42;
+    const View view{&amp;n};
+    assert(view.get() == 42);
+    view.reset();
+    assert(view.reads == 1 &amp;&amp; n == 0);
+}
+</code></pre>
+<ul>
+<li><code>reads</code> пометили <code>mutable</code>. Счётчик разрешено менять даже у константного объекта. Так иногда делают с кешем вычисленного результата.</li>
+<li>Через <code>this</code> видим поле <code>ptr</code> как <code>int* const</code>. Перенаправить его на другое число нельзя.</li>
+<li>По адресу <code>ptr</code> лежит обычный изменяемый <code>int n</code>. Записать в него ноль можно. Если интерфейс должен давать только чтение числа, подойдёт <code>const int*</code>.</li>
+</ul>
+<p>Вопрос на <strong>50:24</strong>. А если заставить указатель смотреть на другое поле <strong>того же самого</strong> объекта?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct Self {
+    int n = 1;
+    int* ptr = &amp;n;
+    void change() const { *ptr = 2; }
+};
+
+int main() {
+    Self a;
+    const Self&amp; ref = a;
+    ref.change();
+    assert(a.n == 2);
+
+    const Self b;
+    // b.change();   // UB
+}
+</code></pre>
+<p>В первом случае сам <code>a</code> изменяемый. Во втором случае <code>b.n</code> — часть действительно константного объекта. Попытка изменить это поле через сохранённый указатель даёт <a href="https://eel.is/c++draft/dcl.type.cv">неопределённое поведение</a>, хотя тело метода компилируется. Проверка типов и право изменить конкретный объект — два отдельных вопроса.</p>
+<p>Ещё одна ловушка. Если после <code>Self a;</code> написать <code>Self copy = a;</code>, то <code>copy.ptr</code> укажет на <code>a.n</code>. Сгенерированный конструктор копирует адрес из <code>a.ptr</code>. Выражение <code>&amp;n</code> из объявления поля заново не вычисляется.</p>
+<h2 id="указатели-на-члены-класса"><a class="header" href="#указатели-на-члены-класса">Указатели на члены класса</a></h2>
+<p>На <strong>53:49</strong> берём адрес функции. У нас уже был <a href="./lection_4.html#тип-функции">указатель на свободную функцию</a>. Что дописать в типе, если функции нужен объект?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct T {
+    int n;
+    inline static int s = 10;
+
+    int f() { return ++n; }
+    int f() const { return n; }
+    static int g() { return s; }
+};
+
+int main() {
+    int (*plain)() = &amp;T::g;
+    int (T::*read)() const = &amp;T::f;
+    int (T::*increment)() = &amp;T::f;
+
+    T a{1}, b{20};
+    T* p = &amp;b;
+    assert(plain() == 10);
+    assert((a.*increment)() == 2);
+    assert((a.*read)() == 2);
+    assert((p-&gt;*read)() == 20);
+
+    int* shared = &amp;T::s;
+    int T::*field = &amp;T::n;
+    a.*field = 42;
+    assert(a.n == 42 &amp;&amp; p-&gt;*field == 20);
+    assert(*shared == 10);
+}
+</code></pre>
+<p>Прочитаем <code>int (T::*read)() const</code> из середины. <code>read</code> указывает на нестатический метод <code>T</code>. Он вызывается без явных аргументов, возвращает <code>int</code> и допускает вызов на константном объекте. К какому из двух <code>T::f</code> взять адрес, определяет тип слева. Для <code>auto ptr = &amp;T::f;</code> информации уже не хватит.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Что храним</th><th>Тип</th><th>Как использовать</th></tr>
+</thead>
+<tbody>
+<tr><td>Адрес статического поля</td><td><code>int*</code></td><td><code>*shared</code></td></tr>
+<tr><td>Указатель на поле</td><td><code>int T::*</code></td><td><code>a.*field</code> или <code>p-&gt;*field</code></td></tr>
+<tr><td>Адрес статического метода</td><td><code>int (*)()</code></td><td><code>plain()</code></td></tr>
+<tr><td>Указатель на константный метод</td><td><code>int (T::*)() const</code></td><td><code>(a.*read)()</code> или <code>(p-&gt;*read)()</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Вопрос на <strong>57:21</strong>. Последний <code>const</code> относится к методу. Как запретить менять сам указатель?</p>
+<pre><code class="language-cpp">using Reader = int (T::*)() const;
+const Reader r = &amp;T::f;
+
+// то же самое без псевдонима
+int (T::* const r2)() const = &amp;T::f;
+</code></pre>
+<p>Объект мы выбираем только при применении <a href="https://eel.is/c++draft/expr.mptr.oper"><code>.*</code> или <code>-&gt;*</code></a>. Скобки в <code>(a.*read)()</code> важны. Без них сначала попытались бы вызвать <code>read()</code>, хотя объект ему ещё не передали.</p>
+<p>Зачем хранить указатель на поле отдельно? На <strong>1:04:29</strong> предлагают придумать задачу. Допустим, для таблицы точек надо уметь складывать значения любого столбца.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;vector&gt;
+
+struct Point { int x, y; };
+
+int sum(const std::vector&lt;Point&gt;&amp; points, int Point::*column) {
+    int result = 0;
+    for (const Point&amp; p : points)
+        result += p.*column;
+    return result;
+}
+
+int main() {
+    std::vector&lt;Point&gt; points{{1, 10}, {2, 20}, {3, 30}};
+    assert(sum(points, &amp;Point::x) == 6);
+    assert(sum(points, &amp;Point::y) == 60);
+}
+</code></pre>
+<p>Можно представлять указатель на поле как подсказку, где внутри объекта искать число. Переносимый код использует его через операции языка. Для указателя на метод реализация может оказаться сложнее, особенно при <a href="./lection_7.html#то-же-самое-с-указателем-на-метод">множественном наследовании</a>.</p>
+<h3 id="сколько-раз-сработает-стрелочка"><a class="header" href="#сколько-раз-сработает-стрелочка">Сколько раз сработает стрелочка?</a></h3>
+<p>Для обычного указателя <code>p-&gt;x</code> означает <code>(*p).x</code>. У ссылки <code>Point&amp; ref</code> пишем <code>ref.x</code>. На <strong>1:09:15</strong> разбирают ещё один случай. Почему стрелка работает у объектов вроде <code>std::unique_ptr</code>?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct Point { int x, y; };
+
+struct Handle {
+    Point* ptr;
+    Point* operator-&gt;() const { return ptr; }
+};
+
+int main() {
+    Point p{3, 4};
+    Handle h{&amp;p};
+    assert(h-&gt;x == 3);
+    assert(h.operator-&gt;()-&gt;y == 4);
+}
+</code></pre>
+<p>Первый шаг в <code>h-&gt;x</code> вызывает <code>h.operator-&gt;()</code>. Получили <code>Point*</code>, теперь можно применить встроенную стрелку. Если бы метод вернул другой объект со своим <code>operator-&gt;</code>, <a href="https://eel.is/c++draft/over.ref">процесс продолжился бы</a>. Сам <code>Handle</code> в нашем примере никакой памятью не владеет.</p>
+<h2 id="сколько-объектов-создали"><a class="header" href="#сколько-объектов-создали">Сколько объектов создали?</a></h2>
+<p>На <strong>1:15:04</strong> дошли до специальных функций класса. Конструктор задаёт, как инициализировать объект. У него имя класса и нет возвращаемого типа. Попробуем предсказать вывод.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct T {
+    T()         { std::cout &lt;&lt; "T()\n"; }
+    T(int)      { std::cout &lt;&lt; "T(i)\n"; }
+    T(int, int) { std::cout &lt;&lt; "T(i,i)\n"; }
+};
+
+int main() {
+    T t1();
+    T t2(1);
+    T t3(1, 1);
+}
+</code></pre>
+<pre><code class="language-text">T(i)
+T(i,i)
+</code></pre>
+<p><code>T t1();</code> объявляет <strong>функцию</strong> без параметров с результатом типа <code>T</code>. Мы её даже не вызвали. Clang предупреждает об этом через <code>-Wvexing-parse</code>. Для создания первого объекта здесь подойдёт <code>T t1;</code> или <code>T t1{};</code>.</p>
+<h3 id="что-случилось-до-первой-строчки-тела"><a class="header" href="#что-случилось-до-первой-строчки-тела">Что случилось до первой строчки тела?</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;vector&gt;
+
+struct D {
+    int n = 42;
+};
+
+class T {
+public:
+    T(int i, int j) : i_(i), j_(j) {
+        assert(i_ == i &amp;&amp; j_ == j);
+        assert(k_ == 4 &amp;&amp; items_.empty() &amp;&amp; d_.n == 42);
+    }
+
+private:
+    int i_;
+    int j_ = 3;
+    int k_ = 4;
+    std::vector&lt;int&gt; items_;
+    D d_;
+};
+
+int main() {
+    T t(1, 2);
+}
+</code></pre>
+<p>Компилятор идёт по объявлениям полей сверху вниз.</p>
+<ol>
+<li>Для <code>i_</code> и <code>j_</code> есть явные инициализаторы после двоеточия. Получаем 1 и 2. У <code>j_</code> значение 3 из объявления вообще не используется.</li>
+<li>У <code>k_</code> в списке ничего нет. Сработает инициализатор из объявления, получим 4.</li>
+<li>Для <code>items_</code> и <code>d_</code> нет ни того, ни другого. Вызовутся конструкторы по умолчанию. Вектор пуст, у <code>d_</code> поле <code>n</code> равно 42.</li>
+</ol>
+<p>Только теперь дошли до первой проверки. Если бы мы забыли <code>i_(i)</code>, обычный <code>int i_</code> остался бы без начального значения. Наличие конструктора у <code>T</code> само по себе не обнуляет все поля.</p>
+<p>На <strong>1:14:35</strong> был вопрос про два одинаковых имени. Почему <code>n(n)</code> работает, а <code>n = n</code> нет?</p>
+<pre><code class="language-cpp">struct Number {
+    Number(int n) : n(n) {}
+    const int n;
+};
+</code></pre>
+<p>Слева перед скобками указываем, <strong>что инициализируем</strong>. Внутри скобок пишем выражение, там нашёлся параметр. Присвоить <code>this-&gt;n = n</code> в теле уже поздно, поле константное. Ссылочное поле тоже нужно сразу к чему-нибудь привязать.</p>
+<h3 id="переставим-инициализаторы-местами"><a class="header" href="#переставим-инициализаторы-местами">Переставим инициализаторы местами</a></h3>
+<p>Пример с <strong>1:19:44</strong>. Хочется сначала вычислить <code>j</code>, а затем взять из него значение для <code>i</code>.</p>
+<pre><code class="language-cpp">struct Broken {
+    Broken(int val) : j(2 * val), i(j) {}
+    int i;
+    int j;
+};
+</code></pre>
+<p>Какое значение у <code>i</code> в <code>Broken t(3)</code>? До <code>j(2 * val)</code> ещё не дошли. По <a href="https://eel.is/c++draft/class.base.init">правилам инициализации</a> первым объявлен <code>i</code>, значит, первым попытаемся выполнить <code>i(j)</code>. В C++20 чтение этого неинициализированного <code>int</code> приводит к UB. Для поиска такой ошибки помогут предупреждения <code>-Wreorder</code> и <code>-Wuninitialized</code>.</p>
+<pre><code class="language-cpp">struct Fixed {
+    Fixed(int val) : i(2 * val), j(i) {}
+    int i;
+    int j;
+};
+</code></pre>
+<p>Теперь <code>i</code> получает шестёрку, затем <code>j</code> читает готовую шестёрку. В списке и в объявлениях один порядок.</p>
+<h3 id="конструктор-по-умолчанию-и--default"><a class="header" href="#конструктор-по-умолчанию-и--default">Конструктор по умолчанию и = default</a></h3>
+<p>На <strong>1:23:03</strong> встречаются сразу два значения слова «дефолтный». <a href="https://eel.is/c++draft/class.default.ctor">Конструктор по умолчанию</a> можно вызвать без аргументов. У него вполне могут быть параметры.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+
+struct A {
+    A(int n = 10) : n(n) {}
+    int n;
+};
+
+struct B {
+    B(int) {}
+};
+
+struct C {
+    C() = default;
+    C(int n) : n(n) {}
+    int n = 7;
+};
+
+struct D {
+    D() = delete;
+    D(int) {}
+};
+
+int main() {
+    A a;
+    C c;
+    assert(a.n == 10 &amp;&amp; c.n == 7);
+    static_assert(!std::is_default_constructible_v&lt;B&gt;);
+    static_assert(!std::is_default_constructible_v&lt;D&gt;);
+    // B b;
+    // D d;
+}
+</code></pre>
+<p>У <code>B</code> уже объявлен конструктор, поэтому компилятор не объявит ещё и <code>B()</code> сам. У <code>C</code> явно попросили сгенерировать обычную реализацию через <code>= default</code>. Если какое-то поле невозможно инициализировать, даже такой конструктор может оказаться удалённым.</p>
+<p>Чем <code>D() = delete</code> отличается от отсутствующего <code>B()</code> (<strong>1:34:19</strong>)? Удалённая функция объявлена и участвует в выборе перегрузки. Когда выбрали её, программа некорректна. Сравните сообщения компилятора для двух закомментированных строк.</p>
+<h2 id="куда-делся-конструктор-копирования"><a class="header" href="#куда-делся-конструктор-копирования">Куда делся конструктор копирования?</a></h2>
+<p>Обычная сигнатура — <code>T(const T&amp; other)</code>. Допустим и <code>T(T&amp;)</code>, но тогда копировать из <code>const T</code> не получится. Если у <a href="https://eel.is/c++draft/class.copy.ctor">конструктора копирования</a> есть другие параметры, у всех должны быть аргументы по умолчанию.</p>
+<pre><code class="language-cpp">T a;
+T b = a;  // создаём b, конструктор копирования
+T c(a);   // создаём c, тоже конструктор копирования
+b = c;    // b уже существует, оператор присваивания
+</code></pre>
+<p>На <strong>1:26:22</strong> ставим эксперимент с возвратом по значению. Добавим печать в конструктор копирования и посмотрим, сколько раз она сработает.</p>
+<pre><code class="language-cpp">// copy.cpp
+#include &lt;iostream&gt;
+
+struct H {
+    H()         { std::cout &lt;&lt; "new "; }
+    H(const H&amp;) { std::cout &lt;&lt; "copy "; }
+};
+
+H named() {
+    H h;
+    return h;
+}
+
+H direct() {
+    return H{};
+}
+
+int main() {
+    H a;
+    H b = a;
+    std::cout &lt;&lt; '\n';
+    H c = named();
+    std::cout &lt;&lt; '\n';
+    H d = direct();
+    std::cout &lt;&lt; '\n';
+    (void)b;
+    (void)c;
+    (void)d;
+}
+</code></pre>
+<pre><code class="language-sh">clang++ -std=c++20 copy.cpp -o normal
+./normal
+clang++ -std=c++20 -fno-elide-constructors copy.cpp -o without-nrvo
+./without-nrvo
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Строка вывода</th><th>Clang с обычными настройками</th><th>С <code>-fno-elide-constructors</code></th></tr>
+</thead>
+<tbody>
+<tr><td><code>H a; H b = a;</code></td><td><code>new copy</code></td><td><code>new copy</code></td></tr>
+<tr><td><code>H c = named();</code></td><td><code>new</code></td><td><code>new copy</code></td></tr>
+<tr><td><code>H d = direct();</code></td><td><code>new</code></td><td><code>new</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>В <code>named</code> есть локальный объект с именем <code>h</code>. Компилятор может сразу построить его там, где вызывающему коду нужен результат. Это <strong>NRVO</strong> (<em>named return value optimization</em>). <a href="https://eel.is/c++draft/class.copy.elision">Устранение копирования</a> разрешено даже тогда, когда изменится наблюдаемый эффект. У нас пропала печать <code>copy</code>. Для этого примера NRVO необязательно, поэтому при отключении оптимизации видим копирование.</p>
+<p>В <code>direct</code> с C++17 результат <code>H{}</code> того же типа строится прямо в месте назначения. Здесь нет промежуточного объекта, из которого пришлось бы копировать в <code>d</code>. Флаг эту строчку не меняет.</p>
+<p>Проверка из обсуждения на <strong>1:32:16</strong>. А если вообще запретить копирование?</p>
+<pre><code class="language-cpp">struct H {
+    H() = default;
+    H(const H&amp;) = delete;
+};
+
+H direct() { return H{}; }
+
+int main() {
+    H result = direct();
+    (void)result;
+}
+</code></pre>
+<p>Работает. А вот <code>H named() { H h; return h; }</code> для такого <code>H</code> уже не скомпилируется. На необязательную оптимизацию нельзя рассчитывать при проверке корректности программы. Дальше на <a href="./lection_9.html#писать-ли-move-в-return">лекции 9</a> посмотрим, как на этот выбор влияет перемещение.</p>
+<h2 id="кто-уничтожит-поля"><a class="header" href="#кто-уничтожит-поля">Кто уничтожит поля?</a></h2>
+<p>На <strong>1:35:50</strong> переходим к деструктору. Заодно проверим вопрос с <strong>1:21:09</strong>. Что будет, если из трёх полей успешно создали только первое, а при создании второго вылетело исключение?</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct Field {
+    char name;
+    Field(char name, bool fail = false) : name(name) {
+        std::cout &lt;&lt; '+' &lt;&lt; name &lt;&lt; ' ';
+        if (fail)
+            throw name;
+    }
+    ~Field() { std::cout &lt;&lt; '-' &lt;&lt; name &lt;&lt; ' '; }
+};
+
+struct Object {
+    Field a{'A'};
+    Field b;
+    Field c{'C'};
+
+    Object(bool fail) : b('B', fail) { std::cout &lt;&lt; "body "; }
+    ~Object() { std::cout &lt;&lt; "~Object "; }
+};
+
+int main() {
+    { Object ok(false); }
+    std::cout &lt;&lt; '\n';
+    try {
+        Object broken(true);
+    } catch (char name) {
+        std::cout &lt;&lt; "caught " &lt;&lt; name &lt;&lt; '\n';
+    }
+}
+</code></pre>
+<pre><code class="language-text">+A +B +C body ~Object -C -B -A
++A +B -A caught B
+</code></pre>
+<p>В первой строке выполнилось тело <code>~Object</code>, затем <a href="https://eel.is/c++draft/class.dtor">разрушились поля</a> в обратном порядке. Во второй строке <code>+B</code> говорит только о входе в конструктор. Он не завершился. До <code>c</code> и тела <code>Object</code> не дошли. <code>~Object</code> тоже не вызвали. При <a href="https://eel.is/c++draft/except.ctor">раскрутке стека</a> уничтожили единственное полностью построенное поле <code>a</code>.</p>
+<p>Если в этот момент из деструктора <code>a</code> наружу выйдет ещё одно исключение, будет вызван <a href="https://eel.is/c++draft/except.terminate"><code>std::terminate</code></a>. Поэтому освобождение ресурсов в деструкторе должно обходиться без выходящих из него исключений.</p>
+<h3 id="выделили-память-в-первом-поле-а-второе-бросило-исключение"><a class="header" href="#выделили-память-в-первом-поле-а-второе-бросило-исключение">Выделили память в первом поле, а второе бросило исключение</a></h3>
+<pre><code class="language-cpp">struct Buffer {
+    int* data = new int[10]{};
+    Field b{'B', true};
+
+    ~Buffer() { delete[] data; }
+};
+</code></pre>
+<p>К моменту ошибки в <code>b</code> память уже выделена. Сам <code>~Buffer</code> не запустится. Уничтожение поля-указателя не вызывает <code>delete[]</code> для массива. Получилась утечка. Как сделать так, чтобы за память всё время отвечал уже построенный объект?</p>
+<pre><code class="language-cpp">#include &lt;memory&gt;
+
+struct Buffer {
+    std::unique_ptr&lt;int[]&gt; data = std::make_unique&lt;int[]&gt;(10);
+    Field b{'B', true};
+};
+</code></pre>
+<p>Теперь при исключении уничтожится <code>data</code>, и <a href="./lection_3.html#unique_ptr"><code>unique_ptr</code></a> освободит массив. Это <strong>RAII</strong> (<em>Resource Acquisition Is Initialization</em>). Захват ресурса привязываем к инициализации владельца, освобождение — к его разрушению.</p>
+<h3 id="правило-трёх"><a class="header" href="#правило-трёх">Правило трёх</a></h3>
+<p>Последний вопрос на <strong>1:39:14</strong>. Уберём поле, которое бросало исключение. Достаточно ли теперь одного деструктора?</p>
+<pre><code class="language-cpp">struct Buffer {
+    int* data = new int[10]{};
+    ~Buffer() { delete[] data; }
+};
+
+// Buffer a;
+// Buffer b = a;   // два владельца одного адреса
+</code></pre>
+<pre><code class="language-text">a.data ───┐
+          ├──▶ [ десять int ]
+b.data ───┘
+</code></pre>
+<p>Сгенерированный конструктор скопирует адрес. Сначала <code>~Buffer</code> у <code>b</code> освободит массив, затем <code>~Buffer</code> у <code>a</code> попытается сделать это ещё раз. При <code>b = a</code> для двух независимо созданных буферов вдобавок потеряем прежний массив <code>b</code>.</p>
+<p>Если понадобилось вручную писать одну из трёх операций, проверьте все три.</p>
+<ol>
+<li><strong>Деструктор</strong> освобождает ресурс.</li>
+<li><strong>Конструктор копирования</strong> решает, как создать ещё одного владельца.</li>
+<li><strong>Копирующее присваивание</strong> учитывает и старый ресурс получателя.</li>
+</ol>
+<p>Можно запретить копирование, реализовать глубокую копию или передать владение готовому типу. Например, у <code>struct Buffer { std::vector&lt;int&gt; data; };</code> за копирование и освобождение отвечает вектор. Это <strong>правило нуля</strong>. Если отдельно реализуем ещё и перемещение, получаем <a href="./seminar_5.html#правила-трёх-пяти-и-нуля">правило пяти</a>.</p>
+<p>После перерыва на <a href="./seminar_5.html#post-и-postslist">семинаре 5</a> эта же проблема возникает у текста поста и у списка постов. Как присвоить новую строку и не потерять старую при ошибке, разбираем в <a href="./seminar_5.html#copy-and-swap">copy-and-swap</a>. Оставшиеся слайды 42–75 про <code>explicit</code>, <code>friend</code> и операторы идут в <a href="./lection_6.html#как-запретить-лишнее-преобразование">начале лекции 6</a>.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="seminar_4.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="seminar_5.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="seminar_4.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="seminar_5.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>

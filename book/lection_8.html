@@ -1,0 +1,927 @@
+<!DOCTYPE HTML>
+<html lang="ru" class="ayu sidebar-visible" dir="ltr">
+    <head>
+        <!-- Book generated using mdBook -->
+        <meta charset="UTF-8">
+        <title>Лекция 8. Virtual Inheritance. RTTI. Templates. - C++ Notes</title>
+
+
+        <!-- Custom HTML head -->
+
+        <meta name="description" content="">
+        <meta name="viewport" content="width=device-width, initial-scale=1">
+        <meta name="theme-color" content="#ffffff">
+
+        <link rel="icon" href="favicon-de23e50b.svg">
+        <link rel="shortcut icon" href="favicon-8114d1fc.png">
+        <link rel="stylesheet" href="css/variables-8adf115d.css">
+        <link rel="stylesheet" href="css/general-e96d0476.css">
+        <link rel="stylesheet" href="css/chrome-d279d366.css">
+        <link rel="stylesheet" href="css/print-9e4910d8.css" media="print">
+
+        <!-- Fonts -->
+        <link rel="stylesheet" href="fonts/fonts-9644e21d.css">
+
+        <!-- Highlight.js Stylesheets -->
+        <link rel="stylesheet" id="mdbook-highlight-css" href="highlight-493f70e1.css">
+        <link rel="stylesheet" id="mdbook-tomorrow-night-css" href="tomorrow-night-4c0ae647.css">
+        <link rel="stylesheet" id="mdbook-ayu-highlight-css" href="ayu-highlight-3fdfc3ac.css">
+
+        <!-- Custom theme stylesheets -->
+
+        <!-- MathJax -->
+        <script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/2.7.1/MathJax.js?config=TeX-AMS-MML_HTMLorMML"></script>
+
+        <!-- Provide site root and default themes to javascript -->
+        <script>
+            const path_to_root = "";
+            const default_light_theme = "ayu";
+            const default_dark_theme = "ayu";
+            window.path_to_searchindex_js = "searchindex-ffc966c8.js";
+        </script>
+        <!-- Start loading toc.js asap -->
+        <script src="toc-5408237d.js"></script>
+    </head>
+    <body>
+    <div id="mdbook-help-container">
+        <div id="mdbook-help-popup">
+            <h2 class="mdbook-help-title">Keyboard shortcuts</h2>
+            <div>
+                <p>Press <kbd>←</kbd> or <kbd>→</kbd> to navigate between chapters</p>
+                <p>Press <kbd>S</kbd> or <kbd>/</kbd> to search in the book</p>
+                <p>Press <kbd>?</kbd> to show this help</p>
+                <p>Press <kbd>Esc</kbd> to hide this help</p>
+            </div>
+        </div>
+    </div>
+    <div id="mdbook-body-container">
+        <!-- Work around some values being stored in localStorage wrapped in quotes -->
+        <script>
+            try {
+                let theme = localStorage.getItem('mdbook-theme');
+                let sidebar = localStorage.getItem('mdbook-sidebar');
+
+                if (theme.startsWith('"') && theme.endsWith('"')) {
+                    localStorage.setItem('mdbook-theme', theme.slice(1, theme.length - 1));
+                }
+
+                if (sidebar.startsWith('"') && sidebar.endsWith('"')) {
+                    localStorage.setItem('mdbook-sidebar', sidebar.slice(1, sidebar.length - 1));
+                }
+            } catch (e) { }
+        </script>
+
+        <!-- Set the theme before any content is loaded, prevents flash -->
+        <script>
+            const default_theme = window.matchMedia("(prefers-color-scheme: dark)").matches ? default_dark_theme : default_light_theme;
+            let theme;
+            try { theme = localStorage.getItem('mdbook-theme'); } catch(e) { }
+            if (theme === null || theme === undefined) { theme = default_theme; }
+            const html = document.documentElement;
+            html.classList.remove('ayu')
+            html.classList.add(theme);
+            html.classList.add("js");
+        </script>
+
+        <input type="checkbox" id="mdbook-sidebar-toggle-anchor" class="hidden">
+
+        <!-- Hide / unhide sidebar before it is displayed -->
+        <script>
+            let sidebar = null;
+            const sidebar_toggle = document.getElementById("mdbook-sidebar-toggle-anchor");
+            if (document.body.clientWidth >= 1080) {
+                try { sidebar = localStorage.getItem('mdbook-sidebar'); } catch(e) { }
+                sidebar = sidebar || 'visible';
+            } else {
+                sidebar = 'hidden';
+                sidebar_toggle.checked = false;
+            }
+            if (sidebar === 'visible') {
+                sidebar_toggle.checked = true;
+            } else {
+                html.classList.remove('sidebar-visible');
+            }
+        </script>
+
+        <nav id="mdbook-sidebar" class="sidebar" aria-label="Table of contents">
+            <!-- populated by js -->
+            <mdbook-sidebar-scrollbox class="sidebar-scrollbox"></mdbook-sidebar-scrollbox>
+            <noscript>
+                <iframe class="sidebar-iframe-outer" src="toc.html"></iframe>
+            </noscript>
+            <div id="mdbook-sidebar-resize-handle" class="sidebar-resize-handle">
+                <div class="sidebar-resize-indicator"></div>
+            </div>
+        </nav>
+
+        <div id="mdbook-page-wrapper" class="page-wrapper">
+
+            <div class="page">
+                <div id="mdbook-menu-bar-hover-placeholder"></div>
+                <div id="mdbook-menu-bar" class="menu-bar sticky">
+                    <div class="left-buttons">
+                        <label id="mdbook-sidebar-toggle" class="icon-button" for="mdbook-sidebar-toggle-anchor" title="Toggle Table of Contents" aria-label="Toggle Table of Contents" aria-controls="mdbook-sidebar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 448 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M0 96C0 78.3 14.3 64 32 64H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32C14.3 128 0 113.7 0 96zM0 256c0-17.7 14.3-32 32-32H416c17.7 0 32 14.3 32 32s-14.3 32-32 32H32c-17.7 0-32-14.3-32-32zM448 416c0 17.7-14.3 32-32 32H32c-17.7 0-32-14.3-32-32s14.3-32 32-32H416c17.7 0 32 14.3 32 32z"/></svg></span>
+                        </label>
+                        <button id="mdbook-theme-toggle" class="icon-button" type="button" title="Change theme" aria-label="Change theme" aria-haspopup="true" aria-expanded="false" aria-controls="mdbook-theme-list">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M371.3 367.1c27.3-3.9 51.9-19.4 67.2-42.9L600.2 74.1c12.6-19.5 9.4-45.3-7.6-61.2S549.7-4.4 531.1 9.6L294.4 187.2c-24 18-38.2 46.1-38.4 76.1L371.3 367.1zm-19.6 25.4l-116-104.4C175.9 290.3 128 339.6 128 400c0 3.9 .2 7.8 .6 11.6c1.8 17.5-10.2 36.4-27.8 36.4H96c-17.7 0-32 14.3-32 32s14.3 32 32 32H240c61.9 0 112-50.1 112-112c0-2.5-.1-5-.2-7.5z"/></svg></span>
+                        </button>
+                        <ul id="mdbook-theme-list" class="theme-popup" aria-label="Themes" role="menu">
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-default_theme">Auto</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-light">Light</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-rust">Rust</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-coal">Coal</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-navy">Navy</button></li>
+                            <li role="none"><button role="menuitem" class="theme" id="mdbook-theme-ayu">Ayu</button></li>
+                        </ul>
+                        <button id="mdbook-search-toggle" class="icon-button" type="button" title="Search (`/`)" aria-label="Toggle Searchbar" aria-expanded="false" aria-keyshortcuts="/ s" aria-controls="mdbook-searchbar">
+                            <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M416 208c0 45.9-14.9 88.3-40 122.7L502.6 457.4c12.5 12.5 12.5 32.8 0 45.3s-32.8 12.5-45.3 0L330.7 376c-34.4 25.2-76.8 40-122.7 40C93.1 416 0 322.9 0 208S93.1 0 208 0S416 93.1 416 208zM208 352c79.5 0 144-64.5 144-144s-64.5-144-144-144S64 128.5 64 208s64.5 144 144 144z"/></svg></span>
+                        </button>
+                    </div>
+
+                    <h1 class="menu-title">C++ Notes</h1>
+
+                    <div class="right-buttons">
+                        <a href="print.html" title="Print this book" aria-label="Print this book">
+                            <span class=fa-svg id="print-button"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M128 0C92.7 0 64 28.7 64 64v96h64V64H354.7L384 93.3V160h64V93.3c0-17-6.7-33.3-18.7-45.3L400 18.7C388 6.7 371.7 0 354.7 0H128zM384 352v32 64H128V384 368 352H384zm64 32h32c17.7 0 32-14.3 32-32V256c0-35.3-28.7-64-64-64H64c-35.3 0-64 28.7-64 64v96c0 17.7 14.3 32 32 32H64v64c0 35.3 28.7 64 64 64H384c35.3 0 64-28.7 64-64V384zm-16-88c-13.3 0-24-10.7-24-24s10.7-24 24-24s24 10.7 24 24s-10.7 24-24 24z"/></svg></span>
+                        </a>
+
+                    </div>
+                </div>
+
+                <div id="mdbook-search-wrapper" class="hidden">
+                    <form id="mdbook-searchbar-outer" class="searchbar-outer">
+                        <div class="search-wrapper">
+                            <input type="search" id="mdbook-searchbar" name="searchbar" placeholder="Search this book ..." aria-controls="mdbook-searchresults-outer" aria-describedby="searchresults-header">
+                            <div class="spinner-wrapper">
+                                <span class=fa-svg id="fa-spin"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M304 48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zm0 416c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM48 304c26.5 0 48-21.5 48-48s-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48zm464-48c0-26.5-21.5-48-48-48s-48 21.5-48 48s21.5 48 48 48s48-21.5 48-48zM142.9 437c18.7-18.7 18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zm0-294.2c18.7-18.7 18.7-49.1 0-67.9S93.7 56.2 75 75s-18.7 49.1 0 67.9s49.1 18.7 67.9 0zM369.1 437c18.7 18.7 49.1 18.7 67.9 0s18.7-49.1 0-67.9s-49.1-18.7-67.9 0s-18.7 49.1 0 67.9z"/></svg></span>
+                            </div>
+                        </div>
+                    </form>
+                    <div id="mdbook-searchresults-outer" class="searchresults-outer hidden">
+                        <div id="mdbook-searchresults-header" class="searchresults-header"></div>
+                        <ul id="mdbook-searchresults">
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Apply ARIA attributes after the sidebar and the sidebar toggle button are added to the DOM -->
+                <script>
+                    document.getElementById('mdbook-sidebar-toggle').setAttribute('aria-expanded', sidebar === 'visible');
+                    document.getElementById('mdbook-sidebar').setAttribute('aria-hidden', sidebar !== 'visible');
+                    Array.from(document.querySelectorAll('#mdbook-sidebar a')).forEach(function(link) {
+                        link.setAttribute('tabIndex', sidebar === 'visible' ? 0 : -1);
+                    });
+                </script>
+
+                <div id="mdbook-content" class="content">
+                    <main>
+                        <h1 id="лекция-8-virtual-inheritance-rtti-templates"><a class="header" href="#лекция-8-virtual-inheritance-rtti-templates">Лекция 8. Virtual Inheritance. RTTI. Templates.</a></h1>
+<p><a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-07/main.html">Слайды про наследование, 40–63</a> · <a href="https://htmlpreview.github.io/?https://github.com/cpp-practice/moderncpp-course-2627-public/blob/main/semester-01/lec-01-08/main.html">Слайды про шаблоны</a> · <a href="./seminar_7.html">Семинар 7</a> · <a href="./seminar_8.html">Семинар 8</a> · 17.11.2026</p>
+<p><a href="#как-оставить-один-a">Ромб</a> · <a href="#где-теперь-лежит-a">Адрес базы</a> · <a href="#кто-строит-общую-базу">Конструкторы</a> · <a href="#rtti-и-dynamic_cast">RTTI</a> · <a href="#вызовется-ли-функция-внутри-typeid">typeid</a> · <a href="#зачем-нужны-шаблоны">Шаблоны</a> · <a href="#почему-ошибка-в-bar-не-помешала-сборке">Инстанцирование</a> · <a href="#специализация">Специализация</a> · <a href="#какая-перегрузка-победит">Перегрузка</a> · <a href="#как-положить-a-и-b-в-один-вектор">Type erasure</a></p>
+<h2 id="как-оставить-один-a"><a class="header" href="#как-оставить-один-a">Как оставить один A?</a></h2>
+<p>На <strong>11:44</strong> вспоминаем, где остановились в <a href="./lection_7.html#повторяющийся-предок">лекции 7</a>. Два класса унаследовали <code>A</code>. Если собрать их вместе, получим два независимых набора полей <code>A</code>. Допустим, <code>A</code> хранит номер устройства, <code>B</code> умеет читать с него, <code>C</code> умеет писать. Устройство одно. Почему у него два номера?</p>
+<pre><code class="language-text">обычное наследование          виртуальное наследование
+
+    A      A                           A
+    │      │                          / \
+    B      C                         B   C
+     \    /                           \ /
+       D                               D
+</code></pre>
+<p>Слева и справа рисуем именно подобъекты одного <code>D</code>. Чтобы получить правую картинку, нужно изменить объявления <code>B</code> и <code>C</code>.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+
+struct A { int id = 0; };
+struct B : virtual A {};
+struct C : virtual A {};
+struct D : B, C {};
+
+int main() {
+    D obj;
+    B* b = &amp;obj;
+    C* c = &amp;obj;
+    A* from_b = b;
+    A* from_c = c;
+    A* direct = &amp;obj;
+    assert(from_b == from_c &amp;&amp; from_c == direct);
+
+    b-&gt;id = 42;
+    assert(c-&gt;id == 42 &amp;&amp; obj.id == 42);
+
+    static_assert(!std::is_polymorphic_v&lt;D&gt;);
+}
+</code></pre>
+<p>Переход <code>D* → A*</code> снова однозначный. У <code>B</code> и <code>C</code> одна общая <strong>виртуальная база</strong> <code>A</code>. Если теперь создать второй объект <code>D other;</code>, у него будет свой <code>A</code>. Поле <code>id</code> по-прежнему принадлежит конкретному объекту.</p>
+<p>Последняя строчка кажется странной. Мы два раза написали <code>virtual</code>, а тип оказался неполиморфным. В обоих случаях слово стоит в списке баз. Для <a href="https://eel.is/c++draft/class.virtual">полиморфного класса</a> нужна хотя бы одна виртуальная функция, своя или унаследованная.</p>
+<h3 id="что-будет-если-убрать-один-virtual"><a class="header" href="#что-будет-если-убрать-один-virtual">Что будет, если убрать один virtual?</a></h3>
+<p>Вопрос на <strong>14:38</strong>. Попробуем оставить виртуальным только левый путь.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct A { int id = 0; };
+struct B : virtual A {};
+struct C : A {};
+struct D : B, C {};
+
+int main() {
+    D obj;
+    A* left = static_cast&lt;B*&gt;(&amp;obj);
+    A* right = static_cast&lt;C*&gt;(&amp;obj);
+    assert(left != right);
+    left-&gt;id = 7;
+    right-&gt;id = 8;
+    assert(obj.B::id == 7 &amp;&amp; obj.C::id == 8);
+    // A* both = &amp;obj;
+}
+</code></pre>
+<p>Такое объявление <code>D</code> разрешено. В нём живут один виртуальный <code>A</code> и один обычный <code>A</code> внутри <code>C</code>. По <a href="https://eel.is/c++draft/class.mi">правилу множественного наследования</a> все виртуальные пути к одной базе разделяют один подобъект. Каждый невиртуальный путь в нашем примере добавляет собственный. Ошибка появляется, когда просим выбрать <code>A</code> без уточнения пути.</p>
+<h2 id="где-теперь-лежит-a"><a class="header" href="#где-теперь-лежит-a">Где теперь лежит A?</a></h2>
+<p>На <strong>17:08</strong> сравнивают отдельный <code>B</code> и <code>B</code> внутри <code>D</code>. На <strong>24:23</strong> предлагают пойти ещё на шаг дальше и унаследоваться от <code>D</code>. Зачем? У функции <code>up</code> будет один и тот же параметр <code>B*</code> во всех трёх случаях. Посмотрим, какое число ей придётся прибавить, чтобы добраться до <code>A</code>.</p>
+<pre><code class="language-cpp">// diamond.cpp
+struct A { int a = 0; };
+struct B : virtual A { int b = 1; };
+struct C : virtual A { int c = 2; };
+struct D : B, C { int d = 3; };
+struct E : D { int e[4]{}; };
+
+A* up(B* p) { return p; }
+
+B b;
+D d;
+E e;
+</code></pre>
+<p>Попросим Clang показать раскладку и вывести ассемблер. Для сравнения с <a href="./lection_7.html#какой-this-получит-b">предыдущим опытом</a> берём ту же платформу x86-64 Linux. Числа ниже относятся к этой сборке.</p>
+<pre><code class="language-sh">clang++ -std=c++20 -target x86_64-unknown-linux-gnu -O2 -S -masm=intel \
+    -Xclang -fdump-record-layouts -Xclang -fdump-vtable-layouts diamond.cpp
+</code></pre>
+<pre><code class="language-text">B
+ +0  vptr B
+ +8  b
++12  A::a          ◀── up(&amp;b)
+
+D
+ +0  vptr B
+ +8  b
++16  vptr C
++24  c
++28  d
++32  A::a          ◀── up(&amp;d)
+
+E
+ +0  vptr B
+ +8  b
++16  vptr C
++24  c
++28  d
++32  e[0] ... e[3]
++48  A::a          ◀── up(&amp;e)
+</code></pre>
+<p>Начало <code>B</code> в этих трёх раскладках совпадает с началом полного объекта. Смещение до <code>A</code> получилось <strong>12, 32 или 48 байт</strong>. И даже внутри одного <code>D</code> для двух путей нужны разные поправки. От начала <code>B</code> до <code>A</code> надо пройти 32 байта, а от начала <code>C</code> всего 16.</p>
+<h3 id="откуда-up-возьмёт-нужное-число"><a class="header" href="#откуда-up-возьмёт-нужное-число">Откуда up возьмёт нужное число?</a></h3>
+<p>В этой реализации у <code>B</code> и <code>C</code> есть <code>vptr</code>, хотя виртуальных методов мы пока не объявляли. В <a href="https://itanium-cxx-abi.github.io/cxx-abi/abi.html#vtable">таблице по Itanium C++ ABI</a> хранятся в том числе смещения до виртуальных баз. Вот фрагмент дампа для <code>D</code>.</p>
+<pre><code class="language-text">Vtable for 'D' (6 entries).
+   0 | vbase_offset (32)
+   1 | offset_to_top (0)
+   2 | D RTTI
+       -- (B, 0) vtable address --
+       -- (D, 0) vtable address --
+   3 | vbase_offset (16)
+   4 | offset_to_top (-16)
+   5 | D RTTI
+       -- (C, 16) vtable address --
+</code></pre>
+<p>Если идём из <code>C</code>, у нас рядом два числа с разными знаками. <code>offset_to_top = −16</code> возвращает от <code>C</code> к началу <code>D</code>. <code>vbase_offset = 16</code> ведёт от <code>C</code> вперёд к общему <code>A</code>. Для преобразования к <code>A*</code> нужна вторая величина.</p>
+<p>Откроем <code>diamond.s</code>. Для ненулевого аргумента в <code>up</code> компилятор сгенерировал такие инструкции.</p>
+<pre><code class="language-asm">mov  rax, rdi
+mov  rcx, qword ptr [rdi]
+add  rax, qword ptr [rcx - 24]
+ret
+</code></pre>
+<p>Откуда взялось ещё и 24? Это расстояние <strong>в таблице</strong> от точки, куда смотрит <code>vptr</code>, до записи <code>vbase_offset</code>. Три записи по восемь байт. Позиция этой записи известна при компиляции. Её содержимое читаем во время выполнения.</p>
+<pre><code class="language-text">B* p  ──▶  взять vptr  ──▶  прочитать число по адресу vptr − 24
+                                  │
+                                  ▼
+A*    ◀──  сдвинуть адрес p на это число байт
+</code></pre>
+<p>Для <code>nullptr</code> есть отдельная ветка до первого обращения к памяти. Если компилятор видит конкретный полный объект, например в <code>A* p = &amp;d;</code>, он может сразу использовать известное смещение.</p>
+<h3 id="почему-нельзя-вернуться-через-static_cast"><a class="header" href="#почему-нельзя-вернуться-через-static_cast">Почему нельзя вернуться через static_cast?</a></h3>
+<p>На <strong>20:36</strong> хотим пройти от общей базы обратно к <code>D</code>. Для классов из <code>diamond.cpp</code> проверим четыре варианта.</p>
+<pre><code class="language-cpp">D obj;
+A* a = &amp;obj;                     // OK
+B* b_part = &amp;obj;                // OK
+D* back = static_cast&lt;D*&gt;(b_part);
+// D* x = static_cast&lt;D*&gt;(a);
+// D* y = dynamic_cast&lt;D*&gt;(a);
+</code></pre>
+<p>Причины двух ошибок разные.</p>
+<ul>
+<li><a href="https://eel.is/c++draft/expr.static.cast"><code>static_cast</code> вниз через виртуальную базу запрещён</a>. Даже если в строке выше мы сами записали в <code>a</code> адрес части <code>obj</code>. В раскладках <code>D</code> и <code>E</code> от <code>A</code> до начала <code>D</code> разные расстояния. А вот <code>B</code> — обычная прямая база <code>D</code>, и для полученного из <code>obj</code> указателя <code>b_part</code> обратный переход корректен.</li>
+<li>Для проверяемого <code>dynamic_cast</code> вниз исходный тип <code>A</code> должен быть полиморфным. Сейчас в <code>A</code> только число. Появление таблиц у <code>B</code> и <code>C</code> этому не помогает.</li>
+</ul>
+<p>На <strong>29:02</strong> в <code>A</code> добавили <code>virtual ~A() = default;</code>. Теперь <code>dynamic_cast&lt;D*&gt;(a)</code> работает. Запрет на <code>static_cast&lt;D*&gt;(a)</code> остался. После добавления виртуальной функции меняется и раскладка, поэтому числа из предыдущего дампа дальше не используем.</p>
+<h2 id="кто-строит-общую-базу"><a class="header" href="#кто-строит-общую-базу">Кто строит общую базу?</a></h2>
+<p>На <strong>32:05</strong> разбирают порядок конструкторов. Если <code>B</code> хочет создать <code>A(1)</code>, а <code>C</code> хочет <code>A(2)</code>, кто из них победит? Добавим перед ними ещё одну обычную базу <code>E</code>, как на слайде 52. Здесь начинается новый пример.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+struct A {
+    A(int n) { std::cout &lt;&lt; "A(" &lt;&lt; n &lt;&lt; ") "; }
+    ~A() { std::cout &lt;&lt; "~A "; }
+};
+
+struct E {
+    E() { std::cout &lt;&lt; "E "; }
+    ~E() { std::cout &lt;&lt; "~E "; }
+};
+
+struct B : virtual A {
+    B() : A(1) { std::cout &lt;&lt; "B "; }
+    ~B() { std::cout &lt;&lt; "~B "; }
+};
+
+struct C : virtual A {
+    C() : A(2) { std::cout &lt;&lt; "C "; }
+    ~C() { std::cout &lt;&lt; "~C "; }
+};
+
+struct D : E, B, C {
+    D() : A(3) { std::cout &lt;&lt; "D "; }
+    ~D() { std::cout &lt;&lt; "~D "; }
+};
+
+int main() {
+    { B b; }
+    std::cout &lt;&lt; '\n';
+    { D d; }
+    std::cout &lt;&lt; '\n';
+}
+</code></pre>
+<pre><code class="language-text">A(1) B ~B ~A
+A(3) E B C D ~D ~C ~B ~E ~A
+</code></pre>
+<p>За виртуальную базу отвечает конструктор <strong>наиболее производного класса</strong>. Для самостоятельного <code>b</code> это <code>B</code>. Для <code>d</code> это <code>D</code>. Во второй строке инициализаторы <code>A(1)</code> и <code>A(2)</code> в конструкторах промежуточных классов игнорируются. Уберём <code>A(3)</code> из <code>D</code>, и понадобится <code>A()</code>, которого у нас нет.</p>
+<p><a href="https://eel.is/c++draft/class.base.init">Порядок построения</a> можно восстановить по объявлениям.</p>
+<ol>
+<li>Виртуальные базы в порядке обхода графа в глубину слева направо. Каждая строится один раз.</li>
+<li>Прямые невиртуальные базы в порядке перечисления. Для <code>D</code> это <code>E</code>, <code>B</code>, <code>C</code>.</li>
+<li>Поля в порядке объявления, затем тело конструктора.</li>
+</ol>
+<p>Разрушение идёт в обратном порядке. Хотя <code>E</code> написан раньше <code>B</code> и <code>C</code>, первым строится общий <code>A</code>. И даже если в памяти он расположен в конце, разрушится последним.</p>
+<h2 id="rtti-и-dynamic_cast"><a class="header" href="#rtti-и-dynamic_cast">RTTI и dynamic_cast</a></h2>
+<p>На <strong>33:05</strong> вводят RTTI (<em>run-time type information</em>). В функции нам дали ссылку на базу. Иногда от неё нужно просто вызвать метод. Иногда хочется узнать, объект какого типа на самом деле построен, или найти в нём другую базовую часть.</p>
+<p>Добавим в общий <code>A</code> виртуальную функцию, как в <a href="https://godbolt.org/z/rqq3vv7ob">примере со слайдов</a>. Через один и тот же <code>A*</code> попробуем все три действия.</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;type_traits&gt;
+#include &lt;typeinfo&gt;
+
+struct A {
+    virtual int f() const { return 1; }
+    virtual ~A() = default;
+};
+struct B : virtual A {};
+struct C : virtual A {};
+struct D : B, C {
+    int f() const override { return 4; }
+};
+
+int main() {
+    static_assert(std::is_polymorphic_v&lt;A&gt;);
+    static_assert(std::is_polymorphic_v&lt;B&gt;);
+
+    D obj;
+    A* a = &amp;obj;
+    assert(a-&gt;f() == 4);
+    assert(typeid(*a) == typeid(D));
+    assert(dynamic_cast&lt;D*&gt;(a) == &amp;obj);
+
+    B* left = &amp;obj;
+    C* right = dynamic_cast&lt;C*&gt;(left);
+    assert(right == static_cast&lt;C*&gt;(&amp;obj));
+    assert(dynamic_cast&lt;void*&gt;(right) == static_cast&lt;void*&gt;(&amp;obj));
+
+    B separate;
+    a = &amp;separate;
+    assert(dynamic_cast&lt;D*&gt;(a) == nullptr);
+    try {
+        (void)dynamic_cast&lt;D&amp;&gt;(*a);
+        assert(false);
+    } catch (const std::bad_cast&amp;) {}
+}
+</code></pre>
+<ol>
+<li><code>a-&gt;f()</code> вызывает <code>D::f</code>. Если задача сводится к вызову подходящего метода, нам вообще не понадобилось спрашивать тип.</li>
+<li><code>typeid(*a)</code> сообщает, что перед нами <code>D</code>.</li>
+<li><code>dynamic_cast&lt;D*&gt;(a)</code> находит охватывающий объект. <code>dynamic_cast&lt;C*&gt;(left)</code> находит соседнюю базу в том же <code>D</code>.</li>
+<li><code>dynamic_cast&lt;void*&gt;(right)</code> возвращает адрес начала наиболее производного объекта. Для сравнения, <code>static_cast&lt;void*&gt;(right)</code> сохранил бы адрес самого подобъекта <code>C</code>.</li>
+<li>В отдельном <code>B</code> найти <code>D</code> нельзя. Для указателя неудача даёт <code>nullptr</code>, для ссылки — исключение <code>std::bad_cast</code>.</li>
+</ol>
+<p>На <strong>37:18</strong> спрашивают о цене такого поиска. Она зависит от иерархии, реализации RTTI и того, что уже известно компилятору. Например, переход к доступной однозначной базе можно выполнить без поиска по динамическому типу. При сборке с <code>-fno-rtti</code> в Clang рассчитывать на <code>typeid</code> и проверяемые переходы вниз или вбок нельзя.</p>
+<h3 id="если-в-объекте-всё-таки-два-a"><a class="header" href="#если-в-объекте-всё-таки-два-a">Если в объекте всё-таки два A</a></h3>
+<p>Вернёмся на минуту к обычному наследованию. В <a href="https://godbolt.org/z/f17rasYn1">задаче из Compiler Explorer</a> в середину добавили ещё одну независимую базу. Удастся ли из неё достать <code>A</code>? А из одного конкретного <code>A</code> найти весь объект?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+struct A { virtual ~A() = default; };
+struct Left : A {};
+struct Middle { virtual ~Middle() = default; };
+struct Right : A {};
+struct X : Left, Middle, Right {};
+
+int main() {
+    X x;
+    Middle* m = &amp;x;
+    assert(dynamic_cast&lt;A*&gt;(m) == nullptr);
+
+    Left* l = &amp;x;
+    A* a = l;
+    assert(dynamic_cast&lt;X*&gt;(a) == &amp;x);
+    assert(dynamic_cast&lt;Right*&gt;(a) == static_cast&lt;Right*&gt;(&amp;x));
+}
+</code></pre>
+<pre><code class="language-text">     A             A
+     │             │
+   Left  Middle  Right
+      \     │     /
+            X
+</code></pre>
+<p>Из <code>Middle</code> видны два кандидата <code>A</code>. Выбирать одного произвольно язык не разрешает. В обратной задаче у нас уже есть <strong>конкретный</strong> левый <code>A</code>. Он входит в единственный подходящий <code>X</code>. При проверке <a href="https://eel.is/c++draft/expr.dynamic.cast"><code>dynamic_cast</code></a> имеют значение и однозначность результата, и публичность путей наследования. Например, если закрыть наследование <code>X</code> от <code>Right</code>, переход из <code>Middle*</code> в <code>Right*</code> через <code>dynamic_cast</code> вернёт <code>nullptr</code>.</p>
+<h2 id="вызовется-ли-функция-внутри-typeid"><a class="header" href="#вызовется-ли-функция-внутри-typeid">Вызовется ли функция внутри typeid?</a></h2>
+<p>На <strong>44:34</strong> предлагают две функции. Обе что-то делают перед возвратом результата. Одна возвращает объект по значению, другая — ссылку на базу. Сколько раз увеличится счётчик?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;typeinfo&gt;
+
+struct A { virtual ~A() = default; };
+struct B : A {};
+B obj;
+int calls = 0;
+
+B by_value() { ++calls; return B{}; }
+A&amp; by_ref()  { ++calls; return obj; }
+
+int main() {
+    A* p = &amp;obj;
+    assert(typeid(p) == typeid(A*));
+    assert(typeid(*p) == typeid(B));
+
+    const std::type_info&amp; first = typeid(by_value());
+    assert(first == typeid(B) &amp;&amp; calls == 0);
+
+    const std::type_info&amp; second = typeid(by_ref());
+    assert(second == typeid(B) &amp;&amp; calls == 1);
+
+    p = nullptr;
+    try {
+        (void)typeid(*p);
+        assert(false);
+    } catch (const std::bad_typeid&amp;) {}
+}
+</code></pre>
+<p>Здесь результат двух <code>typeid</code> совпал, но счётчик увеличился один раз. <a href="https://eel.is/c++draft/expr.typeid">Операнд <code>typeid</code></a> вычисляется, если это <strong>glvalue полиморфного класса</strong>. Термин подробно разберём на <a href="./lection_9.html#почему-на-картинке-пять-названий">лекции 9</a>. Пока достаточно посмотреть на несколько выражений.</p>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Выражение</th><th>Вычисляется ли операнд</th><th>Что получим</th></tr>
+</thead>
+<tbody>
+<tr><td><code>typeid(p)</code></td><td>Нет, у выражения тип указателя</td><td><code>A*</code></td></tr>
+<tr><td><code>typeid(*p)</code> при <code>p = &amp;obj</code></td><td>Да, через базу обращаемся к полиморфному объекту</td><td><code>B</code></td></tr>
+<tr><td><code>typeid(by_value())</code></td><td>Нет, результат по значению имеет тип <code>B</code></td><td><code>B</code></td></tr>
+<tr><td><code>typeid(by_ref())</code></td><td>Да, ссылка может вести к разным наследникам</td><td>Здесь <code>B</code></td></tr>
+<tr><td><code>typeid(*p)</code> при <code>p == nullptr</code></td><td>Да, объект найти невозможно</td><td><code>std::bad_typeid</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>Если убрать из <code>A</code> все виртуальные функции, <code>typeid(by_ref())</code> перестанет вызывать функцию и сообщит статический тип <code>A</code>.</p>
+<p>Сам результат удобно сохранить как <code>const std::type_info&amp;</code>. У <a href="https://eel.is/c++draft/type.info"><code>std::type_info</code></a> есть <code>name()</code>, <code>hash_code()</code> и <code>before()</code>. Формат имени зависит от реализации, а одинаковый хеш возможен у разных типов. Для проверки равенства сравниваем сами объекты <code>type_info</code> через <code>==</code>.</p>
+<h2 id="зачем-нужны-шаблоны"><a class="header" href="#зачем-нужны-шаблоны">Зачем нужны шаблоны?</a></h2>
+<p>На <strong>48:52</strong> открываем вторую презентацию. Надо написать минимум для <code>long</code> и <code>double</code>. Вчера потребовались две перегрузки, сегодня добавились <code>int</code> и свой класс с <code>operator&lt;</code>. Тело везде одинаковое.</p>
+<pre><code class="language-cpp">long my_min(long a, long b)       { return a &lt; b ? a : b; }
+double my_min(double a, double b) { return a &lt; b ? a : b; }
+</code></pre>
+<h3 id="попытка-с-макросом"><a class="header" href="#попытка-с-макросом">Попытка с макросом</a></h3>
+<pre><code class="language-cpp">#define MY_MIN(a, b) (a &lt; b) ? a : b
+
+int i = 1;
+std::cout &lt;&lt; MY_MIN(3 | 1, ++i);
+</code></pre>
+<p>На <strong>51:52</strong> смотрим, что увидит компилятор после препроцессора. Для этого можно вызвать <code>clang++ -E</code>. Сначала выпишем подстановку, затем расставим скобки по приоритетам операторов.</p>
+<pre><code class="language-cpp">std::cout &lt;&lt; (3 | 1 &lt; ++i) ? 3 | 1 : ++i;
+(std::cout &lt;&lt; (3 | (1 &lt; ++i))) ? (3 | 1) : ++i;
+</code></pre>
+<p>Хотели напечатать минимум из 3 и 2. Сравнение <code>&lt;</code> связалось раньше побитового <code>|</code>. В поток ушло <code>3 | true</code>, то есть 3. Сам поток стал условием <code>?:</code>. При исправном потоке значение первой ветки просто отбросили.</p>
+<p>Хорошо, окружим скобками каждый аргумент и всё выражение. Проверим снова.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+#define MY_MIN(a, b) (((a) &lt; (b)) ? (a) : (b))
+
+int main() {
+    int i = 1;
+    int result = MY_MIN(3 | 1, ++i);
+    std::cout &lt;&lt; result &lt;&lt; ' ' &lt;&lt; i &lt;&lt; '\n';
+}
+</code></pre>
+<p>Снова <code>3</code>, а заодно и <code>i == 3</code>. Теперь проблема другая.</p>
+<pre><code class="language-cpp">int result = (((3 | 1) &lt; (++i)) ? (3 | 1) : (++i));
+</code></pre>
+<p>Сначала увеличили <code>i</code> до 2 в условии. Сравнение <code>3 &lt; 2</code> ложно, попали в последнюю ветку и <strong>ещё раз</strong> увеличили <code>i</code>. Скобки исправили приоритет, но не повторную подстановку. Даже если окружить <code>#define</code> блоком <code>namespace ns { ... }</code>, имя макроса останется доступно после закрывающей скобки. Препроцессор ничего не знает про пространства имён и перегрузки.</p>
+<h3 id="одна-функция-для-каждого-t"><a class="header" href="#одна-функция-для-каждого-t">Одна функция для каждого T</a></h3>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+
+template&lt;class T&gt;
+const T&amp; my_min(const T&amp; a, const T&amp; b) {
+    return a &lt; b ? a : b;
+}
+
+int main() {
+    int i = 1;
+    int result = my_min(3 | 1, ++i);
+    assert(result == 2 &amp;&amp; i == 2);
+    assert(my_min(4.5, 1.5) == 1.5);
+    // my_min(1, 2.5);
+    double x = my_min&lt;double&gt;(1, 2.5);
+    assert(x == 1.0);
+}
+</code></pre>
+<p>Оба аргумента вычисляются перед входом в функцию, каждый один раз. Для первого вызова вывели <code>T = int</code>, для второго <code>T = double</code>. В закомментированной строке один параметр требует <code>T = int</code>, второй <code>T = double</code>. Вывод общего <code>T</code> не удался. Если явно задать <code>my_min&lt;double&gt;</code>, тип параметров уже известен и единицу можно преобразовать в <code>double</code>.</p>
+<p>Здесь есть ещё один вопрос из <a href="./lection_3.html#пример-2-просто-прокинули-аргумент">лекции про ссылки</a>. Не опасно ли вернуть <code>const T&amp;</code>?</p>
+<pre><code class="language-cpp">int x = my_min(1, 2);          // скопировали число вовремя
+const int&amp; r = my_min(1, 2);   // к концу строки временные объекты уничтожены
+// std::cout &lt;&lt; r;             // UB
+</code></pre>
+<p>Если оба аргумента живут достаточно долго, ссылка на один из них вполне полезна. Если нужен независимый результат, сохраним значение, как в первом случае.</p>
+<h2 id="что-подставляем-в-угловые-скобки"><a class="header" href="#что-подставляем-в-угловые-скобки">Что подставляем в угловые скобки?</a></h2>
+<p>На <strong>1:02:27</strong> в <a href="https://cppinsights.io/s/1f5a7b90">C++ Insights</a> смотрим на <code>my_min&lt;double&gt;</code>. Вместо каждого <code>T</code> появился <code>double</code>. Сам шаблон задаёт семейство функций. Конкретный представитель этого семейства — специализация. Для разных типов могут понадобиться разные реализации, и каждую придётся проверить. Отсюда и рост времени компиляции, и длинные сообщения об ошибках.</p>
+<p>На <strong>1:06:28</strong> к типу добавляются ещё два вида параметров.</p>
+<pre><code class="language-cpp">#include &lt;array&gt;
+#include &lt;cassert&gt;
+#include &lt;cstddef&gt;
+#include &lt;type_traits&gt;
+
+template&lt;class T&gt;
+struct Box { T value; };
+
+template&lt;typename T, std::size_t N, template&lt;class&gt; class Wrapper = Box&gt;
+struct Row {
+    std::array&lt;Wrapper&lt;T&gt;, N&gt; cells;
+};
+
+template&lt;class T&gt;
+using PairOf = Row&lt;T, 2&gt;;
+
+template&lt;class T&gt;
+inline constexpr std::size_t bytes = sizeof(T);
+
+int main() {
+    PairOf&lt;int&gt; row{};
+    row.cells[1].value = 42;
+    assert(row.cells[1].value == 42);
+    static_assert(std::is_same_v&lt;PairOf&lt;int&gt;, Row&lt;int, 2, Box&gt;&gt;);
+    static_assert(!std::is_same_v&lt;Row&lt;int, 2&gt;, Row&lt;int, 3&gt;&gt;);
+    static_assert(bytes&lt;int&gt; == sizeof(int));
+}
+</code></pre>
+<div class="table-wrapper">
+<table>
+<thead>
+<tr><th>Параметр</th><th>Что передали</th><th>Где использовали</th></tr>
+</thead>
+<tbody>
+<tr><td><code>typename T</code></td><td>Тип <code>int</code></td><td>Внутри <code>Wrapper&lt;T&gt;</code></td></tr>
+<tr><td><code>std::size_t N</code></td><td>Значение <code>2</code></td><td>Число элементов массива</td></tr>
+<tr><td><code>template&lt;class&gt; class Wrapper</code></td><td>Сам шаблон <code>Box</code></td><td>Для каждого элемента строим <code>Box&lt;int&gt;</code></td></tr>
+</tbody>
+</table>
+</div>
+<p>В объявлении параметра-типа <code>class T</code> и <code>typename T</code> равноправны, туда можно передать и <code>int</code>. Попытка с <code>struct T</code> на <strong>1:09:47</strong> не сработала. Для последнего параметра важно различать <code>Box</code> и <code>Box&lt;int&gt;</code>. Первый можно применить к типу, второй уже обозначает конкретный тип.</p>
+<p>Для <a href="https://eel.is/c++draft/temp.param">нетиповых параметров</a> годятся, например, целые числа, перечисления, указатели и lvalue-ссылки с подходящими аргументами. В C++20 допустимы также некоторые классовые типы. Значение <code>N</code> участвует в самом типе <code>Row</code>. Строки длины 2 и 3 — разные типы, даже при одинаковом <code>T</code>.</p>
+<p>Шаблонными у нас оказались класс <code>Row</code>, псевдоним <code>PairOf</code> и даже переменная <code>bytes</code>. Ещё один способ не повторять аргументы — задать значения по умолчанию.</p>
+<pre><code class="language-cpp">template&lt;class T = void, int I = 32&gt;
+struct S {
+    using type = T;
+    static constexpr int value = I;
+};
+
+static_assert(S&lt;&gt;::value == 32);
+static_assert(S&lt;int, 5&gt;::value == 5);
+</code></pre>
+<h2 id="почему-ошибка-в-bar-не-помешала-сборке"><a class="header" href="#почему-ошибка-в-bar-не-помешала-сборке">Почему ошибка в bar не помешала сборке?</a></h2>
+<p>На <strong>1:12:34</strong> создаём специализацию класса с <code>T = int</code>. Внутри одного из его методов пытаемся инициализировать <code>int</code> строкой. На какой строчке компилятор пожалуется?</p>
+<pre><code class="language-cpp">#include &lt;cassert&gt;
+#include &lt;string&gt;
+
+template&lt;class T&gt;
+struct S {
+    T value{};
+
+    T bar() const {
+        T text = "hello";
+        return text;
+    }
+
+    template&lt;class U&gt;
+    void set(const U&amp; x) { value = x; }
+};
+
+int main() {
+    S&lt;int&gt; number;
+    number.set(42);
+    assert(number.value == 42);
+    // number.bar();
+
+    S&lt;std::string&gt; word;
+    assert(word.bar() == "hello");
+}
+</code></pre>
+<p>Программа собирается. <strong>Инстанцирование</strong> — получение конкретной специализации по шаблону и его аргументам. При <a href="https://eel.is/c++draft/temp.inst">неявном инстанцировании</a> <code>S&lt;int&gt;</code> компилятору нужна структура объекта, объявления методов и определение того <code>set</code>, который мы вызываем. До тела <code>S&lt;int&gt;::bar</code> дело пока не дошло.</p>
+<p>Раскомментируем вызов. Теперь понадобилось определение <code>S&lt;int&gt;::bar</code>, а в нём получилось <code>int text = "hello";</code>. Для <code>S&lt;std::string&gt;::bar</code> ровно эта строка проходит проверку. Синтаксические ошибки или, например, обращение к необъявленному имени, которое от <code>T</code> не зависит, компилятор может обнаружить ещё при разборе шаблона.</p>
+<h3 id="а-если-проверить-класс-заранее"><a class="header" href="#а-если-проверить-класс-заранее">А если проверить класс заранее?</a></h3>
+<p>После определения шаблона, снаружи <code>main</code>, можно <a href="https://eel.is/c++draft/temp.explicit">явно инстанцировать</a> нужные варианты. Строчки ниже рассматриваем по отдельности.</p>
+<pre><code class="language-cpp">template struct S&lt;std::string&gt;;
+template struct S&lt;int&gt;;                 // ошибка в bar, даже без вызова
+template void S&lt;int&gt;::set&lt;int&gt;(const int&amp;);
+</code></pre>
+<p>Вторая строчка затронет и уже определённый обычный метод <code>bar</code>. У шаблонного <code>set</code> есть ещё один параметр, <code>U</code>. Никто не будет перебирать все возможные <code>U</code> при инстанцировании класса. Для отдельной проверки <code>set&lt;int&gt;</code> его указали явно.</p>
+<p>Именно поэтому тест «создали вектор нужного типа» ещё ничего не говорит о том, скомпилируется ли его <code>push_back</code> для конкретного аргумента.</p>
+<h3 id="можно-спрятать-реализацию-в-cpp"><a class="header" href="#можно-спрятать-реализацию-в-cpp">Можно спрятать реализацию в cpp?</a></h3>
+<p>На <strong>1:21:36</strong> обсуждают, почему шаблоны обычно целиком лежат в заголовке. Если пользователь передаст собственный тип, компилятору для инстанцирования понадобится определение. А что, если список поддерживаемых типов заранее известен?</p>
+<pre><code class="language-cpp">// twice.hpp
+#pragma once
+template&lt;class T&gt;
+T twice(T x);
+</code></pre>
+<pre><code class="language-cpp">// twice.cpp
+#include "twice.hpp"
+
+template&lt;class T&gt;
+T twice(T x) { return x + x; }
+
+template int twice&lt;int&gt;(int);
+template double twice&lt;double&gt;(double);
+</code></pre>
+<pre><code class="language-cpp">// use.cpp
+#include "twice.hpp"
+#include &lt;cassert&gt;
+
+int main() {
+    assert(twice(21) == 42);
+    assert(twice(1.25) == 2.5);
+    // long y = twice(21L);
+}
+</code></pre>
+<pre><code class="language-sh">clang++ -std=c++20 twice.cpp use.cpp -o test-twice
+./test-twice
+</code></pre>
+<p>Для <code>int</code> и <code>double</code> определения подготовили в <code>twice.cpp</code>. Если добавить вызов с <code>long</code>, из заголовка компилятор сможет вывести тип и проверить вызов. Но определения <code>twice&lt;long&gt;</code> ни в одном файле нет, получим ошибку компоновки. Для библиотеки с открытым набором типов удобнее дать пользователю определение шаблона в заголовке.</p>
+<h2 id="специализация"><a class="header" href="#специализация">Специализация</a></h2>
+<p>На <strong>1:16:05</strong> меняем задачу. Хотим, чтобы для <code>double</code> функция делала что-то особенное. Сравним две почти одинаковые строчки.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+template&lt;class T&gt;
+void f(const T&amp;) { std::cout &lt;&lt; "common "; }
+
+template void f&lt;int&gt;(const int&amp;);
+
+template&lt;&gt;
+void f&lt;double&gt;(const double&amp;) { std::cout &lt;&lt; "double "; }
+
+int main() {
+    f(42);
+    f(3.14);
+    f('a');
+}
+</code></pre>
+<pre><code class="language-text">common double common
+</code></pre>
+<p><code>template void f&lt;int&gt;(...);</code> просит инстанцировать существующую реализацию. <code>template&lt;&gt; void f&lt;double&gt;(...) { ... }</code> задаёт <a href="https://eel.is/c++draft/temp.expl.spec">отдельное определение</a> для конкретного набора аргументов. Объявление такой специализации должно быть видно до первого использования, которое иначе вызвало бы неявное инстанцирование.</p>
+<p>Вопрос на <strong>1:05:31</strong>. Можно ли вообще запретить <code>my_min</code> для <code>double</code>? Для шаблона из начала раздела можно заранее объявить удалённую специализацию. Поместим её сразу после определения шаблона, до вызовов.</p>
+<pre><code class="language-cpp">template&lt;&gt;
+const double&amp; my_min&lt;double&gt;(const double&amp;, const double&amp;) = delete;
+</code></pre>
+<p>Теперь и <code>my_min(1.0, 2.0)</code>, и <code>my_min&lt;double&gt;(1, 2)</code> дадут ошибку компиляции. Если просто объявить специализацию без тела, вызов может пройти проверку типов и сломаться лишь при компоновке.</p>
+<h3 id="а-если-фиксирован-только-второй-тип"><a class="header" href="#а-если-фиксирован-только-второй-тип">А если фиксирован только второй тип?</a></h3>
+<pre><code class="language-cpp">template&lt;class T, class U&gt;
+struct Kind { static constexpr int id = 0; };
+
+template&lt;class T&gt;
+struct Kind&lt;T, int&gt; { static constexpr int id = 1; };
+
+template&lt;&gt;
+struct Kind&lt;double, int&gt; { static constexpr int id = 2; };
+
+static_assert(Kind&lt;int, double&gt;::id == 0);
+static_assert(Kind&lt;char, int&gt;::id == 1);
+static_assert(Kind&lt;double, int&gt;::id == 2);
+</code></pre>
+<p>Для <code>Kind&lt;T, int&gt;</code> первый тип всё ещё свободен. Это <a href="https://eel.is/c++draft/temp.spec.partial">частичная специализация</a>. Она есть у шаблонов классов и переменных. У функций можно сделать полную специализацию, а для разных форм аргументов обычно используют перегрузки. В <a href="./seminar_8.html#1-fibonaccinumber">дорешке 8</a> отдельные специализации останавливают рекурсию.</p>
+<h2 id="какая-перегрузка-победит"><a class="header" href="#какая-перегрузка-победит">Какая перегрузка победит?</a></h2>
+<p>Сначала вопрос на <strong>1:24:00</strong>. Если подать в функцию <code>const double&amp;</code>, какой тип подставится вместо <code>T</code>?</p>
+<pre><code class="language-cpp">template&lt;class T&gt;
+T maximum(T a, T b) {
+    return a &lt; b ? b : a;
+}
+
+const double&amp; x = 3.14;
+auto y = maximum(x, x);    // T = double
+</code></pre>
+<p>При <a href="https://eel.is/c++draft/temp.deduct.call">выводе по параметру-значению</a> внешний <code>const</code> отбрасывается. Тип <code>T</code> описывает самостоятельную копию. Для параметра <code>T&amp;</code> при передаче того же <code>x</code> получили бы <code>T = const double</code>. Если передать <code>const int*</code> по значению, константность <strong>самого числа</strong> сохранится.</p>
+<p>Теперь задача со слайдов 25–26. Вместо вычислений выведем, в какую функцию попали.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+
+template&lt;class T&gt;
+struct Point { T x, y; };
+
+template&lt;class T&gt;
+void norm(T) { std::cout &lt;&lt; "T "; }
+
+template&lt;class T&gt;
+void norm(Point&lt;T&gt;) { std::cout &lt;&lt; "Point "; }
+
+void norm(double) { std::cout &lt;&lt; "double "; }
+
+int main() {
+    norm(-2);
+    norm(Point&lt;double&gt;{3, 17});
+    norm(3.14);
+}
+</code></pre>
+<pre><code class="language-text">T Point double
+</code></pre>
+<ul>
+<li>Для <code>-2</code> первая версия с <code>T = int</code> подходит точно. Обычная функция требует преобразования <code>int → double</code>.</li>
+<li>Для точки оба шаблона подходят точно. <code>norm(Point&lt;T&gt;)</code> более специализирован. В нём <code>T = double</code>.</li>
+<li>Для <code>3.14</code> точно подходят и первая версия, и обычная функция. При прочих равных <a href="https://eel.is/c++draft/over.match.best.general">выигрывает нешаблонная</a>.</li>
+</ul>
+<p>Выбор сделали при компиляции. Это пример <strong>статического полиморфизма</strong>. Для каждого вызова достаточно типов, с которыми работает компилятор.</p>
+<h3 id="какой-конструктор-вызовется"><a class="header" href="#какой-конструктор-вызовется">Какой конструктор вызовется?</a></h3>
+<p>Внутри шаблона класса <code>C&lt;T&gt;</code> можно писать просто <code>C</code>, когда имеем в виду текущую специализацию. Например, <code>C&amp; operator=(const C&amp;);</code>. А что будет, если вместо обычного конструктора написать шаблонный метод-конструктор с другим параметром <code>P</code>?</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;type_traits&gt;
+
+template&lt;class T&gt;
+struct C {
+    template&lt;class P&gt;
+    C(const P&amp;) { std::cout &lt;&lt; "template "; }
+};
+
+int main() {
+    static_assert(!std::is_default_constructible_v&lt;C&lt;int&gt;&gt;);
+    static_assert(std::is_copy_constructible_v&lt;C&lt;int&gt;&gt;);
+    C&lt;int&gt; a(3.2);
+    C&lt;int&gt; b(a);
+    a = b;
+}
+</code></pre>
+<p>Сколько раз напечатается <code>template</code>? В <a href="https://godbolt.org/z/szsb7aseT">эксперименте на занятии</a> и здесь — один раз.</p>
+<ol>
+<li>Объявили шаблон конструктора. Конструктор по умолчанию автоматически уже не появится.</li>
+<li>Для <code>a</code> выбрали шаблон с <code>P = double</code>.</li>
+<li>Шаблон конструктора сам не является конструктором копирования. Компилятор объявил и обычный <code>C(const C&amp;)</code>. При создании <code>b</code> обе версии подходят одинаково хорошо, побеждает обычная.</li>
+<li>После этого вызывается сгенерированный оператор присваивания.</li>
+</ol>
+<p>Если в параметре шаблона заменить <code>const P&amp;</code> на <code>P&amp;&amp;</code>, ответ для <code>b(a)</code> может поменяться. Это <a href="./lection_10.html#кто-украл-копирование">отдельная ловушка из лекции 10</a>.</p>
+<h3 id="а-зачем-раньше-писали-make_pair"><a class="header" href="#а-зачем-раньше-писали-make_pair">А зачем раньше писали make_pair?</a></h3>
+<p>На <strong>1:33:51</strong> вспоминают, что вывод аргументов у функций появился раньше, чем у классов. Обёртка <code>make_pair</code> принимала значения, выводила типы и подставляла их за нас.</p>
+<pre><code class="language-cpp">#include &lt;type_traits&gt;
+#include &lt;utility&gt;
+
+int main() {
+    std::pair&lt;int, double&gt; a(3, 4.5);
+    auto b = std::make_pair(3, 4.5);
+    std::pair c(3, 4.5);             // C++17
+    static_assert(std::is_same_v&lt;decltype(a), decltype(b)&gt;);
+    static_assert(std::is_same_v&lt;decltype(a), decltype(c)&gt;);
+}
+</code></pre>
+<p>Последняя запись использует <strong>CTAD</strong> (<em>class template argument deduction</em>). Как компилятор выбирает специализацию и почему результат не всегда очевиден, разберём на <a href="./lection_11.html#ctad">лекции 11</a>.</p>
+<h2 id="как-положить-a-и-b-в-один-вектор"><a class="header" href="#как-положить-a-и-b-в-один-вектор">Как положить A и B в один вектор?</a></h2>
+<p>На <strong>1:34:55</strong> два сюжета лекции встречаются в одной задаче. Есть два чужих класса <code>A</code> и <code>B</code>. У обоих есть <code>void execute() const</code>. Исходники менять нельзя. Хочется написать такой код.</p>
+<pre><code class="language-cpp">std::vector&lt;Executable&gt; tasks;
+tasks.push_back(A{});
+tasks.push_back(B{});
+for (const auto&amp; t : tasks)
+    t.execute();
+</code></pre>
+<p>Сделаем <code>template&lt;class T&gt; void run(const T&amp; t)</code>? Одну задачу запустим, а какой тип писать у элементов вектора? Если хранить <code>void*</code>, потеряем информацию о том, как вызвать <code>execute</code> и как уничтожить объект.</p>
+<p>В <a href="https://gist.github.com/egorbasharin/ae460c7db74dd1900bf62399534b26ef">материале к лекции про type erasure</a> предлагают <strong>стирание типа</strong>. Устроим наследование внутри нашей обёртки. У каждого конкретного <code>T</code> будет свой <code>Holder&lt;T&gt;</code>. Все они реализуют один интерфейс <code>Base</code>.</p>
+<pre><code class="language-text">vector&lt;Executable&gt;
+  [0] → Base* ──▶ Holder&lt;A&gt; [ A ] ──▶ A::execute()
+  [1] → Base* ──▶ Holder&lt;B&gt; [ B ] ──▶ B::execute()
+</code></pre>
+<p>Дополним набросок с <strong>1:40:17</strong>. Внутри воспользуемся <code>unique_ptr</code> и научим обёртку создавать независимую копию через <code>clone</code>.</p>
+<pre><code class="language-cpp">#include &lt;iostream&gt;
+#include &lt;memory&gt;
+#include &lt;vector&gt;
+
+struct A { void execute() const { std::cout &lt;&lt; "A "; } };
+struct B { void execute() const { std::cout &lt;&lt; "B "; } };
+
+class Executable {
+    struct Base {
+        virtual void execute() const = 0;
+        virtual std::unique_ptr&lt;Base&gt; clone() const = 0;
+        virtual ~Base() = default;
+    };
+
+    template&lt;class T&gt;
+    struct Holder : Base {
+        T value;
+        explicit Holder(const T&amp; x) : value(x) {}
+        void execute() const override { value.execute(); }
+        std::unique_ptr&lt;Base&gt; clone() const override {
+            return std::make_unique&lt;Holder&gt;(value);
+        }
+    };
+
+    std::unique_ptr&lt;Base&gt; ptr_;
+
+public:
+    template&lt;class T&gt;
+    Executable(const T&amp; x) : ptr_(std::make_unique&lt;Holder&lt;T&gt;&gt;(x)) {}
+
+    Executable(const Executable&amp; other) : ptr_(other.ptr_-&gt;clone()) {}
+
+    Executable&amp; operator=(const Executable&amp; other) {
+        ptr_ = other.ptr_-&gt;clone();
+        return *this;
+    }
+
+    void execute() const { ptr_-&gt;execute(); }
+};
+
+int main() {
+    std::vector&lt;Executable&gt; tasks;
+    tasks.push_back(A{});
+    tasks.push_back(B{});
+    auto copy = tasks;
+    tasks[0] = tasks[1];
+    for (const auto&amp; t : tasks)
+        t.execute();
+    std::cout &lt;&lt; '\n';
+    for (const auto&amp; t : copy)
+        t.execute();
+}
+</code></pre>
+<pre><code class="language-text">B B
+A B
+</code></pre>
+<p>У шаблонного конструктора специально нет <code>explicit</code>, чтобы работал <code>push_back(A{})</code>. В момент создания известен <code>T</code>, и компилятор подставляет его в <code>Holder&lt;T&gt;</code>. Для такого <code>T</code> нужны возможность копирования и вызов <code>execute()</code> на константном объекте.</p>
+<p>На <strong>1:27:33</strong> обсуждали, почему нельзя объявить <a href="https://eel.is/c++draft/temp.mem">виртуальный шаблонный метод</a>. Здесь шаблонным сделали сам класс <code>Holder</code>. В каждой его специализации <code>execute</code> — обычная виртуальная функция с одной и той же сигнатурой. Именно она и знает, как добраться до своего <code>value</code>.</p>
+<p>Снаружи у всех элементов одинаковый тип <code>Executable</code>. Восстанавливать исходный тип через <code>dynamic_cast</code> в цикле не пришлось. Копирование вектора вызывает <code>clone</code> для каждого элемента. Отдельных операций перемещения в этой учебной версии нет, поэтому при росте вектора возможны лишние копии. К этому вопросу вернёмся на <a href="./lection_9.html#зачем-вектору-два-присваивания">лекции 9</a>.</p>
+<p>После лекции в записи идёт <a href="./seminar_7.html">семинар 7 про приведения и память</a>. Шаблоны и алгоритмы для самостоятельной практики собраны в <a href="./seminar_8.html#что-мы-потребовали-от-типа">семинаре 8</a>.</p>
+
+                    </main>
+
+                    <nav class="nav-wrapper" aria-label="Page navigation">
+                        <!-- Mobile navigation buttons -->
+                            <a rel="prev" href="seminar_7.html" class="mobile-nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                            </a>
+
+                            <a rel="next prefetch" href="seminar_8.html" class="mobile-nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                                <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                            </a>
+
+                        <div style="clear: both"></div>
+                    </nav>
+                </div>
+            </div>
+
+            <nav class="nav-wide-wrapper" aria-label="Page navigation">
+                    <a rel="prev" href="seminar_7.html" class="nav-chapters previous" title="Previous chapter" aria-label="Previous chapter" aria-keyshortcuts="Left">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M41.4 233.4c-12.5 12.5-12.5 32.8 0 45.3l160 160c12.5 12.5 32.8 12.5 45.3 0s12.5-32.8 0-45.3L109.3 256 246.6 118.6c12.5-12.5 12.5-32.8 0-45.3s-32.8-12.5-45.3 0l-160 160z"/></svg></span>
+                    </a>
+
+                    <a rel="next prefetch" href="seminar_8.html" class="nav-chapters next" title="Next chapter" aria-label="Next chapter" aria-keyshortcuts="Right">
+                        <span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M278.6 233.4c12.5 12.5 12.5 32.8 0 45.3l-160 160c-12.5 12.5-32.8 12.5-45.3 0s-12.5-32.8 0-45.3L210.7 256 73.4 118.6c-12.5-12.5-12.5-32.8 0-45.3s32.8-12.5 45.3 0l160 160z"/></svg></span>
+                    </a>
+            </nav>
+
+        </div>
+
+        <template id=fa-eye><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 576 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M288 32c-80.8 0-145.5 36.8-192.6 80.6C48.6 156 17.3 208 2.5 243.7c-3.3 7.9-3.3 16.7 0 24.6C17.3 304 48.6 356 95.4 399.4C142.5 443.2 207.2 480 288 480s145.5-36.8 192.6-80.6c46.8-43.5 78.1-95.4 93-131.1c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C433.5 68.8 368.8 32 288 32zM432 256c0 79.5-64.5 144-144 144s-144-64.5-144-144s64.5-144 144-144s144 64.5 144 144zM288 192c0 35.3-28.7 64-64 64c-11.5 0-22.3-3-31.6-8.4c-.2 2.8-.4 5.5-.4 8.4c0 53 43 96 96 96s96-43 96-96s-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6z"/></svg></span></template>
+        <template id=fa-eye-slash><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M38.8 5.1C28.4-3.1 13.3-1.2 5.1 9.2S-1.2 34.7 9.2 42.9l592 464c10.4 8.2 25.5 6.3 33.7-4.1s6.3-25.5-4.1-33.7L525.6 386.7c39.6-40.6 66.4-86.1 79.9-118.4c3.3-7.9 3.3-16.7 0-24.6c-14.9-35.7-46.2-87.7-93-131.1C465.5 68.8 400.8 32 320 32c-68.2 0-125 26.3-169.3 60.8L38.8 5.1zM223.1 149.5C248.6 126.2 282.7 112 320 112c79.5 0 144 64.5 144 144c0 24.9-6.3 48.3-17.4 68.7L408 294.5c5.2-11.8 8-24.8 8-38.5c0-53-43-96-96-96c-2.8 0-5.6 .1-8.4 .4c5.3 9.3 8.4 20.1 8.4 31.6c0 10.2-2.4 19.8-6.6 28.3l-90.3-70.8zm223.1 298L373 389.9c-16.4 6.5-34.3 10.1-53 10.1c-79.5 0-144-64.5-144-144c0-6.9 .5-13.6 1.4-20.2L83.1 161.5C60.3 191.2 44 220.8 34.5 243.7c-3.3 7.9-3.3 16.7 0 24.6c14.9 35.7 46.2 87.7 93 131.1C174.5 443.2 239.2 480 320 480c47.8 0 89.9-12.9 126.2-32.5z"/></svg></span></template>
+        <template id=fa-copy><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M502.6 70.63l-61.25-61.25C435.4 3.371 427.2 0 418.7 0H255.1c-35.35 0-64 28.66-64 64l.0195 256C192 355.4 220.7 384 256 384h192c35.2 0 64-28.8 64-64V93.25C512 84.77 508.6 76.63 502.6 70.63zM464 320c0 8.836-7.164 16-16 16H255.1c-8.838 0-16-7.164-16-16L239.1 64.13c0-8.836 7.164-16 16-16h128L384 96c0 17.67 14.33 32 32 32h47.1V320zM272 448c0 8.836-7.164 16-16 16H63.1c-8.838 0-16-7.164-16-16L47.98 192.1c0-8.836 7.164-16 16-16H160V128H63.99c-35.35 0-64 28.65-64 64l.0098 256C.002 483.3 28.66 512 64 512h192c35.2 0 64-28.8 64-64v-32h-47.1L272 448z"/></svg></span></template>
+        <template id=fa-play><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 384 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M73 39c-14.8-9.1-33.4-9.4-48.5-.9S0 62.6 0 80V432c0 17.4 9.4 33.4 24.5 41.9s33.7 8.1 48.5-.9L361 297c14.3-8.7 23-24.2 23-41s-8.7-32.2-23-41L73 39z"/></svg></span></template>
+        <template id=fa-clock-rotate-left><span class=fa-svg><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><!--! Font Awesome Free 6.2.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2022 Fonticons, Inc. --><path d="M75 75L41 41C25.9 25.9 0 36.6 0 57.9V168c0 13.3 10.7 24 24 24H134.1c21.4 0 32.1-25.9 17-41l-30.8-30.8C155 85.5 203 64 256 64c106 0 192 86 192 192s-86 192-192 192c-40.8 0-78.6-12.7-109.7-34.4c-14.5-10.1-34.4-6.6-44.6 7.9s-6.6 34.4 7.9 44.6C151.2 495 201.7 512 256 512c141.4 0 256-114.6 256-256S397.4 0 256 0C185.3 0 121.3 28.7 75 75zm181 53c-13.3 0-24 10.7-24 24V256c0 6.4 2.5 12.5 7 17l72 72c9.4 9.4 24.6 9.4 33.9 0s9.4-24.6 0-33.9l-65-65V152c0-13.3-10.7-24-24-24z"/></svg></span></template>
+
+
+
+        <script>
+            window.playground_copyable = true;
+        </script>
+
+
+        <script src="elasticlunr-ef4e11c1.min.js"></script>
+        <script src="mark-09e88c2c.min.js"></script>
+        <script src="searcher-09f2665d.js"></script>
+
+        <script src="clipboard-1626706a.min.js"></script>
+        <script src="highlight-abc7f01d.js"></script>
+        <script src="book-609e4cb8.js"></script>
+
+        <!-- Custom JS scripts -->
+
+
+
+    </div>
+    </body>
+</html>
